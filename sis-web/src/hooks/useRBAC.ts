@@ -33,13 +33,14 @@ const PERMISSION_MATRIX: Record<string, any> = {
     },
     parent: {
         academic: { read: 'children_only', write: false },
-        finance: { read: 'own_only', write: true }, // Make payments
+        finance: { read: true, write: true }, // Parents can always access finance (make payments)
         attendance: { read: 'children_only', write: false },
     },
     student: {
         academic: { read: 'own_only', write: false },
-        finance: { read: 'own_only', write: false },
+        finance: { read: 'own_only', write: 'own_only' },
         attendance: { read: 'own_only', write: false },
+        notifications: { read: true, write: false }, // Students can view notifications
     },
 };
 

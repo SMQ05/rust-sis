@@ -3,6 +3,7 @@ package infrastructure
 import (
     "context"
     "fmt"
+    "regexp"
     "strings"
     
     "github.com/gin-gonic/gin"
@@ -10,6 +11,9 @@ import (
     "github.com/sis/backend/internal/models"
     "gorm.io/gorm"
 )
+
+// validIdentifier ensures a schema name contains only safe characters (letters, digits, underscores)
+var validIdentifier = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*$`)
 
 type TenantContext struct {
     ID       uuid.UUID
@@ -46,20 +50,28 @@ func (r *TenantDBResolver) WithTenant(ctx context.Context, tenantID uuid.UUID) (
         return nil, fmt.Errorf("tenant schema not configured")
     }
     
+    // Validate schema name to prevent SQL injection
+    if !validIdentifier.MatchString(tenant.DBSchema) {
+        return nil, fmt.Errorf("invalid schema name")
+    }
+    
     // Clone connection, set search path
     tx := r.masterDB.Session(&gorm.Session{
         PrepareStmt: true,
         Context:     ctx,
     })
     
-    // Set search_path to isolated schema
+    // Set search_path to isolated schema using validated identifier
     if err := tx.Exec(fmt.Sprintf("SET search_path TO %s, public", tenant.DBSchema)).Error; err != nil {
         return nil, err
     }
 
-    // Set RLS context variables for this session if user is present
+    // Set RLS context variables - UUID validated to prevent SQL injection
     if val, ok := ctx.Value("userID").(string); ok && val != "" {
-         tx = tx.Exec(fmt.Sprintf("SET app.current_user_id = '%s'", val))
+        if _, err := uuid.Parse(val); err != nil {
+            return nil, fmt.Errorf("invalid user ID format")
+        }
+        tx = tx.Exec(fmt.Sprintf("SET app.current_user_id = '%s'", val))
     }
     
     return tx, nil

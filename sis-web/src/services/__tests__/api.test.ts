@@ -10,6 +10,11 @@ vi.mock('axios', async () => {
     ...actual,
     default: {
       create: vi.fn(() => ({
+        defaults: {
+          baseURL: 'http://localhost:8080/api/v1',
+          timeout: 10000,
+          headers: { 'Content-Type': 'application/json' },
+        },
         interceptors: {
           request: { use: vi.fn(), eject: vi.fn() },
           response: { use: vi.fn(), eject: vi.fn() },

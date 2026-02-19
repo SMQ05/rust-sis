@@ -668,10 +668,7 @@ func TestUpdateBehaviorIncident(t *testing.T) {
 	}
 }
 
-// Helper functions
-func strPtr(s string) *string {
-	return &s
-}
+// Helper functions - strPtr is defined in academic_test.go
 
 func ptrBehaviorStatus(s models.BehaviorStatus) *models.BehaviorStatus {
 	return &s

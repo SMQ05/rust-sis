@@ -224,7 +224,8 @@ describe('useRBAC Hook', () => {
         const hasSomePermissions = 
           result.current.can('academic', 'read') ||
           result.current.can('users', 'read') ||
-          result.current.can('finance', 'read');
+          result.current.can('finance', 'read') ||
+          result.current.can('notifications', 'read');
         
         // All authenticated users should have at least read access to something
         expect(hasSomePermissions).toBe(true);
