@@ -140,7 +140,7 @@ export function useFormBuilder(options: UseFormBuilderOptions = {}) {
         })
         // Auto-select the new field
         setTimeout(() => {
-            setSelectedFieldId(template.fields[template.fields.length]?.id || null)
+            setSelectedFieldId(template.fields[template.fields.length - 1]?.id || null)
         }, 0)
     }, [template.fields.length, addToHistory])
 

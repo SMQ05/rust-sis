@@ -209,9 +209,11 @@ func (c *StripeClient) HandleWebhookEvent(event stripe.Event) (*TransactionUpdat
 		}
 		update.Status = PaymentStatusRefunded
 		update.ProviderTransactionID = charge.PaymentIntent.ID
-		update.Metadata = map[string]interface{}{
-			"refund_id": charge.Refunds.Data[0].ID,
-			"refund_amount": float64(charge.AmountRefunded) / 100,
+		if len(charge.Refunds.Data) > 0 {
+			update.Metadata = map[string]interface{}{
+				"refund_id":     charge.Refunds.Data[0].ID,
+				"refund_amount": float64(charge.AmountRefunded) / 100,
+			}
 		}
 
 	default:

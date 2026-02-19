@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, Tray, ipcMain, dialog, shell, protocol } from 'electron';
+import { app, BrowserWindow, Menu, Tray, ipcMain, dialog, shell, protocol, net } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import log from 'electron-log';
 import path from 'path';
@@ -612,7 +612,7 @@ class AppManager {
 
     // Online status
     ipcMain.handle('app:isOnline', () => {
-      return navigator.onLine;
+      return net.isOnline();
     });
 
     // Log from renderer

@@ -185,15 +185,21 @@ def get_students():
     if grade:
         students = [s for s in students if s['grade'] == grade]
     
+    total = len(students)
+    total_pages = max(1, (total + limit - 1) // limit)
+    start = (page - 1) * limit
+    end = start + limit
+    paginated = students[start:end]
+    
     return jsonify({
-        "data": students,
+        "data": paginated,
         "pagination": {
             "page": page,
             "limit": limit,
-            "total": len(students),
-            "total_pages": 1,
-            "has_next": False,
-            "has_prev": False
+            "total": total,
+            "total_pages": total_pages,
+            "has_next": page < total_pages,
+            "has_prev": page > 1
         }
     })
 

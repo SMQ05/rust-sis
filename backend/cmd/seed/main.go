@@ -16,7 +16,10 @@ func main() {
 	}
 
 	// Hash password
-	passwordHash, _ := bcrypt.GenerateFromPassword([]byte("Demo123!"), bcrypt.DefaultCost)
+	passwordHash, err := bcrypt.GenerateFromPassword([]byte("Demo123!"), bcrypt.DefaultCost)
+	if err != nil {
+		log.Fatal("Failed to hash password:", err)
+	}
 
 	// Create demo tenant
 	tenant := models.Tenant{

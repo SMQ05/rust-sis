@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -113,8 +114,26 @@ func NewLocalStorage(basePath, baseURL string) (*LocalStorage, error) {
 	}, nil
 }
 
+// validateKey checks that the key doesn't contain path traversal sequences
+func (l *LocalStorage) validateKey(key string) error {
+	// Clean the path and ensure it doesn't escape the base directory
+	cleanPath := filepath.Clean(key)
+	if strings.Contains(cleanPath, "..") {
+		return fmt.Errorf("invalid key: path traversal not allowed")
+	}
+	fullPath := filepath.Join(l.basePath, cleanPath)
+	if !strings.HasPrefix(fullPath, filepath.Clean(l.basePath)+string(os.PathSeparator)) {
+		return fmt.Errorf("invalid key: path escapes base directory")
+	}
+	return nil
+}
+
 // UploadFile saves a file to the local filesystem
 func (l *LocalStorage) UploadFile(key string, file io.Reader, size int64, contentType string) (string, error) {
+	if err := l.validateKey(key); err != nil {
+		return "", err
+	}
+
 	// Create directory structure if needed
 	fullPath := filepath.Join(l.basePath, key)
 	dir := filepath.Dir(fullPath)
@@ -145,6 +164,9 @@ func (l *LocalStorage) UploadFile(key string, file io.Reader, size int64, conten
 
 // DeleteFile removes a file from local storage
 func (l *LocalStorage) DeleteFile(key string) error {
+	if err := l.validateKey(key); err != nil {
+		return err
+	}
 	fullPath := filepath.Join(l.basePath, key)
 	if err := os.Remove(fullPath); err != nil && !os.IsNotExist(err) {
 		return fmt.Errorf("failed to delete file: %w", err)
