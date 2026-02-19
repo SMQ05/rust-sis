@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"log"
 	"net/http"
 	"time"
 
@@ -70,7 +71,9 @@ func Login(db *gorm.DB, cfg *config.Config) gin.HandlerFunc {
 		// Update last login
 		now := time.Now()
 		user.LastLoginAt = &now
-		db.Save(&user)
+		if err := db.Save(&user).Error; err != nil {
+			log.Printf("Failed to update last login for user %s: %v", user.Email, err)
+		}
 
 		// Generate tokens
 		token, expiresAt, err := generateToken(user, cfg)

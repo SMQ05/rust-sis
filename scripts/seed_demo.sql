@@ -2,8 +2,8 @@
 -- Password for all accounts: Demo123!
 
 -- Create demo tenant
-INSERT INTO tenants (id, name, subdomain, subscription_tier, db_schema, is_active)
-VALUES ('d2a34458-6750-4da6-9cc0-bbb37a1d80b2', 'Demo School', 'demo', 'enterprise', 'public', true)
+INSERT INTO tenants (id, name, subdomain, subscription_plan_id, is_active)
+VALUES ('d2a34458-6750-4da6-9cc0-bbb37a1d80b2', 'Demo School', 'demo', (SELECT id FROM subscription_plans WHERE tier = 'enterprise' LIMIT 1), true)
 ON CONFLICT (subdomain) DO UPDATE SET is_active = true;
 
 -- Create demo users (password: Demo123!)

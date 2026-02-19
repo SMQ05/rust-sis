@@ -1,4 +1,4 @@
-import { BrowserWindow } from 'electron';
+import { BrowserWindow, net } from 'electron';
 import axios, { AxiosInstance } from 'axios';
 import log from 'electron-log';
 import { DatabaseManager, SyncQueueItem, ConflictRecord } from './database';
@@ -40,7 +40,7 @@ export class SyncEngine {
     };
 
     this.status = {
-      isOnline: navigator.onLine,
+      isOnline: net.isOnline(),
       isSyncing: false,
       pendingChanges: 0,
       conflicts: 0,
