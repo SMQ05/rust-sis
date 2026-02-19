@@ -1,0 +1,134 @@
+{
+  "wizard": {
+    "title": "داخلہ کا درخواست فارم",
+    "step_student": "طالب علم کی معلومات",
+    "step_guardian": "سرپرست",
+    "step_documents": "دستاویزات",
+    "step_review": "جائزہ",
+    "step_payment": "ادائیگی",
+    "step_confirmation": "تصدیق",
+    "progress_saved": "پیش رفت محفوظ ہو گئی",
+    "last_saved": "آخری محفوظ: {{time}}",
+    "resume_application": "درخواست دوبارہ شروع کریں",
+    "start_new": "نئی درخواست شروع کریں",
+    "saved_progress_found": "ہمیں {{date}} سے ایک محفوظ درخواست ملی۔ کیا آپ وہاں سے جاری رکھنا چاہیں گے جہاں آپ نے چھوڑا تھا؟"
+  },
+  "form": {
+    "student_info": "طالب علم کی معلومات",
+    "guardian_info": "والدین/سرپرست کی معلومات",
+    "emergency_contact": "ہنگامی رابطہ",
+    "first_name": "پہلا نام",
+    "last_name": "آخری نام",
+    "email": "ای میل",
+    "phone": "فون",
+    "date_of_birth": "تاریخ پیدائش",
+    "gender": "جنس",
+    "grade_applying": "درخواست شدہ جماعت",
+    "previous_school": "پچھلا اسکول",
+    "address": "پتہ",
+    "city": "شہر",
+    "state": "صوبہ/ریاست",
+    "zip_code": "زپ کوڈ",
+    "relationship": "طالب علم سے تعلق",
+    "emergency_name": "ہنگامی رابطے کا نام",
+    "emergency_phone": "ہنگامی رابطے کا فون",
+    "emergency_relationship": "ہنگامی رابطے سے تعلق",
+    "required": "ضروری",
+    "optional": "اختیاری",
+    "select": "منتخب کریں...",
+    "name": "نام"
+  },
+  "gender": {
+    "male": "مرد",
+    "female": "عورت",
+    "other": "دیگر",
+    "prefer_not_to_say": "کہنا پسند نہیں کروں گا"
+  },
+  "relationship": {
+    "mother": "ماں",
+    "father": "باپ",
+    "guardian": "قانونی سرپرست",
+    "grandparent": "دادا/دادی",
+    "other": "دیگر"
+  },
+  "grades": {
+    "pre_k": "پری-K",
+    "kindergarten": "کینڈرگارٹن",
+    "grade": "جماعت {{number}}"
+  },
+  "buttons": {
+    "continue": "جاری رکھیں",
+    "back": "واپس",
+    "submit": "درخواست جمع کرائیں",
+    "cancel": "منسوخ کریں",
+    "save": "محفوظ کریں",
+    "next": "اگلا",
+    "previous": "پچھلا",
+    "close": "بند کریں",
+    "resume": "دوبارہ شروع کریں",
+    "start_new": "نیا شروع کریں"
+  },
+  "validation": {
+    "required": "یہ فیلڈ ضروری ہے",
+    "invalid_email": "براہ کرم درست ای میل درج کریں",
+    "invalid_phone": "براہ کرم درست فون نمبر درج کریں",
+    "min_length": "کم از کم {{count}} حروف ہونے چاہئیں",
+    "max_length": "زیادہ سے زیادہ {{count}} حروف ہونے چاہئیں",
+    "invalid_date": "براہ کرم درست تاریخ درج کریں"
+  },
+  "documents": {
+    "title": "ضروری دستاویزات",
+    "description": "براہ کرم درج ذیل دستاویزات اپ لوڈ کریں:",
+    "birth_cert": "پیدائش کا سرٹیفکیٹ",
+    "birth_cert_desc": "سرکاری کاپی",
+    "transcript": "پچھلے اسکول کے ریکارڈز",
+    "transcript_desc": "نمبروں کی تفصیل یا رپورٹ کارڈ",
+    "photo": "پاسپورٹ سائز تصویر",
+    "photo_desc": "طالب علم کی حالیہ تصویر",
+    "immunization": "ٹیکہ کاری کے ریکارڈز",
+    "immunization_desc": "تازہ ترین ٹیکہ کاری کے ریکارڈز",
+    "uploaded_files": "اپ لوڈ شدہ فائلیں ({{count}})",
+    "file_size": "{{size}} KB",
+    "drag_drop": "فائلیں یہاں گھسیٹیں اور چھوڑیں، یا منتخب کرنے کے لیے کلک کریں",
+    "accepted_formats": "قبول شدہ فارمیٹس: PDF, JPG, PNG"
+  },
+  "review": {
+    "title": "اپنی درخواست کا جائزہ لیں",
+    "student_section": "طالب علم کی معلومات",
+    "guardian_section": "سرپرست کی معلومات",
+    "documents_section": "دستاویزات",
+    "files_uploaded": "{{count}} فائل(یں) اپ لوڈ شدہ",
+    "edit": "ترمیم کریں",
+    "confirm_submit": "براہ کرم جمع کرانے سے پہلے اپنی معلومات چیک کریں"
+  },
+  "payment": {
+    "title": "داخلہ فیس",
+    "processing_fee": "درخواست پراسیسنگ فیس",
+    "total": "کل",
+    "payment_method": "ادائیگی کا طریقہ",
+    "card_number": "کارڈ نمبر",
+    "expiry_date": "میعاد ختم ہونے کی تاریخ",
+    "cvv": "CVV",
+    "name_on_card": "کارڈ پر نام",
+    "secure_payment": "Stripe کے ذریعے محفوظ ادائیگی",
+    "amount": "${{amount}}"
+  },
+  "confirmation": {
+    "title": "درخواست جمع ہو گئی!",
+    "success_message": "آپ کی درخواست کامیابی سے جمع ہو گئی ہے۔",
+    "application_id": "درخواست کا نمبر",
+    "review_message": "ہم آپ کی درخواست کا جائزہ لیں گے اور 5-7 کاروباری دنوں میں آپ سے رابطہ کریں گے۔",
+    "back_to_leads": "لیڈز پر واپس جائیں",
+    "celebration": "🎉"
+  },
+  "language": {
+    "select": "زبان منتخب کریں",
+    "current": "موجودہ زبان"
+  },
+  "errors": {
+    "generic": "کچھ غلط ہو گیا۔ براہ کرم دوبارہ کوشش کریں۔",
+    "network": "نیٹ ورک خرابی۔ براہ کرم اپنے کنکشن چیک کریں۔",
+    "submission_failed": "درخواست جمع کرانے میں ناکامی۔ براہ کرم دوبارہ کوشش کریں۔",
+    "save_failed": "پیش رفت محفوظ کرنے میں ناکامی"
+  }
+}

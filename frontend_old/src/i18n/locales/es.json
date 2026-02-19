@@ -1,0 +1,134 @@
+{
+  "wizard": {
+    "title": "Solicitud de Inscripción",
+    "step_student": "Info del Estudiante",
+    "step_guardian": "Tutor",
+    "step_documents": "Documentos",
+    "step_review": "Revisión",
+    "step_payment": "Pago",
+    "step_confirmation": "Confirmación",
+    "progress_saved": "Progreso guardado",
+    "last_saved": "Último guardado: {{time}}",
+    "resume_application": "Reanudar Solicitud",
+    "start_new": "Iniciar Nueva Solicitud",
+    "saved_progress_found": "Encontramos una solicitud guardada del {{date}}. ¿Desea continuar donde la dejó?"
+  },
+  "form": {
+    "student_info": "Información del Estudiante",
+    "guardian_info": "Información del Padre/Tutor",
+    "emergency_contact": "Contacto de Emergencia",
+    "first_name": "Nombre",
+    "last_name": "Apellido",
+    "email": "Correo Electrónico",
+    "phone": "Teléfono",
+    "date_of_birth": "Fecha de Nacimiento",
+    "gender": "Género",
+    "grade_applying": "Grado al que Aplica",
+    "previous_school": "Escuela Anterior",
+    "address": "Dirección",
+    "city": "Ciudad",
+    "state": "Estado",
+    "zip_code": "Código Postal",
+    "relationship": "Relación con el Estudiante",
+    "emergency_name": "Nombre del Contacto de Emergencia",
+    "emergency_phone": "Teléfono del Contacto de Emergencia",
+    "emergency_relationship": "Relación del Contacto de Emergencia",
+    "required": "Requerido",
+    "optional": "Opcional",
+    "select": "Seleccionar...",
+    "name": "Nombre"
+  },
+  "gender": {
+    "male": "Masculino",
+    "female": "Femenino",
+    "other": "Otro",
+    "prefer_not_to_say": "Prefiero no decir"
+  },
+  "relationship": {
+    "mother": "Madre",
+    "father": "Padre",
+    "guardian": "Tutor Legal",
+    "grandparent": "Abuelo/a",
+    "other": "Otro"
+  },
+  "grades": {
+    "pre_k": "Pre-K",
+    "kindergarten": "Kínder",
+    "grade": "Grado {{number}}"
+  },
+  "buttons": {
+    "continue": "Continuar",
+    "back": "Atrás",
+    "submit": "Enviar Solicitud",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "next": "Siguiente",
+    "previous": "Anterior",
+    "close": "Cerrar",
+    "resume": "Reanudar",
+    "start_new": "Nueva Solicitud"
+  },
+  "validation": {
+    "required": "Este campo es obligatorio",
+    "invalid_email": "Por favor ingrese un correo válido",
+    "invalid_phone": "Por favor ingrese un teléfono válido",
+    "min_length": "Debe tener al menos {{count}} caracteres",
+    "max_length": "Debe tener como máximo {{count}} caracteres",
+    "invalid_date": "Por favor ingrese una fecha válida"
+  },
+  "documents": {
+    "title": "Documentos Requeridos",
+    "description": "Por favor suba los siguientes documentos:",
+    "birth_cert": "Certificado de Nacimiento",
+    "birth_cert_desc": "Copia oficial",
+    "transcript": "Registros de Escuela Anterior",
+    "transcript_desc": "Boletas o expedientes",
+    "photo": "Foto Tipo Pasaporte",
+    "photo_desc": "Foto reciente del estudiante",
+    "immunization": "Registros de Vacunación",
+    "immunization_desc": "Registros de vacunación actualizados",
+    "uploaded_files": "Archivos Subidos ({{count}})",
+    "file_size": "{{size}} KB",
+    "drag_drop": "Arrastre y suelte archivos aquí, o haga clic para seleccionar",
+    "accepted_formats": "Formatos aceptados: PDF, JPG, PNG"
+  },
+  "review": {
+    "title": "Revise su Solicitud",
+    "student_section": "Información del Estudiante",
+    "guardian_section": "Información del Tutor",
+    "documents_section": "Documentos",
+    "files_uploaded": "{{count}} archivo(s) subido(s)",
+    "edit": "Editar",
+    "confirm_submit": "Por favor revise su información antes de enviar"
+  },
+  "payment": {
+    "title": "Cuota de Inscripción",
+    "processing_fee": "Cuota de Procesamiento",
+    "total": "Total",
+    "payment_method": "Método de Pago",
+    "card_number": "Número de Tarjeta",
+    "expiry_date": "Fecha de Vencimiento",
+    "cvv": "CVV",
+    "name_on_card": "Nombre en la Tarjeta",
+    "secure_payment": "Pago seguro procesado por Stripe",
+    "amount": "${{amount}}"
+  },
+  "confirmation": {
+    "title": "¡Solicitud Enviada!",
+    "success_message": "Su solicitud ha sido enviada exitosamente.",
+    "application_id": "ID de Solicitud",
+    "review_message": "Revisaremos su solicitud y nos comunicaremos con usted en 5-7 días hábiles.",
+    "back_to_leads": "Volver a Prospectos",
+    "celebration": "🎉"
+  },
+  "language": {
+    "select": "Seleccionar Idioma",
+    "current": "Idioma Actual"
+  },
+  "errors": {
+    "generic": "Algo salió mal. Por favor intente de nuevo.",
+    "network": "Error de red. Por favor verifique su conexión.",
+    "submission_failed": "Error al enviar la solicitud. Por favor intente de nuevo.",
+    "save_failed": "Error al guardar el progreso"
+  }
+}

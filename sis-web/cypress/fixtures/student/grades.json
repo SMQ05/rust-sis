@@ -1,0 +1,51 @@
+[
+  {
+    "subjectId": "subject-1",
+    "subject": "Mathematics",
+    "teacher": "Mr. Smith",
+    "currentGrade": 88,
+    "letterGrade": "B+",
+    "grades": [
+      {
+        "id": "grade-1",
+        "assignmentTitle": "Quiz 1",
+        "score": 85,
+        "maxScore": 100,
+        "percentage": 85,
+        "letterGrade": "B",
+        "type": "quiz"
+      },
+      {
+        "id": "grade-2",
+        "assignmentTitle": "Homework 3",
+        "score": 92,
+        "maxScore": 100,
+        "percentage": 92,
+        "letterGrade": "A-",
+        "type": "assignment"
+      }
+    ],
+    "trend": "up",
+    "classAverage": 82
+  },
+  {
+    "subjectId": "subject-2",
+    "subject": "Science",
+    "teacher": "Ms. Johnson",
+    "currentGrade": 94,
+    "letterGrade": "A",
+    "grades": [
+      {
+        "id": "grade-3",
+        "assignmentTitle": "Lab Report 1",
+        "score": 94,
+        "maxScore": 100,
+        "percentage": 94,
+        "letterGrade": "A",
+        "type": "project"
+      }
+    ],
+    "trend": "stable",
+    "classAverage": 85
+  }
+]

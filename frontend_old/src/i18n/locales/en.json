@@ -1,0 +1,134 @@
+{
+  "wizard": {
+    "title": "Enrollment Application",
+    "step_student": "Student Info",
+    "step_guardian": "Guardian",
+    "step_documents": "Documents",
+    "step_review": "Review",
+    "step_payment": "Payment",
+    "step_confirmation": "Confirmation",
+    "progress_saved": "Progress saved",
+    "last_saved": "Last saved: {{time}}",
+    "resume_application": "Resume Application",
+    "start_new": "Start New Application",
+    "saved_progress_found": "We found a saved application from {{date}}. Would you like to resume where you left off?"
+  },
+  "form": {
+    "student_info": "Student Information",
+    "guardian_info": "Parent/Guardian Information",
+    "emergency_contact": "Emergency Contact",
+    "first_name": "First Name",
+    "last_name": "Last Name",
+    "email": "Email",
+    "phone": "Phone",
+    "date_of_birth": "Date of Birth",
+    "gender": "Gender",
+    "grade_applying": "Grade Applying For",
+    "previous_school": "Previous School",
+    "address": "Address",
+    "city": "City",
+    "state": "State",
+    "zip_code": "ZIP Code",
+    "relationship": "Relationship to Student",
+    "emergency_name": "Emergency Contact Name",
+    "emergency_phone": "Emergency Contact Phone",
+    "emergency_relationship": "Emergency Contact Relationship",
+    "required": "Required",
+    "optional": "Optional",
+    "select": "Select...",
+    "name": "Name"
+  },
+  "gender": {
+    "male": "Male",
+    "female": "Female",
+    "other": "Other",
+    "prefer_not_to_say": "Prefer not to say"
+  },
+  "relationship": {
+    "mother": "Mother",
+    "father": "Father",
+    "guardian": "Legal Guardian",
+    "grandparent": "Grandparent",
+    "other": "Other"
+  },
+  "grades": {
+    "pre_k": "Pre-K",
+    "kindergarten": "Kindergarten",
+    "grade": "Grade {{number}}"
+  },
+  "buttons": {
+    "continue": "Continue",
+    "back": "Back",
+    "submit": "Submit Application",
+    "cancel": "Cancel",
+    "save": "Save",
+    "next": "Next",
+    "previous": "Previous",
+    "close": "Close",
+    "resume": "Resume",
+    "start_new": "Start New"
+  },
+  "validation": {
+    "required": "This field is required",
+    "invalid_email": "Please enter a valid email address",
+    "invalid_phone": "Please enter a valid phone number",
+    "min_length": "Must be at least {{count}} characters",
+    "max_length": "Must be at most {{count}} characters",
+    "invalid_date": "Please enter a valid date"
+  },
+  "documents": {
+    "title": "Required Documents",
+    "description": "Please upload the following documents:",
+    "birth_cert": "Birth Certificate",
+    "birth_cert_desc": "Official copy",
+    "transcript": "Previous School Records",
+    "transcript_desc": "Transcripts or report cards",
+    "photo": "Passport Photo",
+    "photo_desc": "Recent photo of student",
+    "immunization": "Immunization Records",
+    "immunization_desc": "Up-to-date vaccination records",
+    "uploaded_files": "Uploaded Files ({{count}})",
+    "file_size": "{{size}} KB",
+    "drag_drop": "Drag and drop files here, or click to select",
+    "accepted_formats": "Accepted formats: PDF, JPG, PNG"
+  },
+  "review": {
+    "title": "Review Your Application",
+    "student_section": "Student Information",
+    "guardian_section": "Guardian Information",
+    "documents_section": "Documents",
+    "files_uploaded": "{{count}} file(s) uploaded",
+    "edit": "Edit",
+    "confirm_submit": "Please review your information before submitting"
+  },
+  "payment": {
+    "title": "Application Fee",
+    "processing_fee": "Application Processing Fee",
+    "total": "Total",
+    "payment_method": "Payment Method",
+    "card_number": "Card Number",
+    "expiry_date": "Expiry Date",
+    "cvv": "CVV",
+    "name_on_card": "Name on Card",
+    "secure_payment": "Secure payment processed via Stripe",
+    "amount": "${{amount}}"
+  },
+  "confirmation": {
+    "title": "Application Submitted!",
+    "success_message": "Your application has been successfully submitted.",
+    "application_id": "Application ID",
+    "review_message": "We will review your application and contact you within 5-7 business days.",
+    "back_to_leads": "Back to Leads",
+    "celebration": "🎉"
+  },
+  "language": {
+    "select": "Select Language",
+    "current": "Current Language"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "Network error. Please check your connection.",
+    "submission_failed": "Failed to submit application. Please try again.",
+    "save_failed": "Failed to save progress"
+  }
+}

@@ -1,0 +1,47 @@
+# Binaries
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Logs
+*.log
+*.out
+*.err
+*.txt
+
+# Node
+node_modules/
+dist/
+coverage/
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Go
+backend/api
+backend/api.exe
+backend/vendor/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# IDEs
+.vscode/
+.idea/
+.DS_Store
+
+# Misc
+tmp/
+uploads/
+postgres_data/
+redis_data/
+rabbitmq_data/
+
+# Secrets
+.env

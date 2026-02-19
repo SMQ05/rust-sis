@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sis-config
+  namespace: sis
+data:
+  GIN_MODE: "release"
+  PORT: "8080"
+  DATABASE_URL: "postgresql://user:pass@postgres:5432/sis?sslmode=require"
+  REDIS_URL: "redis://redis:6379"
+  RABBITMQ_URL: "amqp://user:pass@rabbitmq:5672/"
+  JWT_SECRET_KEY: "${JWT_SECRET_KEY}"
+  BASE_URL: "https://api.sis.edu"
+  FRONTEND_URL: "https://sis.edu"
+  
+  # Payment Providers
+  STRIPE_PUBLISHABLE_KEY: "${STRIPE_PUBLISHABLE_KEY}"
+  PAYPAL_SANDBOX: "false"
+  
+  # Storage
+  S3_BUCKET: "sis-storage"
+  S3_REGION: "us-east-1"
+  
+  # Email
+  SMTP_HOST: "smtp.sendgrid.net"
+  SMTP_PORT: "587"
+  SMTP_FROM: "noreply@sis.edu"
+  
+  # Logging
+  LOG_LEVEL: "info"
+  LOG_FORMAT: "json"
