@@ -61,7 +61,7 @@ func TestMigration(t *testing.T) {
 	t.Run("verify soft delete column exists", func(t *testing.T) {
 		// Create and soft delete a user
 		user := models.User{
-			ID:           uuid.New(),
+			BaseModel:    models.BaseModel{ID: uuid.New()},
 			TenantID:     uuid.New(),
 			Email:        "test@example.com",
 			PasswordHash: "hash",
@@ -89,7 +89,7 @@ func TestSoftDelete(t *testing.T) {
 
 	t.Run("soft delete user", func(t *testing.T) {
 		user := models.User{
-			ID:           uuid.New(),
+			BaseModel:    models.BaseModel{ID: uuid.New()},
 			TenantID:     uuid.New(),
 			Email:        "delete@example.com",
 			PasswordHash: "hash",
@@ -118,7 +118,7 @@ func TestSoftDelete(t *testing.T) {
 
 	t.Run("soft delete family with invoice", func(t *testing.T) {
 		family := models.Family{
-			ID:             uuid.New(),
+			BaseModel:      models.BaseModel{ID: uuid.New()},
 			TenantID:       uuid.New(),
 			FamilyCode:     "FAM001",
 			DisplayName:    "Test Family",
@@ -150,7 +150,7 @@ func TestTransactionRollback(t *testing.T) {
 		require.NoError(t, tx.Error)
 
 		user := models.User{
-			ID:           uuid.New(),
+			BaseModel:    models.BaseModel{ID: uuid.New()},
 			TenantID:     uuid.New(),
 			Email:        "transaction@example.com",
 			PasswordHash: "hash",
@@ -178,7 +178,7 @@ func TestTransactionRollback(t *testing.T) {
 
 		userID := uuid.New()
 		user := models.User{
-			ID:           userID,
+			BaseModel:    models.BaseModel{ID: userID},
 			TenantID:     uuid.New(),
 			Email:        "rollback@example.com",
 			PasswordHash: "hash",
@@ -206,7 +206,7 @@ func TestTransactionRollback(t *testing.T) {
 
 		// First operation
 		user1 := models.User{
-			ID:           uuid.New(),
+			BaseModel:    models.BaseModel{ID: uuid.New()},
 			TenantID:     uuid.New(),
 			Email:        "nested1@example.com",
 			PasswordHash: "hash",
@@ -219,7 +219,7 @@ func TestTransactionRollback(t *testing.T) {
 
 		// Second operation that will fail
 		user2 := models.User{
-			ID:           uuid.New(),
+			BaseModel:    models.BaseModel{ID: uuid.New()},
 			TenantID:     uuid.New(),
 			Email:        "nested1@example.com", // Duplicate email would fail with unique constraint
 			PasswordHash: "hash",
@@ -248,7 +248,7 @@ func TestRLSPolicies(t *testing.T) {
 
 		// Create users in different tenants
 		user1 := models.User{
-			ID:           uuid.New(),
+			BaseModel:    models.BaseModel{ID: uuid.New()},
 			TenantID:     tenant1ID,
 			Email:        "tenant1@example.com",
 			PasswordHash: "hash",
@@ -257,7 +257,7 @@ func TestRLSPolicies(t *testing.T) {
 			LastName:     "User",
 		}
 		user2 := models.User{
-			ID:           uuid.New(),
+			BaseModel:    models.BaseModel{ID: uuid.New()},
 			TenantID:     tenant2ID,
 			Email:        "tenant2@example.com",
 			PasswordHash: "hash",
@@ -285,13 +285,13 @@ func TestRLSPolicies(t *testing.T) {
 
 		// Create classes in different schools
 		class1 := models.Class{
-			ID:       uuid.New(),
-			SchoolID: school1ID,
-			Name:     "Class 1A",
+			BaseModel: models.BaseModel{ID: uuid.New()},
+			SchoolID:  school1ID,
+			Name:      "Class 1A",
 		}
 		class2 := models.Class{
-			ID:       uuid.New(),
-			SchoolID: school2ID,
+			BaseModel: models.BaseModel{ID: uuid.New()},
+			SchoolID:  school2ID,
 			Name:     "Class 2A",
 		}
 
@@ -319,23 +319,23 @@ func TestDataIntegrity(t *testing.T) {
 		userID := uuid.New()
 
 		school := models.School{
-			ID:       schoolID,
-			TenantID: uuid.New(),
-			Name:     "Test School",
+			BaseModel: models.BaseModel{ID: schoolID},
+			TenantID:  uuid.New(),
+			Name:      "Test School",
 		}
 		err := db.Create(&school).Error
 		require.NoError(t, err)
 
 		class := models.Class{
-			ID:       classID,
-			SchoolID: schoolID,
-			Name:     "Test Class",
+			BaseModel: models.BaseModel{ID: classID},
+			SchoolID:  schoolID,
+			Name:      "Test Class",
 		}
 		err = db.Create(&class).Error
 		require.NoError(t, err)
 
 		user := models.User{
-			ID:           userID,
+			BaseModel:    models.BaseModel{ID: userID},
 			TenantID:     uuid.New(),
 			Email:        "fk@example.com",
 			PasswordHash: "hash",
@@ -366,7 +366,7 @@ func TestDataIntegrity(t *testing.T) {
 	t.Run("unique constraints", func(t *testing.T) {
 		// Create a user
 		user := models.User{
-			ID:           uuid.New(),
+			BaseModel:    models.BaseModel{ID: uuid.New()},
 			TenantID:     uuid.New(),
 			Email:        "unique@example.com",
 			PasswordHash: "hash",
@@ -379,7 +379,7 @@ func TestDataIntegrity(t *testing.T) {
 
 		// Creating another user with same email should fail
 		user2 := models.User{
-			ID:           uuid.New(),
+			BaseModel:    models.BaseModel{ID: uuid.New()},
 			TenantID:     uuid.New(),
 			Email:        "unique@example.com",
 			PasswordHash: "hash2",
@@ -399,7 +399,7 @@ func TestTimestampTracking(t *testing.T) {
 		beforeCreate := time.Now()
 
 		user := models.User{
-			ID:           uuid.New(),
+			BaseModel:    models.BaseModel{ID: uuid.New()},
 			TenantID:     uuid.New(),
 			Email:        "timestamp@example.com",
 			PasswordHash: "hash",
@@ -436,8 +436,8 @@ func TestTimestampTracking(t *testing.T) {
 	})
 }
 
-// Cleanup function
-cleanupTestDB := func(t *testing.T, db *gorm.DB) {
+// cleanupTestDB closes the database connection for cleanup
+func cleanupTestDB(t *testing.T, db *gorm.DB) {
 	sqlDB, err := db.DB()
 	require.NoError(t, err)
 	sqlDB.Close()
