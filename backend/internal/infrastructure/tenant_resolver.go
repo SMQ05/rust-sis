@@ -66,8 +66,7 @@ func (r *TenantDBResolver) WithTenant(ctx context.Context, tenantID uuid.UUID) (
         return nil, err
     }
 
-    // Set RLS context variables for this session if user is present
-    // Set RLS context variables - UUID validated above to prevent SQL injection
+    // Set RLS context variables - UUID validated to prevent SQL injection
     if val, ok := ctx.Value("userID").(string); ok && val != "" {
         if _, err := uuid.Parse(val); err != nil {
             return nil, fmt.Errorf("invalid user ID format")
