@@ -20,6 +20,14 @@ func NewService(db *gorm.DB) *Service {
 
 // CreateApplicant handles new lead creation
 func (s *Service) CreateApplicant(ctx context.Context, applicant *models.Applicant) error {
+	// Validate required fields
+	if applicant.TenantID == uuid.Nil {
+		return fmt.Errorf("tenant_id is required")
+	}
+	if applicant.Email == "" {
+		return fmt.Errorf("email is required")
+	}
+
 	// 1. Duplicate Detection (Simple exact match for now, fuzzy later)
 	var existing models.Applicant
 	if err := s.db.Where("email = ? AND tenant_id = ?", applicant.Email, applicant.TenantID).First(&existing).Error; err == nil {
@@ -30,17 +38,23 @@ func (s *Service) CreateApplicant(ctx context.Context, applicant *models.Applica
 	if applicant.CurrentStageID == uuid.Nil {
 		var defaultStage models.PipelineStage
 		if err := s.db.Where("tenant_id = ? AND name = ?", applicant.TenantID, "Inquiry").First(&defaultStage).Error; err != nil {
-			// Fallback or error if stages not seeded
 			return fmt.Errorf("default stage 'Inquiry' not found")
 		}
 		applicant.CurrentStageID = defaultStage.ID
 	}
 
-	// 3. Round Robin Assignment (Simplified)
-	// In real impl, query users with role 'admission_staff' and pick next
-	// applicant.AssignedTo = s.getNextAvailableAgent(applicant.TenantID)
+	// 3. Ensure ID is set
+	if applicant.ID == uuid.Nil {
+		applicant.ID = uuid.New()
+	}
 
-	// 4. Transaction
+	// 4. Set timestamps
+	if applicant.AppliedAt.IsZero() {
+		applicant.AppliedAt = time.Now()
+	}
+	applicant.StageChangedAt = time.Now()
+
+	// 5. Transaction
 	return s.db.Transaction(func(tx *gorm.DB) error {
 		if err := tx.Create(applicant).Error; err != nil {
 			return err
@@ -48,9 +62,11 @@ func (s *Service) CreateApplicant(ctx context.Context, applicant *models.Applica
 
 		// Record initial transition
 		transition := &models.StageTransition{
+			ID:          uuid.New(),
 			ApplicantID: applicant.ID,
 			ToStageID:   applicant.CurrentStageID,
 			Note:        "Initial creation",
+			CreatedAt:   time.Now(),
 		}
 		if err := tx.Create(transition).Error; err != nil {
 			return err
@@ -60,11 +76,11 @@ func (s *Service) CreateApplicant(ctx context.Context, applicant *models.Applica
 	})
 }
 
-// MoveApplicant handles Kanban drag-and-drop
+// MoveApplicant handles Kanban drag-and-drop with tenant isolation
 func (s *Service) MoveApplicant(ctx context.Context, applicantID uuid.UUID, targetStageID uuid.UUID, userID uuid.UUID, note string) error {
 	var applicant models.Applicant
-	if err := s.db.First(&applicant, applicantID).Error; err != nil {
-		return err
+	if err := s.db.First(&applicant, "id = ?", applicantID).Error; err != nil {
+		return fmt.Errorf("applicant not found: %w", err)
 	}
 
 	oldStageID := applicant.CurrentStageID
@@ -72,10 +88,15 @@ func (s *Service) MoveApplicant(ctx context.Context, applicantID uuid.UUID, targ
 		return nil // No change
 	}
 
-	// Verify Target Stage exists
+	// Verify Target Stage exists and belongs to the same tenant
 	var targetStage models.PipelineStage
-	if err := s.db.First(&targetStage, targetStageID).Error; err != nil {
-		return err
+	if err := s.db.Where("id = ? AND tenant_id = ?", targetStageID, applicant.TenantID).First(&targetStage).Error; err != nil {
+		return fmt.Errorf("target stage not found or not in same tenant")
+	}
+
+	// Business rules: check payment requirement for stage transitions
+	if targetStage.RequiresPayment && applicant.PaidAt == nil {
+		return fmt.Errorf("payment_required: this stage requires fee payment before proceeding")
 	}
 
 	return s.db.Transaction(func(tx *gorm.DB) error {
@@ -92,11 +113,13 @@ func (s *Service) MoveApplicant(ctx context.Context, applicantID uuid.UUID, targ
 
 		// Record Transition
 		transition := &models.StageTransition{
+			ID:          uuid.New(),
 			ApplicantID: applicantID,
 			FromStageID: &oldStageID,
 			ToStageID:   targetStageID,
 			ChangedBy:   &userID,
 			Note:        note,
+			CreatedAt:   time.Now(),
 		}
 		if err := tx.Create(transition).Error; err != nil {
 			return err
