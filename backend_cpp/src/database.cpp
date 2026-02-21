@@ -220,19 +220,24 @@ bool Database::create_user(User& user) {
 }
 
 static User read_user_row(sqlite3_stmt* stmt) {
+    auto col_text = [&](int col) -> std::string {
+        const unsigned char* p = sqlite3_column_text(stmt, col);
+        return p ? reinterpret_cast<const char*>(p) : "";
+    };
+
     User u;
     u.id            = sqlite3_column_int(stmt, 0);
-    u.email         = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1) ? sqlite3_column_text(stmt, 1) : reinterpret_cast<const unsigned char*>(""));
-    u.password_hash = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 2) ? sqlite3_column_text(stmt, 2) : reinterpret_cast<const unsigned char*>(""));
-    u.first_name    = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 3) ? sqlite3_column_text(stmt, 3) : reinterpret_cast<const unsigned char*>(""));
-    u.last_name     = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 4) ? sqlite3_column_text(stmt, 4) : reinterpret_cast<const unsigned char*>(""));
+    u.email         = col_text(1);
+    u.password_hash = col_text(2);
+    u.first_name    = col_text(3);
+    u.last_name     = col_text(4);
     const char* role_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5));
     u.role          = role_str ? string_to_role(role_str) : Role::STUDENT;
     u.school_id     = sqlite3_column_int(stmt, 6);
     u.is_active     = sqlite3_column_int(stmt, 7) != 0;
-    u.created_at    = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 8) ? sqlite3_column_text(stmt, 8) : reinterpret_cast<const unsigned char*>(""));
-    u.updated_at    = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 9) ? sqlite3_column_text(stmt, 9) : reinterpret_cast<const unsigned char*>(""));
-    u.deleted_at    = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 10) ? sqlite3_column_text(stmt, 10) : reinterpret_cast<const unsigned char*>(""));
+    u.created_at    = col_text(8);
+    u.updated_at    = col_text(9);
+    u.deleted_at    = col_text(10);
     return u;
 }
 
@@ -807,9 +812,8 @@ bool Database::unenroll_student(int course_id, int student_id) {
 }
 
 std::vector<Student> Database::get_course_students(int course_id) {
-    std::string sql = "SELECT s.";
-    // Build column list with table alias
-    sql = "SELECT s.id, s.user_id, s.school_id, s.student_number, s.grade_level, "
+    std::string sql =
+          "SELECT s.id, s.user_id, s.school_id, s.student_number, s.grade_level, "
           "s.enrollment_status, s.enrollment_date, s.date_of_birth, s.gender, "
           "s.address, s.emergency_contact, s.emergency_phone, s.medical_notes, "
           "s.created_at, s.updated_at, s.deleted_at "
