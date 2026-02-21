@@ -37,7 +37,7 @@ static int g_fail = 0;
 
 #define ASSERT_EQ(a, b) \
     if ((a) != (b)) { \
-        std::cerr << "  FAIL: " << #a << " == " << #b << " (" << (a) << " != " << (b) << ") at " << __FILE__ << ":" << __LINE__ << std::endl; \
+        std::cerr << "  FAIL: " << #a << " == " << #b << " at " << __FILE__ << ":" << __LINE__ << std::endl; \
         return false; \
     }
 
@@ -49,7 +49,7 @@ static int g_fail = 0;
 
 #define ASSERT_GT(a, b) \
     if (!((a) > (b))) { \
-        std::cerr << "  FAIL: " << #a << " > " << #b << " (" << (a) << " <= " << (b) << ") at " << __FILE__ << ":" << __LINE__ << std::endl; \
+        std::cerr << "  FAIL: " << #a << " > " << #b << " at " << __FILE__ << ":" << __LINE__ << std::endl; \
         return false; \
     }
 

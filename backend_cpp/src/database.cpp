@@ -88,7 +88,7 @@ bool Database::initialize() {
         CREATE TABLE IF NOT EXISTS courses (
             id              INTEGER PRIMARY KEY AUTOINCREMENT,
             school_id       INTEGER NOT NULL,
-            teacher_id      INTEGER DEFAULT 0,
+            teacher_id      INTEGER DEFAULT NULL,
             name            TEXT NOT NULL,
             code            TEXT,
             description     TEXT,
@@ -116,7 +116,7 @@ bool Database::initialize() {
             id              INTEGER PRIMARY KEY AUTOINCREMENT,
             course_id       INTEGER NOT NULL,
             student_id      INTEGER NOT NULL,
-            teacher_id      INTEGER DEFAULT 0,
+            teacher_id      INTEGER DEFAULT NULL,
             assignment_name TEXT,
             category        TEXT,
             score           REAL DEFAULT 0.0,
@@ -134,7 +134,7 @@ bool Database::initialize() {
             id          INTEGER PRIMARY KEY AUTOINCREMENT,
             student_id  INTEGER NOT NULL,
             course_id   INTEGER NOT NULL,
-            recorded_by INTEGER DEFAULT 0,
+            recorded_by INTEGER DEFAULT NULL,
             date        TEXT,
             status      TEXT DEFAULT 'present',
             method      TEXT DEFAULT 'manual',
@@ -662,7 +662,10 @@ bool Database::create_course(Course& course) {
     course.updated_at = now;
 
     sqlite3_bind_int(stmt, 1, course.school_id);
-    sqlite3_bind_int(stmt, 2, course.teacher_id);
+    if (course.teacher_id > 0)
+        sqlite3_bind_int(stmt, 2, course.teacher_id);
+    else
+        sqlite3_bind_null(stmt, 2);
     sqlite3_bind_text(stmt, 3, course.name.c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 4, course.code.c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 5, course.description.c_str(), -1, SQLITE_TRANSIENT);
@@ -762,7 +765,10 @@ bool Database::update_course(const Course& course) {
     std::string now = current_timestamp();
 
     sqlite3_bind_int(stmt, 1, course.school_id);
-    sqlite3_bind_int(stmt, 2, course.teacher_id);
+    if (course.teacher_id > 0)
+        sqlite3_bind_int(stmt, 2, course.teacher_id);
+    else
+        sqlite3_bind_null(stmt, 2);
     sqlite3_bind_text(stmt, 3, course.name.c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 4, course.code.c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 5, course.description.c_str(), -1, SQLITE_TRANSIENT);
@@ -855,7 +861,10 @@ bool Database::create_grade(GradebookEntry& entry) {
 
     sqlite3_bind_int(stmt, 1, entry.course_id);
     sqlite3_bind_int(stmt, 2, entry.student_id);
-    sqlite3_bind_int(stmt, 3, entry.teacher_id);
+    if (entry.teacher_id > 0)
+        sqlite3_bind_int(stmt, 3, entry.teacher_id);
+    else
+        sqlite3_bind_null(stmt, 3);
     sqlite3_bind_text(stmt, 4, entry.assignment_name.c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 5, entry.category.c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_double(stmt, 6, entry.score);
@@ -958,7 +967,10 @@ bool Database::update_grade(const GradebookEntry& entry) {
 
     sqlite3_bind_int(stmt, 1, entry.course_id);
     sqlite3_bind_int(stmt, 2, entry.student_id);
-    sqlite3_bind_int(stmt, 3, entry.teacher_id);
+    if (entry.teacher_id > 0)
+        sqlite3_bind_int(stmt, 3, entry.teacher_id);
+    else
+        sqlite3_bind_null(stmt, 3);
     sqlite3_bind_text(stmt, 4, entry.assignment_name.c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 5, entry.category.c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_double(stmt, 6, entry.score);
@@ -1036,7 +1048,10 @@ bool Database::create_attendance(AttendanceRecord& record) {
 
     sqlite3_bind_int(stmt, 1, record.student_id);
     sqlite3_bind_int(stmt, 2, record.course_id);
-    sqlite3_bind_int(stmt, 3, record.recorded_by);
+    if (record.recorded_by > 0)
+        sqlite3_bind_int(stmt, 3, record.recorded_by);
+    else
+        sqlite3_bind_null(stmt, 3);
     sqlite3_bind_text(stmt, 4, record.date.c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 5, record.status.c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 6, record.method.c_str(), -1, SQLITE_TRANSIENT);
@@ -1117,7 +1132,10 @@ bool Database::update_attendance(const AttendanceRecord& record) {
 
     sqlite3_bind_int(stmt, 1, record.student_id);
     sqlite3_bind_int(stmt, 2, record.course_id);
-    sqlite3_bind_int(stmt, 3, record.recorded_by);
+    if (record.recorded_by > 0)
+        sqlite3_bind_int(stmt, 3, record.recorded_by);
+    else
+        sqlite3_bind_null(stmt, 3);
     sqlite3_bind_text(stmt, 4, record.date.c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 5, record.status.c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 6, record.method.c_str(), -1, SQLITE_TRANSIENT);

@@ -79,7 +79,15 @@ A comprehensive, multi-tenant SaaS platform for educational institutions. Built 
 
 ## 🛠️ Tech Stack
 
-### Backend
+### Backend (C++)
+- **C++17** - High-performance backend implementation
+- **cpp-httplib** - HTTP web framework (header-only)
+- **nlohmann/json** - JSON processing (header-only)
+- **SQLite3** - Embedded database
+- **OpenSSL** - Cryptography (JWT, PBKDF2)
+- **CMake** - Build system
+
+### Backend (Go)
 - **Go 1.24** - Primary language
 - **Gin** - HTTP web framework
 - **GORM** - ORM for database operations
@@ -130,6 +138,13 @@ A comprehensive, multi-tenant SaaS platform for educational institutions. Built 
 │   │   ├── websocket/       # WebSocket hub
 │   │   └── workers/         # Background workers
 │   └── tests/               # Integration & load tests
+│
+├── backend_cpp/              # C++ backend API
+│   ├── src/                 # Source code
+│   │   ├── handlers/        # REST API handlers
+│   │   └── middleware/      # Auth & RBAC middleware
+│   ├── tests/               # Unit & integration tests
+│   └── include/             # Header-only dependencies
 │
 ├── sis-web/                  # Main React frontend
 │   ├── src/

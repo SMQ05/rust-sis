@@ -3,12 +3,13 @@
 *.dll
 *.so
 *.dylib
+*.o
+*.a
 
 # Logs
 *.log
 *.out
 *.err
-*.txt
 
 # Node
 node_modules/
@@ -45,3 +46,7 @@ rabbitmq_data/
 
 # Secrets
 .env
+
+# C++ build artifacts
+backend_cpp/build/
+*.db

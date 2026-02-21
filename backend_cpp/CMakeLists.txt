@@ -43,10 +43,6 @@ target_link_libraries(sis_server PRIVATE sis_core)
 enable_testing()
 add_executable(sis_tests
     tests/test_main.cpp
-    tests/test_database.cpp
-    tests/test_auth.cpp
-    tests/test_models.cpp
-    tests/test_api.cpp
 )
 
 target_include_directories(sis_tests PRIVATE

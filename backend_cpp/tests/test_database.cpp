@@ -9,6 +9,21 @@ static std::unique_ptr<sis::Database> get_test_db() {
     return db;
 }
 
+// Helper: seed a school and a teacher user so FK references work
+static void seed_base_data(sis::Database& db) {
+    sis::School school;
+    school.name = "Seed School";
+    school.slug = "seed-school";
+    db.create_school(school); // id = 1
+
+    sis::User teacher;
+    teacher.email = "seed_teacher@test.com";
+    teacher.password_hash = "h";
+    teacher.role = sis::Role::TEACHER;
+    teacher.school_id = school.id;
+    db.create_user(teacher); // id = 1
+}
+
 TEST(database_initialize) {
     auto db = get_test_db();
     ASSERT_TRUE(true); // If we got here, initialization succeeded
@@ -72,8 +87,9 @@ TEST(database_create_school) {
 
 TEST(database_create_student) {
     auto db = get_test_db();
+    seed_base_data(*db);
 
-    // Create a user first
+    // Create a student user
     sis::User user;
     user.email = "student@school.edu";
     user.password_hash = "hash";
@@ -97,6 +113,8 @@ TEST(database_create_student) {
 
 TEST(database_create_course) {
     auto db = get_test_db();
+    seed_base_data(*db);
+
     sis::Course course;
     course.school_id = 1;
     course.teacher_id = 1;
@@ -116,6 +134,7 @@ TEST(database_create_course) {
 
 TEST(database_course_enrollment) {
     auto db = get_test_db();
+    seed_base_data(*db);
 
     // Create student user
     sis::User user;
@@ -149,10 +168,30 @@ TEST(database_course_enrollment) {
 
 TEST(database_gradebook) {
     auto db = get_test_db();
+    seed_base_data(*db);
+
+    // Create student user + student + course for FK
+    sis::User suser;
+    suser.email = "stu@test.com";
+    suser.password_hash = "h";
+    suser.role = sis::Role::STUDENT;
+    db->create_user(suser);
+
+    sis::Student stu;
+    stu.user_id = suser.id;
+    stu.school_id = 1;
+    stu.student_number = "S1";
+    db->create_student(stu);
+
+    sis::Course course;
+    course.school_id = 1;
+    course.name = "Math";
+    course.code = "M1";
+    db->create_course(course);
 
     sis::GradebookEntry entry;
-    entry.course_id = 1;
-    entry.student_id = 1;
+    entry.course_id = course.id;
+    entry.student_id = stu.id;
     entry.teacher_id = 1;
     entry.assignment_name = "Midterm Exam";
     entry.category = "test";
@@ -171,10 +210,30 @@ TEST(database_gradebook) {
 
 TEST(database_attendance) {
     auto db = get_test_db();
+    seed_base_data(*db);
+
+    // Create student + course
+    sis::User suser;
+    suser.email = "att@test.com";
+    suser.password_hash = "h";
+    suser.role = sis::Role::STUDENT;
+    db->create_user(suser);
+
+    sis::Student stu;
+    stu.user_id = suser.id;
+    stu.school_id = 1;
+    stu.student_number = "A1";
+    db->create_student(stu);
+
+    sis::Course course;
+    course.school_id = 1;
+    course.name = "Science";
+    course.code = "SCI1";
+    db->create_course(course);
 
     sis::AttendanceRecord record;
-    record.student_id = 1;
-    record.course_id = 1;
+    record.student_id = stu.id;
+    record.course_id = course.id;
     record.recorded_by = 1;
     record.date = "2026-02-21";
     record.status = "present";
@@ -183,7 +242,7 @@ TEST(database_attendance) {
     ASSERT_TRUE(db->create_attendance(record));
     ASSERT_GT(record.id, 0);
 
-    auto records = db->list_attendance(1, 0, "");
+    auto records = db->list_attendance(stu.id, 0, "");
     ASSERT_GT(records.size(), (size_t)0);
     ASSERT_EQ(records[0].status, std::string("present"));
     return true;
@@ -207,11 +266,31 @@ TEST(database_soft_delete_user) {
 
 TEST(database_calculate_average) {
     auto db = get_test_db();
+    seed_base_data(*db);
+
+    // Create student + course
+    sis::User suser;
+    suser.email = "avg@test.com";
+    suser.password_hash = "h";
+    suser.role = sis::Role::STUDENT;
+    db->create_user(suser);
+
+    sis::Student stu;
+    stu.user_id = suser.id;
+    stu.school_id = 1;
+    stu.student_number = "AV1";
+    db->create_student(stu);
+
+    sis::Course course;
+    course.school_id = 1;
+    course.name = "History";
+    course.code = "HIS1";
+    db->create_course(course);
 
     // Create two grades for the same student/course
     sis::GradebookEntry e1;
-    e1.course_id = 1;
-    e1.student_id = 1;
+    e1.course_id = course.id;
+    e1.student_id = stu.id;
     e1.teacher_id = 1;
     e1.assignment_name = "Quiz 1";
     e1.category = "quiz";
@@ -221,8 +300,8 @@ TEST(database_calculate_average) {
     db->create_grade(e1);
 
     sis::GradebookEntry e2;
-    e2.course_id = 1;
-    e2.student_id = 1;
+    e2.course_id = course.id;
+    e2.student_id = stu.id;
     e2.teacher_id = 1;
     e2.assignment_name = "Quiz 2";
     e2.category = "quiz";
@@ -231,7 +310,7 @@ TEST(database_calculate_average) {
     e2.weight = 1.0;
     db->create_grade(e2);
 
-    double avg = db->calculate_student_average(1, 1);
+    double avg = db->calculate_student_average(stu.id, course.id);
     // (80/100 * 1 + 90/100 * 1) / (1 + 1) = 0.85 * 100 = 85.0
     ASSERT_TRUE(avg >= 84.0 && avg <= 86.0);
     return true;

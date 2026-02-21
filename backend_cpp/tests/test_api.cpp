@@ -3,7 +3,7 @@
 #include "database.h"
 #include <cstdio>
 
-// Helper to create a test server with fresh database
+// Helper to create a test server with fresh database (with seed data)
 static std::unique_ptr<sis::Server> create_test_server() {
     std::remove("/tmp/sis_api_test.db");
     sis::ServerConfig config;
@@ -11,6 +11,13 @@ static std::unique_ptr<sis::Server> create_test_server() {
     config.jwt_secret = "test-secret";
     auto server = std::make_unique<sis::Server>(config);
     server->initialize();
+
+    // Seed a school so FK references work
+    sis::School school;
+    school.name = "API Test School";
+    school.slug = "api-test";
+    server->get_database().create_school(school);
+
     return server;
 }
 
@@ -167,20 +174,49 @@ TEST(api_attendance_flow) {
     auto server = create_test_server();
     auto& db = server->get_database();
 
+    // Create teacher user
+    sis::User teacher;
+    teacher.email = "teacher_att@school.edu";
+    teacher.password_hash = "hash";
+    teacher.role = sis::Role::TEACHER;
+    teacher.school_id = 1;
+    db.create_user(teacher);
+
+    // Create student user + student record
+    sis::User suser;
+    suser.email = "stu_att@school.edu";
+    suser.password_hash = "hash";
+    suser.role = sis::Role::STUDENT;
+    db.create_user(suser);
+
+    sis::Student stu;
+    stu.user_id = suser.id;
+    stu.school_id = 1;
+    stu.student_number = "ATT1";
+    db.create_student(stu);
+
+    // Create course
+    sis::Course course;
+    course.school_id = 1;
+    course.teacher_id = teacher.id;
+    course.name = "Art";
+    course.code = "ART1";
+    db.create_course(course);
+
     // Record attendance
     sis::AttendanceRecord r1;
-    r1.student_id = 1;
-    r1.course_id = 1;
-    r1.recorded_by = 1;
+    r1.student_id = stu.id;
+    r1.course_id = course.id;
+    r1.recorded_by = teacher.id;
     r1.date = "2026-02-21";
     r1.status = "present";
     r1.method = "manual";
     ASSERT_TRUE(db.create_attendance(r1));
 
     sis::AttendanceRecord r2;
-    r2.student_id = 1;
-    r2.course_id = 1;
-    r2.recorded_by = 1;
+    r2.student_id = stu.id;
+    r2.course_id = course.id;
+    r2.recorded_by = teacher.id;
     r2.date = "2026-02-22";
     r2.status = "absent";
     r2.method = "manual";
@@ -188,7 +224,7 @@ TEST(api_attendance_flow) {
     ASSERT_TRUE(db.create_attendance(r2));
 
     // List by student
-    auto records = db.list_attendance(1);
+    auto records = db.list_attendance(stu.id);
     ASSERT_EQ(records.size(), (size_t)2);
 
     // List by date
