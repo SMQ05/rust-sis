@@ -1,24 +1,10 @@
 version: '3.8'
 
-services:
-  postgres:
-    image: postgres:15-alpine
-    container_name: sis_postgres
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-sisadmin}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sispass123}
-      POSTGRES_DB: ${POSTGRES_DB:-sis_dev}
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sisadmin -d sis_dev"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+# Optional infrastructure services for future scalability
+# The C++ backend uses SQLite by default and does not require these services
+# These are available for use with the frontend or future integrations
 
+services:
   redis:
     image: redis:7-alpine
     container_name: sis_redis
@@ -50,6 +36,5 @@ services:
       retries: 5
 
 volumes:
-  postgres_data:
   redis_data:
   rabbitmq_data:

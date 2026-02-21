@@ -8,85 +8,33 @@ on:
     branches: [main, develop]
 
 env:
-  GO_VERSION: '1.24'
   NODE_VERSION: '20'
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
-  # Backend Tests
+  # Backend Tests (C++)
   backend-test:
-    name: Backend Tests
+    name: Backend Tests (C++)
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: ./backend
-    
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: sis_test
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-        - 5432:5432
-      
-      redis:
-        image: redis:7
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-        - 6379:6379
-      
-      rabbitmq:
-        image: rabbitmq:3-alpine
-        ports:
-        - 5672:5672
 
     steps:
     - uses: actions/checkout@v4
     
-    - name: Set up Go
-      uses: actions/setup-go@v5
-      with:
-        go-version: ${{ env.GO_VERSION }}
+    - name: Install C++ dependencies
+      run: sudo apt-get update && sudo apt-get install -y build-essential cmake libssl-dev libsqlite3-dev
     
-    - name: Cache Go modules
-      uses: actions/cache@v4
-      with:
-        path: ~/go/pkg/mod
-        key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
-        restore-keys: |
-          ${{ runner.os }}-go-
-    
-    - name: Download dependencies
-      run: go mod download
-    
-    - name: Run vet
-      run: go vet ./...
+    - name: Build
+      run: |
+        mkdir -p build && cd build
+        cmake ..
+        make -j$(nproc)
     
     - name: Run tests
-      env:
-        DATABASE_URL: postgres://postgres:postgres@localhost:5432/sis_test?sslmode=disable
-        REDIS_URL: redis://localhost:6379
-        RABBITMQ_URL: amqp://guest:guest@localhost:5672/
-        JWT_SECRET: test-secret-key-for-ci-only
-      run: go test -v -race -coverprofile=coverage.out ./...
-    
-    - name: Upload coverage
-      uses: codecov/codecov-action@v4
-      with:
-        files: ./backend/coverage.out
-        flags: backend
-        name: backend-coverage
+      run: cd build && ./sis_tests
 
   # Frontend Tests
   frontend-test:

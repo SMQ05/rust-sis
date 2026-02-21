@@ -4,7 +4,7 @@ A high-performance REST API backend for the School Information System, built ent
 
 ## Features
 
-- **RESTful API** with JSON request/response
+- **RESTful API** with JSON request/response (52+ endpoints)
 - **JWT Authentication** with HMAC-SHA256 signatures
 - **Role-Based Access Control (RBAC)** for 7 user roles
 - **SQLite Database** with parameterized queries (SQL injection safe)
@@ -132,7 +132,56 @@ SIS_PORT=3000 SIS_JWT_SECRET=my-secret ./sis_server
 | GET | `/api/v1/schools` | List schools | All |
 | POST | `/api/v1/schools` | Create school | Business Owner |
 
-### Health
+### Finance (Authenticated)
+
+| Method | Endpoint | Description | Roles |
+|--------|----------|-------------|-------|
+| GET | `/api/v1/invoices` | List invoices | All (scoped) |
+| GET | `/api/v1/invoices/:id` | Get invoice | All |
+| POST | `/api/v1/invoices` | Create invoice | Admin+ |
+| PUT | `/api/v1/invoices/:id` | Update invoice | Admin+ |
+| GET | `/api/v1/payments` | List payments | All |
+| POST | `/api/v1/payments` | Create payment | All |
+
+### Health Records (Authenticated)
+
+| Method | Endpoint | Description | Roles |
+|--------|----------|-------------|-------|
+| GET | `/api/v1/health-records` | List health records | All (scoped) |
+| GET | `/api/v1/health-records/:id` | Get health record | All |
+| POST | `/api/v1/health-records` | Create health record | Admin+, Teacher |
+| PUT | `/api/v1/health-records/:id` | Update health record | Admin+, Teacher |
+
+### Library (Authenticated)
+
+| Method | Endpoint | Description | Roles |
+|--------|----------|-------------|-------|
+| GET | `/api/v1/library/books` | List books | All |
+| GET | `/api/v1/library/books/:id` | Get book | All |
+| POST | `/api/v1/library/books` | Add book | Admin+ |
+| PUT | `/api/v1/library/books/:id` | Update book | Admin+ |
+| POST | `/api/v1/library/checkouts` | Checkout book | Admin+, Teacher |
+| POST | `/api/v1/library/checkouts/:id/return` | Return book | Admin+, Teacher |
+| GET | `/api/v1/library/checkouts` | List checkouts | All |
+
+### Notifications (Authenticated)
+
+| Method | Endpoint | Description | Roles |
+|--------|----------|-------------|-------|
+| GET | `/api/v1/notifications` | List notifications | All (user-scoped) |
+| POST | `/api/v1/notifications` | Send notification | Admin+ |
+| PUT | `/api/v1/notifications/:id/read` | Mark as read | All |
+
+### Leads/Admissions (Authenticated)
+
+| Method | Endpoint | Description | Roles |
+|--------|----------|-------------|-------|
+| GET | `/api/v1/leads` | List leads | Admin+ |
+| GET | `/api/v1/leads/:id` | Get lead | Admin+ |
+| POST | `/api/v1/leads` | Create lead | Admin+ |
+| PUT | `/api/v1/leads/:id` | Update lead | Admin+ |
+
+### Health Check
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -197,7 +246,7 @@ curl http://localhost:8080/api/v1/students \
 ## Project Structure
 
 ```
-backend_cpp/
+backend/
 ├── CMakeLists.txt              # Build configuration
 ├── README.md                   # This file
 ├── include/
@@ -214,7 +263,12 @@ backend_cpp/
 │   │   ├── student_handler.*   # Student CRUD
 │   │   ├── course_handler.*    # Course management
 │   │   ├── grade_handler.*     # Gradebook
-│   │   └── attendance_handler.* # Attendance tracking
+│   │   ├── attendance_handler.* # Attendance tracking
+│   │   ├── finance_handler.*   # Invoices & payments
+│   │   ├── health_handler.*    # Student health records
+│   │   ├── library_handler.*   # Library catalog & checkouts
+│   │   ├── notification_handler.* # Notifications
+│   │   └── lead_handler.*      # Admission leads
 │   └── middleware/
 │       └── auth_middleware.*    # JWT auth & RBAC middleware
 └── tests/

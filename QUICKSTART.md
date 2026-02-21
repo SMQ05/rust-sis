@@ -4,97 +4,62 @@ Complete guide to start all servers and access the School Information System.
 
 ## Prerequisites
 
-- **Go 1.24+**
+- **C++17 compiler** (GCC 9+, Clang 10+)
+- **CMake 3.16+**
+- **OpenSSL & SQLite3** development libraries
 - **Node.js 20+**
-- **Docker & Docker Compose**
-- **Windows PowerShell** (for Windows users)
 
 ---
 
-## Step 1: Start Infrastructure Services
+## Step 1: Install Backend Dependencies
 
-Start PostgreSQL, Redis, and RabbitMQ using Docker:
-
-```powershell
-docker-compose up -d
+### Ubuntu/Debian
+```bash
+sudo apt-get install build-essential cmake libssl-dev libsqlite3-dev
 ```
 
-Verify services are running:
-```powershell
-docker-compose ps
+### macOS
+```bash
+brew install cmake openssl sqlite3
 ```
-
-Expected output:
-```
-Container sis_postgres   Running
-Container sis_redis      Running
-Container sis_rabbitmq   Running
-```
-
-### Infrastructure URLs
-| Service | URL/Port | Credentials |
-|---------|----------|-------------|
-| PostgreSQL | localhost:5432 | sisadmin / sispass123 |
-| Redis | localhost:6379 | (no password) |
-| RabbitMQ | localhost:5672 | sisqueue / queuepass123 |
-| RabbitMQ Management | http://localhost:15672 | sisqueue / queuepass123 |
 
 ---
 
-## Step 2: Start Backend API (Go)
+## Step 2: Build and Start Backend API (C++)
 
-### Option A: Run Pre-built Binary (Windows)
-
-```powershell
+```bash
 cd backend
-.\api.exe
+mkdir build && cd build
+cmake ..
+make -j$(nproc)
+./sis_server
 ```
 
-### Option B: Build and Run (Any Platform)
+### Configuration
 
-```powershell
-cd backend
-go mod tidy
-go build -o api.exe ./cmd/api
-.\api.exe
-```
+| Environment Variable | CLI Flag | Default | Description |
+|---------------------|----------|---------|-------------|
+| `SIS_PORT` | `--port` | 8080 | Server port |
+| `SIS_HOST` | `--host` | 0.0.0.0 | Server host |
+| `SIS_DB_PATH` | `--db` | sis.db | SQLite database path |
+| `SIS_JWT_SECRET` | `--secret` | (dev default) | JWT signing secret |
 
 ### Verify Backend is Running
 
-```powershell
+```bash
 curl http://localhost:8080/health
 ```
 
 Expected response:
 ```json
-{"status":"healthy","timestamp":"2026-02-18T..."}
-```
-
-### Backend Configuration
-
-Create `backend/.env` file:
-```env
-PORT=8080
-GIN_MODE=debug
-
-# Database
-DATABASE_URL=postgres://sisadmin:sispass123@localhost:5432/sis_dev?sslmode=disable
-
-# Redis
-REDIS_URL=redis://localhost:6379
-
-# JWT
-JWT_SECRET=your-secret-key-change-in-production
-
-# RabbitMQ
-RABBITMQ_URL=amqp://sisqueue:queuepass123@localhost:5672/
+{"status":"ok","service":"SIS Backend (C++)"}
 ```
 
 ---
 
 ## Step 3: Start Frontend (React + Vite)
 
-```powershell
+```bash
 cd sis-web
 npm install        # Only first time
 npm run dev
@@ -111,47 +76,38 @@ VITE_API_URL=http://localhost:8080/api/v1
 
 ---
 
-## Step 4: Create Demo Data (First Time Setup)
+## Step 4: Create Demo Data (First Time)
 
-Seed the database with demo accounts:
+Register users via the API:
 
-```powershell
-Get-Content scripts/seed_demo.sql | docker exec -i sis_postgres psql -U sisadmin -d sis_dev
-```
+```bash
+# Register admin
+curl -X POST http://localhost:8080/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@demo.school","password":"Demo123!","first_name":"Admin","last_name":"User","role":"admin"}'
 
-Or manually via SQL:
-```sql
-docker exec -it sis_postgres psql -U sisadmin -d sis_dev
+# Register teacher
+curl -X POST http://localhost:8080/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"teacher@demo.school","password":"Demo123!","first_name":"John","last_name":"Smith","role":"teacher"}'
 
--- Create demo tenant and users (password: Demo123!)
-INSERT INTO tenants (id, name, subdomain, subscription_tier, db_schema, is_active)
-VALUES ('d2a34458-6750-4da6-9cc0-bbb37a1d80b2', 'Demo School', 'demo', 'enterprise', 'public', true);
-
-INSERT INTO users (tenant_id, email, password_hash, role, first_name, last_name, is_active)
-VALUES 
-    ('d2a34458-6750-4da6-9cc0-bbb37a1d80b2', 'admin@demo.school', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'Admin', 'User', true),
-    ('d2a34458-6750-4da6-9cc0-bbb37a1d80b2', 'teacher@demo.school', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'teacher', 'John', 'Smith', true);
+# Register student
+curl -X POST http://localhost:8080/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"student@demo.school","password":"Demo123!","first_name":"Jane","last_name":"Doe","role":"student"}'
 ```
 
 ---
 
 ## Demo Account Credentials
 
-### Default Demo Accounts (after seeding)
+### Default Demo Accounts (after registration)
 
 | Role | Email | Password | Dashboard |
 |------|-------|----------|-----------|
 | **Admin** | admin@demo.school | Demo123! | Admin Dashboard |
 | **Teacher** | teacher@demo.school | Demo123! | Teacher Portal |
-| **Parent** | parent@demo.school | Demo123! | Parent Portal |
 | **Student** | student@demo.school | Demo123! | Student Portal |
-| **Institute Owner** | owner@demo.school | Demo123! | Owner Dashboard |
-
-### Multi-Tenant Access
-
-Access different tenants via subdomain:
-- **Demo School**: http://demo.localhost:5173
-- **Default**: http://localhost:5173 (falls back to 'demo' tenant)
 
 ---
 
@@ -161,11 +117,6 @@ Access different tenants via subdomain:
 |---------|-----|--------------|
 | **Frontend** | http://localhost:5173 | Browser access |
 | **Backend API** | http://localhost:8080 | `curl http://localhost:8080/health` |
-| **API Docs** | http://localhost:8080/swagger | Browser access |
-| **PostgreSQL** | localhost:5432 | `docker exec sis_postgres pg_isready` |
-| **Redis** | localhost:6379 | `docker exec sis_redis redis-cli ping` |
-| **RabbitMQ** | localhost:5672 | `docker exec sis_rabbitmq rabbitmq-diagnostics ping` |
-| **RabbitMQ Mgmt** | http://localhost:15672 | Browser login |
 
 ---
 
@@ -173,103 +124,70 @@ Access different tenants via subdomain:
 
 ### Port Already in Use
 
-**Windows PowerShell:**
-```powershell
+```bash
 # Find process using port 8080
-Get-NetTCPConnection -LocalPort 8080 | Select-Object OwningProcess
+lsof -i :8080
 
 # Kill the process
-Stop-Process -Id <PID> -Force
-
-# Or kill all api.exe processes
-Stop-Process -Name api -Force
+kill <PID>
 ```
 
-### Database Connection Issues
+### Backend Build Errors
 
-```powershell
-# Reset database (WARNING: deletes all data)
-docker-compose down -v
-docker-compose up -d
+```bash
+# Ensure dependencies are installed
+sudo apt-get install build-essential cmake libssl-dev libsqlite3-dev
 
-# Re-run migrations
+# Clean build
 cd backend
-go run cmd/migrate/main.go up
+rm -rf build
+mkdir build && cd build
+cmake ..
+make -j$(nproc)
 ```
 
 ### Frontend Module Errors
 
-```powershell
+```bash
 cd sis-web
 
 # Clear Vite cache
-Remove-Item -Recurse -Force node_modules/.vite
+rm -rf node_modules/.vite
 
 # Reinstall dependencies
-Remove-Item -Recurse -Force node_modules
+rm -rf node_modules
 npm install
 
 # Restart dev server
 npm run dev
 ```
 
-### Backend Won't Start
-
-Check logs:
-```powershell
-cd backend
-Get-Content api_err.log -Tail 50
-```
-
-Common fixes:
-1. **Casbin error**: Run `go mod tidy` and rebuild
-2. **Database migration error**: Check PostgreSQL is running, drop conflicting views/policies
-3. **Port conflict**: Kill existing process on port 8080
-
 ---
 
 ## Development Workflow
 
-### Daily Startup (PowerShell)
+### Daily Startup
 
-Create a script `start-all.ps1`:
+```bash
+# Build backend (if not already built)
+cd backend/build
+make -j$(nproc)
 
-```powershell
-# Start infrastructure
-Write-Host "Starting Docker services..."
-docker-compose up -d
-
-# Wait for PostgreSQL
-Start-Sleep 5
-
-# Start backend (in background)
-Write-Host "Starting Backend API..."
-$backend = Start-Process -FilePath "./backend/api.exe" -WorkingDirectory "./backend" -PassThru -WindowStyle Hidden
+# Start backend
+./sis_server &
 
 # Start frontend
-Write-Host "Starting Frontend..."
-cd sis-web
+cd ../../sis-web
 npm run dev
-
-# Cleanup on Ctrl+C
-Register-EngineEvent PowerShell.Exiting -Action {
-    Write-Host "Shutting down..."
-    Stop-Process -Id $backend.Id -Force -ErrorAction SilentlyContinue
-    docker-compose down
-} | Out-Null
 ```
 
 ### Stop All Services
 
-```powershell
-# Stop backend
-Stop-Process -Name api -Force
+```bash
+# Stop backend (find PID and kill)
+lsof -i :8080 | grep sis_server | awk '{print $2}' | xargs kill
 
-# Stop infrastructure
-docker-compose down
-
-# Or stop everything including volumes (WARNING: data loss)
-docker-compose down -v
+# Or use Ctrl+C if running in foreground
 ```
 
 ---
@@ -280,7 +198,6 @@ docker-compose down -v
 ```http
 POST /api/v1/auth/login
 Content-Type: application/json
-X-Tenant-Subdomain: demo
 
 {
   "email": "admin@demo.school",
@@ -291,13 +208,22 @@ X-Tenant-Subdomain: demo
 ### Key Endpoints
 | Endpoint | Description |
 |----------|-------------|
-| `GET /api/v1/health` | Health check |
+| `GET /health` | Health check |
 | `POST /api/v1/auth/login` | User login |
-| `POST /api/v1/auth/logout` | User logout |
-| `GET /api/v1/users/me` | Current user profile |
+| `POST /api/v1/auth/register` | User registration |
+| `POST /api/v1/auth/refresh` | Refresh token |
+| `GET /api/v1/auth/profile` | Current user profile |
 | `GET /api/v1/students` | List students |
-| `GET /api/v1/classes` | List classes |
+| `GET /api/v1/courses` | List courses |
 | `GET /api/v1/grades` | List grades |
+| `GET /api/v1/attendance` | List attendance |
+| `GET /api/v1/invoices` | List invoices |
+| `GET /api/v1/payments` | List payments |
+| `GET /api/v1/health-records` | Student health records |
+| `GET /api/v1/library/books` | Library catalog |
+| `GET /api/v1/notifications` | Notifications |
+| `GET /api/v1/leads` | Admission leads |
+| `GET /api/v1/schools` | List schools |
 
 ---
 

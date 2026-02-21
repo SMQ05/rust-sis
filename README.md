@@ -1,6 +1,6 @@
 # SIS - School Information System
 
-A comprehensive, multi-tenant SaaS platform for educational institutions. Built with Go, React, and Kubernetes.
+A comprehensive, multi-tenant SaaS platform for educational institutions. Built with C++, React, and Kubernetes.
 
 ## 🚀 Features
 
@@ -47,7 +47,7 @@ A comprehensive, multi-tenant SaaS platform for educational institutions. Built 
 │  ┌──────────────────────┼──────────────────────────────────┐  │
 │  │               Ingress Controller                         │  │
 │  │  ┌───────────────────┼──────────────────────────────┐   │  │
-│  │  │              API Gateway (Gin)                   │   │  │
+│  │  │              API Gateway (cpp-httplib)                │   │  │
 │  │  │  ┌─────────────┬─────────────┬────────────────┐  │   │  │
 │  │  │  │   Auth      │   RBAC      │    Tenancy     │  │   │  │
 │  │  │  │ Middleware  │ Middleware  │   Middleware   │  │   │  │
@@ -56,7 +56,7 @@ A comprehensive, multi-tenant SaaS platform for educational institutions. Built 
 │  │                          │                               │  │
 │  │  ┌──────────────┬────────┴────────┬──────────────────┐   │  │
 │  │  │   Backend    │    Services     │   Workers        │   │  │
-│  │  │   (Go)       │  ┌──────────┐   │  ┌────────────┐  │   │  │
+│  │  │   (C++)     │  ┌──────────┐   │  ┌────────────┐  │   │  │
 │  │  │              │  │ WebSocket│   │  │Notification│  │   │  │
 │  │  │              │  │   Hub    │   │  │  Worker    │  │   │  │
 │  │  │              │  └──────────┘   │  └────────────┘  │   │  │
@@ -87,17 +87,6 @@ A comprehensive, multi-tenant SaaS platform for educational institutions. Built 
 - **OpenSSL** - Cryptography (JWT, PBKDF2)
 - **CMake** - Build system
 
-### Backend (Go)
-- **Go 1.24** - Primary language
-- **Gin** - HTTP web framework
-- **GORM** - ORM for database operations
-- **PostgreSQL** - Primary database with TimescaleDB extension
-- **Redis** - Caching and session storage
-- **RabbitMQ** - Message queuing
-- **WebSocket** - Real-time communication
-- **Casbin** - RBAC authorization
-- **JWT** - Authentication
-
 ### Frontend
 - **React 19** - UI framework
 - **TypeScript** - Type safety
@@ -119,32 +108,28 @@ A comprehensive, multi-tenant SaaS platform for educational institutions. Built 
 
 ```
 .
-├── backend/                  # Go backend API
-│   ├── cmd/api/             # Application entry point
-│   ├── internal/
-│   │   ├── config/          # Configuration management
-│   │   ├── database/        # Database migrations
-│   │   ├── domain/          # Domain services
-│   │   ├── handlers/        # HTTP handlers
-│   │   ├── integrations/    # External integrations
-│   │   ├── messaging/       # RabbitMQ & WebSocket
-│   │   ├── middleware/      # Auth, RBAC, Tenancy
-│   │   ├── models/          # Data models
-│   │   ├── payments/        # Payment processing
-│   │   ├── rbac/            # RBAC enforcement
-│   │   ├── services/        # Business logic
-│   │   ├── sync/            # Offline sync
-│   │   ├── utils/           # Utilities
-│   │   ├── websocket/       # WebSocket hub
-│   │   └── workers/         # Background workers
-│   └── tests/               # Integration & load tests
-│
-├── backend_cpp/              # C++ backend API
-│   ├── src/                 # Source code
+├── backend/                  # C++ backend API
+│   ├── src/
+│   │   ├── main.cpp         # Entry point
+│   │   ├── server.*         # HTTP server & routing
+│   │   ├── database.*       # SQLite database layer
+│   │   ├── auth.*           # Authentication (JWT, PBKDF2)
+│   │   ├── models.h         # Data models
 │   │   ├── handlers/        # REST API handlers
+│   │   │   ├── auth_handler.*
+│   │   │   ├── student_handler.*
+│   │   │   ├── course_handler.*
+│   │   │   ├── grade_handler.*
+│   │   │   ├── attendance_handler.*
+│   │   │   ├── finance_handler.*
+│   │   │   ├── health_handler.*
+│   │   │   ├── library_handler.*
+│   │   │   ├── notification_handler.*
+│   │   │   └── lead_handler.*
 │   │   └── middleware/      # Auth & RBAC middleware
+│   ├── include/             # Header-only dependencies
 │   ├── tests/               # Unit & integration tests
-│   └── include/             # Header-only dependencies
+│   └── CMakeLists.txt       # Build configuration
 │
 ├── sis-web/                  # Main React frontend
 │   ├── src/
@@ -170,9 +155,12 @@ A comprehensive, multi-tenant SaaS platform for educational institutions. Built 
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Go 1.24+
+- C++17 compiler (GCC 9+, Clang 10+)
+- CMake 3.16+
+- OpenSSL development libraries
+- SQLite3 development libraries
 - Node.js 20+
-- Docker & Docker Compose
+- Docker & Docker Compose (optional, for Redis/RabbitMQ)
 - kubectl (for Kubernetes deployment)
 
 ### Local Development
@@ -183,18 +171,18 @@ git clone https://github.com/yourorg/sis.git
 cd sis
 ```
 
-2. **Start dependencies with Docker Compose**
+2. **Install C++ dependencies (Ubuntu/Debian)**
 ```bash
-docker-compose up -d postgres redis rabbitmq
+sudo apt-get install build-essential cmake libssl-dev libsqlite3-dev
 ```
 
-3. **Setup backend**
+3. **Build and run backend**
 ```bash
 cd backend
-cp .env.example .env
-# Edit .env with your configuration
-go mod download
-go run cmd/api/main.go
+mkdir build && cd build
+cmake ..
+make -j$(nproc)
+./sis_server
 ```
 
 4. **Setup frontend**
@@ -207,7 +195,7 @@ npm run dev
 5. **Access the application**
 - Frontend: http://localhost:5173
 - Backend API: http://localhost:8080
-- API Documentation: http://localhost:8080/swagger
+- Health check: http://localhost:8080/health
 
 ## 📊 API Documentation
 
@@ -237,15 +225,22 @@ POST /api/v1/auth/login
 
 | Endpoint | Method | Description | Roles |
 |----------|--------|-------------|-------|
+| `/api/v1/auth/login` | POST | Login | Public |
+| `/api/v1/auth/register` | POST | Register | Public |
 | `/api/v1/students` | GET | List students | All |
 | `/api/v1/students` | POST | Create student | admin, institute_owner |
-| `/api/v1/gradebook` | GET | Get gradebook entries | teacher, admin |
-| `/api/v1/gradebook` | POST | Create grade entry | teacher |
-| `/api/v1/attendance` | GET | Get attendance records | All |
-| `/api/v1/attendance` | POST | Record attendance | teacher |
-| `/api/v1/payments` | POST | Process payment | All |
-| `/api/v1/notifications/send` | POST | Send notification | admin, institute_owner |
-| `/api/v1/analytics/dashboard` | GET | Dashboard analytics | All |
+| `/api/v1/courses` | GET/POST | Course management | All / admin, teacher |
+| `/api/v1/grades` | GET | Get gradebook entries | All |
+| `/api/v1/grades` | POST | Create grade entry | teacher |
+| `/api/v1/attendance` | GET/POST | Attendance tracking | All / teacher |
+| `/api/v1/invoices` | GET/POST | Invoice management | All / admin |
+| `/api/v1/payments` | GET/POST | Payment processing | All |
+| `/api/v1/health-records` | GET/POST | Student health records | All / admin, teacher |
+| `/api/v1/library/books` | GET/POST | Library catalog | All / admin |
+| `/api/v1/library/checkouts` | GET/POST | Book checkouts | All / admin, teacher |
+| `/api/v1/notifications` | GET/POST | Notifications | All / admin |
+| `/api/v1/leads` | GET/POST | Admission leads | admin, institute_owner |
+| `/api/v1/schools` | GET/POST | School management | All / business_owner |
 
 See [API Documentation](docs/api.md) for complete reference.
 
@@ -310,10 +305,10 @@ Access dashboards:
 ## 🔒 Security
 
 ### Authentication & Authorization
-- JWT-based authentication with refresh tokens
-- Role-based access control (RBAC) with Casbin
-- Multi-factor authentication (MFA) support
-- Session management with Redis
+- JWT-based authentication with HMAC-SHA256
+- Role-based access control (RBAC) with 7 user roles
+- PBKDF2-SHA256 password hashing with random salts
+- Constant-time token comparison (timing attack safe)
 
 ### Data Protection
 - Encrypted API keys and secrets
@@ -332,8 +327,8 @@ Access dashboards:
 
 ### Backend Tests
 ```bash
-cd backend
-go test ./... -v -race -cover
+cd backend/build
+./sis_tests
 ```
 
 ### Frontend Tests
@@ -367,7 +362,7 @@ k6 run load-test.js
 5. Open a Pull Request
 
 ### Coding Standards
-- Go: Follow [Effective Go](https://golang.org/doc/effective_go.html)
+- C++: Follow C++ Core Guidelines, use C++17 features
 - TypeScript: Follow [Google TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html)
 - All code must pass linting and tests
 - Maintain >80% test coverage
@@ -378,11 +373,12 @@ This project is licensed under the MIT License - see [LICENSE](LICENSE) file for
 
 ## 🙏 Acknowledgments
 
-- [Gin Web Framework](https://github.com/gin-gonic/gin)
-- [GORM](https://gorm.io/)
+- [cpp-httplib](https://github.com/yhirose/cpp-httplib)
+- [nlohmann/json](https://github.com/nlohmann/json)
+- [SQLite](https://www.sqlite.org/)
+- [OpenSSL](https://www.openssl.org/)
 - [React](https://reactjs.org/)
 - [Material-UI](https://mui.com/)
-- [Casbin](https://casbin.org/)
 - [Prometheus](https://prometheus.io/)
 - [Grafana](https://grafana.com/)
 

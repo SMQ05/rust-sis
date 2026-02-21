@@ -1,6 +1,0 @@
-/home/runner/work/SIS/SIS/backend/build/CMakeFiles/sis_core.dir
-/home/runner/work/SIS/SIS/backend/build/CMakeFiles/sis_server.dir
-/home/runner/work/SIS/SIS/backend/build/CMakeFiles/sis_tests.dir
-/home/runner/work/SIS/SIS/backend/build/CMakeFiles/test.dir
-/home/runner/work/SIS/SIS/backend/build/CMakeFiles/edit_cache.dir
-/home/runner/work/SIS/SIS/backend/build/CMakeFiles/rebuild_cache.dir
