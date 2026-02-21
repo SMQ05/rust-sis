@@ -256,4 +256,209 @@ struct AttendanceRecord {
     }
 };
 
+// Invoice model
+struct Invoice {
+    int id = 0;
+    int school_id = 0;
+    int student_id = 0;
+    std::string invoice_number;
+    std::string description;
+    double amount = 0.0;
+    double paid_amount = 0.0;
+    std::string status; // draft, sent, paid, overdue, cancelled
+    std::string due_date;
+    std::string paid_date;
+    std::string created_at;
+    std::string updated_at;
+
+    json to_json() const {
+        return json{
+            {"id", id},
+            {"school_id", school_id},
+            {"student_id", student_id},
+            {"invoice_number", invoice_number},
+            {"description", description},
+            {"amount", amount},
+            {"paid_amount", paid_amount},
+            {"status", status},
+            {"due_date", due_date},
+            {"paid_date", paid_date},
+            {"created_at", created_at},
+            {"updated_at", updated_at}
+        };
+    }
+};
+
+// Payment model
+struct Payment {
+    int id = 0;
+    int invoice_id = 0;
+    int student_id = 0;
+    double amount = 0.0;
+    std::string method; // cash, card, bank_transfer, online
+    std::string reference;
+    std::string status; // pending, completed, failed, refunded
+    std::string created_at;
+
+    json to_json() const {
+        return json{
+            {"id", id},
+            {"invoice_id", invoice_id},
+            {"student_id", student_id},
+            {"amount", amount},
+            {"method", method},
+            {"reference", reference},
+            {"status", status},
+            {"created_at", created_at}
+        };
+    }
+};
+
+// Health record model
+struct HealthRecord {
+    int id = 0;
+    int student_id = 0;
+    std::string record_type; // vaccination, allergy, condition, visit, medication
+    std::string title;
+    std::string description;
+    std::string severity; // low, medium, high, critical
+    std::string date;
+    std::string provider;
+    std::string notes;
+    std::string created_at;
+    std::string updated_at;
+
+    json to_json() const {
+        return json{
+            {"id", id},
+            {"student_id", student_id},
+            {"record_type", record_type},
+            {"title", title},
+            {"description", description},
+            {"severity", severity},
+            {"date", date},
+            {"provider", provider},
+            {"notes", notes},
+            {"created_at", created_at},
+            {"updated_at", updated_at}
+        };
+    }
+};
+
+// Library book model
+struct LibraryBook {
+    int id = 0;
+    int school_id = 0;
+    std::string isbn;
+    std::string title;
+    std::string author;
+    std::string category;
+    int total_copies = 1;
+    int available_copies = 1;
+    std::string location;
+    std::string created_at;
+    std::string updated_at;
+
+    json to_json() const {
+        return json{
+            {"id", id},
+            {"school_id", school_id},
+            {"isbn", isbn},
+            {"title", title},
+            {"author", author},
+            {"category", category},
+            {"total_copies", total_copies},
+            {"available_copies", available_copies},
+            {"location", location},
+            {"created_at", created_at},
+            {"updated_at", updated_at}
+        };
+    }
+};
+
+// Library checkout model
+struct LibraryCheckout {
+    int id = 0;
+    int book_id = 0;
+    int student_id = 0;
+    std::string checkout_date;
+    std::string due_date;
+    std::string return_date;
+    std::string status; // checked_out, returned, overdue
+    std::string created_at;
+
+    json to_json() const {
+        return json{
+            {"id", id},
+            {"book_id", book_id},
+            {"student_id", student_id},
+            {"checkout_date", checkout_date},
+            {"due_date", due_date},
+            {"return_date", return_date},
+            {"status", status},
+            {"created_at", created_at}
+        };
+    }
+};
+
+// Notification model
+struct Notification {
+    int id = 0;
+    int user_id = 0;
+    std::string title;
+    std::string message;
+    std::string channel; // email, sms, push, in_app
+    std::string status; // pending, sent, failed, read
+    std::string created_at;
+    std::string read_at;
+
+    json to_json() const {
+        return json{
+            {"id", id},
+            {"user_id", user_id},
+            {"title", title},
+            {"message", message},
+            {"channel", channel},
+            {"status", status},
+            {"created_at", created_at},
+            {"read_at", read_at}
+        };
+    }
+};
+
+// Lead model (admissions)
+struct Lead {
+    int id = 0;
+    int school_id = 0;
+    std::string first_name;
+    std::string last_name;
+    std::string email;
+    std::string phone;
+    std::string source; // website, referral, event, advertisement, walk_in
+    std::string status; // new, contacted, qualified, applied, enrolled, lost
+    std::string grade_applying;
+    std::string notes;
+    int assigned_to = 0;
+    std::string created_at;
+    std::string updated_at;
+
+    json to_json() const {
+        return json{
+            {"id", id},
+            {"school_id", school_id},
+            {"first_name", first_name},
+            {"last_name", last_name},
+            {"email", email},
+            {"phone", phone},
+            {"source", source},
+            {"status", status},
+            {"grade_applying", grade_applying},
+            {"notes", notes},
+            {"assigned_to", assigned_to},
+            {"created_at", created_at},
+            {"updated_at", updated_at}
+        };
+    }
+};
+
 } // namespace sis
