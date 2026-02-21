@@ -11,6 +11,11 @@
 #include "handlers/course_handler.h"
 #include "handlers/grade_handler.h"
 #include "handlers/attendance_handler.h"
+#include "handlers/finance_handler.h"
+#include "handlers/health_handler.h"
+#include "handlers/library_handler.h"
+#include "handlers/notification_handler.h"
+#include "handlers/lead_handler.h"
 
 namespace sis {
 
@@ -46,6 +51,11 @@ private:
     std::unique_ptr<CourseHandler> course_handler_;
     std::unique_ptr<GradeHandler> grade_handler_;
     std::unique_ptr<AttendanceHandler> attendance_handler_;
+    std::unique_ptr<FinanceHandler> finance_handler_;
+    std::unique_ptr<HealthHandler> health_handler_;
+    std::unique_ptr<LibraryHandler> library_handler_;
+    std::unique_ptr<NotificationHandler> notification_handler_;
+    std::unique_ptr<LeadHandler> lead_handler_;
 
     void setup_routes();
     void setup_cors();

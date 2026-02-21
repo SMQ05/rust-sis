@@ -1,0 +1,98 @@
+[
+{
+  "directory": "/home/runner/work/SIS/SIS/backend/build",
+  "command": "/usr/bin/c++  -I/home/runner/work/SIS/SIS/backend/include -I/home/runner/work/SIS/SIS/backend/src -std=gnu++17 -o CMakeFiles/sis_core.dir/src/database.cpp.o -c /home/runner/work/SIS/SIS/backend/src/database.cpp",
+  "file": "/home/runner/work/SIS/SIS/backend/src/database.cpp",
+  "output": "CMakeFiles/sis_core.dir/src/database.cpp.o"
+},
+{
+  "directory": "/home/runner/work/SIS/SIS/backend/build",
+  "command": "/usr/bin/c++  -I/home/runner/work/SIS/SIS/backend/include -I/home/runner/work/SIS/SIS/backend/src -std=gnu++17 -o CMakeFiles/sis_core.dir/src/auth.cpp.o -c /home/runner/work/SIS/SIS/backend/src/auth.cpp",
+  "file": "/home/runner/work/SIS/SIS/backend/src/auth.cpp",
+  "output": "CMakeFiles/sis_core.dir/src/auth.cpp.o"
+},
+{
+  "directory": "/home/runner/work/SIS/SIS/backend/build",
+  "command": "/usr/bin/c++  -I/home/runner/work/SIS/SIS/backend/include -I/home/runner/work/SIS/SIS/backend/src -std=gnu++17 -o CMakeFiles/sis_core.dir/src/server.cpp.o -c /home/runner/work/SIS/SIS/backend/src/server.cpp",
+  "file": "/home/runner/work/SIS/SIS/backend/src/server.cpp",
+  "output": "CMakeFiles/sis_core.dir/src/server.cpp.o"
+},
+{
+  "directory": "/home/runner/work/SIS/SIS/backend/build",
+  "command": "/usr/bin/c++  -I/home/runner/work/SIS/SIS/backend/include -I/home/runner/work/SIS/SIS/backend/src -std=gnu++17 -o CMakeFiles/sis_core.dir/src/handlers/auth_handler.cpp.o -c /home/runner/work/SIS/SIS/backend/src/handlers/auth_handler.cpp",
+  "file": "/home/runner/work/SIS/SIS/backend/src/handlers/auth_handler.cpp",
+  "output": "CMakeFiles/sis_core.dir/src/handlers/auth_handler.cpp.o"
+},
+{
+  "directory": "/home/runner/work/SIS/SIS/backend/build",
+  "command": "/usr/bin/c++  -I/home/runner/work/SIS/SIS/backend/include -I/home/runner/work/SIS/SIS/backend/src -std=gnu++17 -o CMakeFiles/sis_core.dir/src/handlers/student_handler.cpp.o -c /home/runner/work/SIS/SIS/backend/src/handlers/student_handler.cpp",
+  "file": "/home/runner/work/SIS/SIS/backend/src/handlers/student_handler.cpp",
+  "output": "CMakeFiles/sis_core.dir/src/handlers/student_handler.cpp.o"
+},
+{
+  "directory": "/home/runner/work/SIS/SIS/backend/build",
+  "command": "/usr/bin/c++  -I/home/runner/work/SIS/SIS/backend/include -I/home/runner/work/SIS/SIS/backend/src -std=gnu++17 -o CMakeFiles/sis_core.dir/src/handlers/course_handler.cpp.o -c /home/runner/work/SIS/SIS/backend/src/handlers/course_handler.cpp",
+  "file": "/home/runner/work/SIS/SIS/backend/src/handlers/course_handler.cpp",
+  "output": "CMakeFiles/sis_core.dir/src/handlers/course_handler.cpp.o"
+},
+{
+  "directory": "/home/runner/work/SIS/SIS/backend/build",
+  "command": "/usr/bin/c++  -I/home/runner/work/SIS/SIS/backend/include -I/home/runner/work/SIS/SIS/backend/src -std=gnu++17 -o CMakeFiles/sis_core.dir/src/handlers/grade_handler.cpp.o -c /home/runner/work/SIS/SIS/backend/src/handlers/grade_handler.cpp",
+  "file": "/home/runner/work/SIS/SIS/backend/src/handlers/grade_handler.cpp",
+  "output": "CMakeFiles/sis_core.dir/src/handlers/grade_handler.cpp.o"
+},
+{
+  "directory": "/home/runner/work/SIS/SIS/backend/build",
+  "command": "/usr/bin/c++  -I/home/runner/work/SIS/SIS/backend/include -I/home/runner/work/SIS/SIS/backend/src -std=gnu++17 -o CMakeFiles/sis_core.dir/src/handlers/attendance_handler.cpp.o -c /home/runner/work/SIS/SIS/backend/src/handlers/attendance_handler.cpp",
+  "file": "/home/runner/work/SIS/SIS/backend/src/handlers/attendance_handler.cpp",
+  "output": "CMakeFiles/sis_core.dir/src/handlers/attendance_handler.cpp.o"
+},
+{
+  "directory": "/home/runner/work/SIS/SIS/backend/build",
+  "command": "/usr/bin/c++  -I/home/runner/work/SIS/SIS/backend/include -I/home/runner/work/SIS/SIS/backend/src -std=gnu++17 -o CMakeFiles/sis_core.dir/src/handlers/finance_handler.cpp.o -c /home/runner/work/SIS/SIS/backend/src/handlers/finance_handler.cpp",
+  "file": "/home/runner/work/SIS/SIS/backend/src/handlers/finance_handler.cpp",
+  "output": "CMakeFiles/sis_core.dir/src/handlers/finance_handler.cpp.o"
+},
+{
+  "directory": "/home/runner/work/SIS/SIS/backend/build",
+  "command": "/usr/bin/c++  -I/home/runner/work/SIS/SIS/backend/include -I/home/runner/work/SIS/SIS/backend/src -std=gnu++17 -o CMakeFiles/sis_core.dir/src/handlers/health_handler.cpp.o -c /home/runner/work/SIS/SIS/backend/src/handlers/health_handler.cpp",
+  "file": "/home/runner/work/SIS/SIS/backend/src/handlers/health_handler.cpp",
+  "output": "CMakeFiles/sis_core.dir/src/handlers/health_handler.cpp.o"
+},
+{
+  "directory": "/home/runner/work/SIS/SIS/backend/build",
+  "command": "/usr/bin/c++  -I/home/runner/work/SIS/SIS/backend/include -I/home/runner/work/SIS/SIS/backend/src -std=gnu++17 -o CMakeFiles/sis_core.dir/src/handlers/library_handler.cpp.o -c /home/runner/work/SIS/SIS/backend/src/handlers/library_handler.cpp",
+  "file": "/home/runner/work/SIS/SIS/backend/src/handlers/library_handler.cpp",
+  "output": "CMakeFiles/sis_core.dir/src/handlers/library_handler.cpp.o"
+},
+{
+  "directory": "/home/runner/work/SIS/SIS/backend/build",
+  "command": "/usr/bin/c++  -I/home/runner/work/SIS/SIS/backend/include -I/home/runner/work/SIS/SIS/backend/src -std=gnu++17 -o CMakeFiles/sis_core.dir/src/handlers/notification_handler.cpp.o -c /home/runner/work/SIS/SIS/backend/src/handlers/notification_handler.cpp",
+  "file": "/home/runner/work/SIS/SIS/backend/src/handlers/notification_handler.cpp",
+  "output": "CMakeFiles/sis_core.dir/src/handlers/notification_handler.cpp.o"
+},
+{
+  "directory": "/home/runner/work/SIS/SIS/backend/build",
+  "command": "/usr/bin/c++  -I/home/runner/work/SIS/SIS/backend/include -I/home/runner/work/SIS/SIS/backend/src -std=gnu++17 -o CMakeFiles/sis_core.dir/src/handlers/lead_handler.cpp.o -c /home/runner/work/SIS/SIS/backend/src/handlers/lead_handler.cpp",
+  "file": "/home/runner/work/SIS/SIS/backend/src/handlers/lead_handler.cpp",
+  "output": "CMakeFiles/sis_core.dir/src/handlers/lead_handler.cpp.o"
+},
+{
+  "directory": "/home/runner/work/SIS/SIS/backend/build",
+  "command": "/usr/bin/c++  -I/home/runner/work/SIS/SIS/backend/include -I/home/runner/work/SIS/SIS/backend/src -std=gnu++17 -o CMakeFiles/sis_core.dir/src/middleware/auth_middleware.cpp.o -c /home/runner/work/SIS/SIS/backend/src/middleware/auth_middleware.cpp",
+  "file": "/home/runner/work/SIS/SIS/backend/src/middleware/auth_middleware.cpp",
+  "output": "CMakeFiles/sis_core.dir/src/middleware/auth_middleware.cpp.o"
+},
+{
+  "directory": "/home/runner/work/SIS/SIS/backend/build",
+  "command": "/usr/bin/c++  -I/home/runner/work/SIS/SIS/backend/include -I/home/runner/work/SIS/SIS/backend/src -std=gnu++17 -o CMakeFiles/sis_server.dir/src/main.cpp.o -c /home/runner/work/SIS/SIS/backend/src/main.cpp",
+  "file": "/home/runner/work/SIS/SIS/backend/src/main.cpp",
+  "output": "CMakeFiles/sis_server.dir/src/main.cpp.o"
+},
+{
+  "directory": "/home/runner/work/SIS/SIS/backend/build",
+  "command": "/usr/bin/c++  -I/home/runner/work/SIS/SIS/backend/include -I/home/runner/work/SIS/SIS/backend/src -std=gnu++17 -o CMakeFiles/sis_tests.dir/tests/test_main.cpp.o -c /home/runner/work/SIS/SIS/backend/tests/test_main.cpp",
+  "file": "/home/runner/work/SIS/SIS/backend/tests/test_main.cpp",
+  "output": "CMakeFiles/sis_tests.dir/tests/test_main.cpp.o"
+}
+]

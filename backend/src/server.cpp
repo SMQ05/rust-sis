@@ -32,6 +32,11 @@ bool Server::initialize() {
     course_handler_ = std::make_unique<CourseHandler>(*db_, *middleware_);
     grade_handler_ = std::make_unique<GradeHandler>(*db_, *middleware_);
     attendance_handler_ = std::make_unique<AttendanceHandler>(*db_, *middleware_);
+    finance_handler_ = std::make_unique<FinanceHandler>(*db_, *middleware_);
+    health_handler_ = std::make_unique<HealthHandler>(*db_, *middleware_);
+    library_handler_ = std::make_unique<LibraryHandler>(*db_, *middleware_);
+    notification_handler_ = std::make_unique<NotificationHandler>(*db_, *middleware_);
+    lead_handler_ = std::make_unique<LeadHandler>(*db_, *middleware_);
 
     // Setup CORS and routes
     setup_cors();
@@ -230,6 +235,131 @@ void Server::setup_routes() {
             res.status = 400;
             res.set_content(json{{"error", "Invalid JSON body"}}.dump(), "application/json");
         }
+    });
+
+    // Finance routes
+    server_.Get("/api/v1/invoices", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        finance_handler_->list_invoices(req, res);
+    });
+
+    server_.Get(R"(/api/v1/invoices/(\d+))", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        finance_handler_->get_invoice(req, res);
+    });
+
+    server_.Post("/api/v1/invoices", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        finance_handler_->create_invoice(req, res);
+    });
+
+    server_.Put(R"(/api/v1/invoices/(\d+))", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        finance_handler_->update_invoice(req, res);
+    });
+
+    server_.Get("/api/v1/payments", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        finance_handler_->list_payments(req, res);
+    });
+
+    server_.Post("/api/v1/payments", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        finance_handler_->create_payment(req, res);
+    });
+
+    // Health record routes
+    server_.Get("/api/v1/health-records", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        health_handler_->list(req, res);
+    });
+
+    server_.Get(R"(/api/v1/health-records/(\d+))", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        health_handler_->get(req, res);
+    });
+
+    server_.Post("/api/v1/health-records", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        health_handler_->create(req, res);
+    });
+
+    server_.Put(R"(/api/v1/health-records/(\d+))", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        health_handler_->update(req, res);
+    });
+
+    // Library routes
+    server_.Get("/api/v1/library/books", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        library_handler_->list_books(req, res);
+    });
+
+    server_.Get(R"(/api/v1/library/books/(\d+))", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        library_handler_->get_book(req, res);
+    });
+
+    server_.Post("/api/v1/library/books", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        library_handler_->create_book(req, res);
+    });
+
+    server_.Put(R"(/api/v1/library/books/(\d+))", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        library_handler_->update_book(req, res);
+    });
+
+    server_.Post("/api/v1/library/checkouts", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        library_handler_->checkout(req, res);
+    });
+
+    server_.Post(R"(/api/v1/library/checkouts/(\d+)/return)", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        library_handler_->return_book(req, res);
+    });
+
+    server_.Get("/api/v1/library/checkouts", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        library_handler_->list_checkouts(req, res);
+    });
+
+    // Notification routes
+    server_.Get("/api/v1/notifications", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        notification_handler_->list(req, res);
+    });
+
+    server_.Post("/api/v1/notifications", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        notification_handler_->create(req, res);
+    });
+
+    server_.Put(R"(/api/v1/notifications/(\d+)/read)", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        notification_handler_->mark_read(req, res);
+    });
+
+    // Lead/Admissions routes
+    server_.Get("/api/v1/leads", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        lead_handler_->list(req, res);
+    });
+
+    server_.Get(R"(/api/v1/leads/(\d+))", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        lead_handler_->get(req, res);
+    });
+
+    server_.Post("/api/v1/leads", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        lead_handler_->create(req, res);
+    });
+
+    server_.Put(R"(/api/v1/leads/(\d+))", [this](const httplib::Request& req, httplib::Response& res) {
+        if (!middleware_->authenticate(req, res)) return;
+        lead_handler_->update(req, res);
     });
 }
 

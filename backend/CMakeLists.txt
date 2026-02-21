@@ -20,6 +20,11 @@ add_library(sis_core STATIC
     src/handlers/course_handler.cpp
     src/handlers/grade_handler.cpp
     src/handlers/attendance_handler.cpp
+    src/handlers/finance_handler.cpp
+    src/handlers/health_handler.cpp
+    src/handlers/library_handler.cpp
+    src/handlers/notification_handler.cpp
+    src/handlers/lead_handler.cpp
     src/middleware/auth_middleware.cpp
 )
 

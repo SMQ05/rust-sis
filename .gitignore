@@ -20,11 +20,6 @@ coverage/
 .env.test.local
 .env.production.local
 
-# Go
-backend/api
-backend/api.exe
-backend/vendor/
-
 # Python
 __pycache__/
 *.pyc
@@ -48,5 +43,5 @@ rabbitmq_data/
 .env
 
 # C++ build artifacts
-backend_cpp/build/
+backend/build/
 *.db
