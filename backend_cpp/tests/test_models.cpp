@@ -8,6 +8,7 @@ TEST(model_role_conversion) {
     ASSERT_EQ(sis::string_to_role("admin"), sis::Role::ADMIN);
     ASSERT_EQ(sis::string_to_role("parent"), sis::Role::PARENT);
     ASSERT_EQ(sis::string_to_role("unknown"), sis::Role::STUDENT); // default
+    ASSERT_EQ(sis::string_to_role(""), sis::Role::STUDENT); // empty string defaults
     return true;
 }
 

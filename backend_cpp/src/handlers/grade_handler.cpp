@@ -9,7 +9,6 @@ GradeHandler::GradeHandler(Database& db, AuthMiddleware& middleware)
     : db_(db), middleware_(middleware) {}
 
 void GradeHandler::list(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
 
     int user_id = AuthMiddleware::get_user_id(req);
     Role role = AuthMiddleware::get_user_role(req);
@@ -51,7 +50,6 @@ void GradeHandler::list(const httplib::Request& req, httplib::Response& res) {
 }
 
 void GradeHandler::get(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
 
     int user_id = AuthMiddleware::get_user_id(req);
     Role role = AuthMiddleware::get_user_role(req);
@@ -87,7 +85,6 @@ void GradeHandler::get(const httplib::Request& req, httplib::Response& res) {
 }
 
 void GradeHandler::create(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
     if (!middleware_.require_role(req, res, {Role::TEACHER})) return;
 
     int user_id = AuthMiddleware::get_user_id(req);
@@ -130,7 +127,6 @@ void GradeHandler::create(const httplib::Request& req, httplib::Response& res) {
 }
 
 void GradeHandler::update(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
     if (!middleware_.require_role(req, res, {Role::TEACHER})) return;
 
     try {
@@ -172,7 +168,6 @@ void GradeHandler::update(const httplib::Request& req, httplib::Response& res) {
 }
 
 void GradeHandler::remove(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
     if (!middleware_.require_role(req, res, {Role::TEACHER})) return;
 
     try {
@@ -202,7 +197,6 @@ void GradeHandler::remove(const httplib::Request& req, httplib::Response& res) {
 }
 
 void GradeHandler::student_average(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
 
     try {
         int student_id = 0;

@@ -9,7 +9,6 @@ CourseHandler::CourseHandler(Database& db, AuthMiddleware& middleware)
     : db_(db), middleware_(middleware) {}
 
 void CourseHandler::list(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
 
     try {
         int school_id = 0;
@@ -34,7 +33,6 @@ void CourseHandler::list(const httplib::Request& req, httplib::Response& res) {
 }
 
 void CourseHandler::get(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
 
     try {
         int id = std::stoi(req.matches[1].str());
@@ -57,7 +55,6 @@ void CourseHandler::get(const httplib::Request& req, httplib::Response& res) {
 }
 
 void CourseHandler::create(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
     if (!middleware_.require_role(req, res, {Role::ADMIN, Role::INSTITUTE_OWNER, Role::BUSINESS_OWNER, Role::TEACHER})) return;
 
     try {
@@ -97,7 +94,6 @@ void CourseHandler::create(const httplib::Request& req, httplib::Response& res) 
 }
 
 void CourseHandler::update(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
     if (!middleware_.require_role(req, res, {Role::ADMIN, Role::INSTITUTE_OWNER, Role::BUSINESS_OWNER, Role::TEACHER})) return;
 
     try {
@@ -140,7 +136,6 @@ void CourseHandler::update(const httplib::Request& req, httplib::Response& res) 
 }
 
 void CourseHandler::enroll(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
     if (!middleware_.require_role(req, res, {Role::ADMIN, Role::INSTITUTE_OWNER, Role::BUSINESS_OWNER, Role::TEACHER})) return;
 
     try {
@@ -182,7 +177,6 @@ void CourseHandler::enroll(const httplib::Request& req, httplib::Response& res) 
 }
 
 void CourseHandler::unenroll(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
     if (!middleware_.require_role(req, res, {Role::ADMIN, Role::INSTITUTE_OWNER, Role::BUSINESS_OWNER, Role::TEACHER})) return;
 
     try {
@@ -216,7 +210,6 @@ void CourseHandler::unenroll(const httplib::Request& req, httplib::Response& res
 }
 
 void CourseHandler::get_students(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
 
     try {
         int course_id = std::stoi(req.matches[1].str());

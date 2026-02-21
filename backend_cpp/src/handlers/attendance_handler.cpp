@@ -9,7 +9,6 @@ AttendanceHandler::AttendanceHandler(Database& db, AuthMiddleware& middleware)
     : db_(db), middleware_(middleware) {}
 
 void AttendanceHandler::list(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
 
     int user_id = AuthMiddleware::get_user_id(req);
     Role role = AuthMiddleware::get_user_role(req);
@@ -55,7 +54,6 @@ void AttendanceHandler::list(const httplib::Request& req, httplib::Response& res
 }
 
 void AttendanceHandler::create(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
     if (!middleware_.require_role(req, res, {Role::TEACHER})) return;
 
     int user_id = AuthMiddleware::get_user_id(req);
@@ -103,7 +101,6 @@ void AttendanceHandler::create(const httplib::Request& req, httplib::Response& r
 }
 
 void AttendanceHandler::update(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
     if (!middleware_.require_role(req, res, {Role::TEACHER})) return;
 
     try {

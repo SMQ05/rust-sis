@@ -9,7 +9,6 @@ StudentHandler::StudentHandler(Database& db, AuthMiddleware& middleware)
     : db_(db), middleware_(middleware) {}
 
 void StudentHandler::list(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
 
     int user_id = AuthMiddleware::get_user_id(req);
     Role role = AuthMiddleware::get_user_role(req);
@@ -44,7 +43,6 @@ void StudentHandler::list(const httplib::Request& req, httplib::Response& res) {
 }
 
 void StudentHandler::get(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
 
     int user_id = AuthMiddleware::get_user_id(req);
     Role role = AuthMiddleware::get_user_role(req);
@@ -94,7 +92,6 @@ void StudentHandler::get(const httplib::Request& req, httplib::Response& res) {
 }
 
 void StudentHandler::create(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
     if (!middleware_.require_role(req, res, {Role::ADMIN, Role::INSTITUTE_OWNER, Role::BUSINESS_OWNER})) return;
 
     try {
@@ -138,7 +135,6 @@ void StudentHandler::create(const httplib::Request& req, httplib::Response& res)
 }
 
 void StudentHandler::update(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
     if (!middleware_.require_role(req, res, {Role::ADMIN, Role::INSTITUTE_OWNER, Role::BUSINESS_OWNER})) return;
 
     try {
@@ -184,7 +180,6 @@ void StudentHandler::update(const httplib::Request& req, httplib::Response& res)
 }
 
 void StudentHandler::remove(const httplib::Request& req, httplib::Response& res) {
-    if (!middleware_.authenticate(req, res)) return;
     if (!middleware_.require_role(req, res, {Role::ADMIN, Role::INSTITUTE_OWNER, Role::BUSINESS_OWNER})) return;
 
     try {
