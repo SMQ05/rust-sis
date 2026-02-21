@@ -66,6 +66,42 @@ public:
                                                    const std::string& date = "");
     bool update_attendance(const AttendanceRecord& record);
 
+    // Invoice operations
+    bool create_invoice(Invoice& invoice);
+    Invoice get_invoice_by_id(int id);
+    std::vector<Invoice> list_invoices(int school_id = 0, int student_id = 0);
+    bool update_invoice(const Invoice& invoice);
+
+    // Payment operations
+    bool create_payment(Payment& payment);
+    std::vector<Payment> list_payments(int invoice_id = 0, int student_id = 0);
+
+    // Health record operations
+    bool create_health_record(HealthRecord& record);
+    HealthRecord get_health_record_by_id(int id);
+    std::vector<HealthRecord> list_health_records(int student_id = 0);
+    bool update_health_record(const HealthRecord& record);
+
+    // Library operations
+    bool create_book(LibraryBook& book);
+    LibraryBook get_book_by_id(int id);
+    std::vector<LibraryBook> list_books(int school_id = 0);
+    bool update_book(const LibraryBook& book);
+    bool create_checkout(LibraryCheckout& checkout);
+    std::vector<LibraryCheckout> list_checkouts(int student_id = 0, int book_id = 0);
+    bool return_book(int checkout_id);
+
+    // Notification operations
+    bool create_notification(Notification& notification);
+    std::vector<Notification> list_notifications(int user_id = 0);
+    bool mark_notification_read(int id);
+
+    // Lead operations
+    bool create_lead(Lead& lead);
+    Lead get_lead_by_id(int id);
+    std::vector<Lead> list_leads(int school_id = 0);
+    bool update_lead(const Lead& lead);
+
     // Utility
     std::string current_timestamp();
 
