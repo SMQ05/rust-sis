@@ -3,12 +3,13 @@
 *.dll
 *.so
 *.dylib
+*.o
+*.a
 
 # Logs
 *.log
 *.out
 *.err
-*.txt
 
 # Node
 node_modules/
@@ -18,11 +19,6 @@ coverage/
 .env.development.local
 .env.test.local
 .env.production.local
-
-# Go
-backend/api
-backend/api.exe
-backend/vendor/
 
 # Python
 __pycache__/
@@ -45,3 +41,7 @@ rabbitmq_data/
 
 # Secrets
 .env
+
+# C++ build artifacts
+backend/build/
+*.db

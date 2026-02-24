@@ -38,6 +38,7 @@ import {
     Warning as WarningIcon,
 } from '@mui/icons-material';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiClient } from '../../services/api';
 
 interface BookCopy {
     id: string;
@@ -91,25 +92,19 @@ export const BookDetails: React.FC<BookDetailsProps> = ({ itemId, onClose }) => 
     const { data: item, isLoading } = useQuery({
         queryKey: ['library-item', itemId],
         queryFn: async () => {
-            const response = await fetch(`/api/library/catalog/${itemId}`);
-            if (!response.ok) throw new Error('Failed to fetch item details');
-            return response.json() as Promise<LibraryItem>;
+            const response = await apiClient.get<LibraryItem>(`library/catalog/${itemId}`);
+            return response.data;
         },
     });
 
     const holdMutation = useMutation({
         mutationFn: async (patronId: string) => {
-            const response = await fetch('/api/library/holds', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    library_item_id: itemId,
-                    patron_id: patronId,
-                    pickup_location: 'Main Library',
-                }),
+            const response = await apiClient.post('library/holds', {
+                library_item_id: itemId,
+                patron_id: patronId,
+                pickup_location: 'Main Library',
             });
-            if (!response.ok) throw new Error('Failed to place hold');
-            return response.json();
+            return response.data;
         },
         onSuccess: () => {
             setSnackbar({ open: true, message: 'Hold placed successfully!', severity: 'success' });
@@ -123,19 +118,15 @@ export const BookDetails: React.FC<BookDetailsProps> = ({ itemId, onClose }) => 
 
     const checkoutMutation = useMutation({
         mutationFn: async ({ copyId, patronId }: { copyId: string; patronId: string }) => {
-            const response = await fetch('/api/library/circulation/checkout', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
+            try {
+                const response = await apiClient.post('library/circulation/checkout', {
                     book_copy_id: copyId,
                     patron_id: patronId,
-                }),
-            });
-            if (!response.ok) {
-                const error = await response.json();
-                throw new Error(error.error || 'Checkout failed');
+                });
+                return response.data;
+            } catch (error: any) {
+                throw new Error(error.response?.data?.error || 'Checkout failed');
             }
-            return response.json();
         },
         onSuccess: () => {
             setSnackbar({ open: true, message: 'Item checked out successfully!', severity: 'success' });

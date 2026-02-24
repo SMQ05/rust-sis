@@ -33,5 +33,12 @@
     "role": "institute_owner",
     "name": "Institute Owner",
     "token": "mock-owner-token"
+  },
+  "librarian": {
+    "id": "librarian-1",
+    "email": "librarian@test.com",
+    "role": "librarian",
+    "name": "Library Staff",
+    "token": "mock-librarian-token"
   }
 }

@@ -120,10 +120,10 @@ export const KanbanBoard = () => {
                     <StageColumn key={stage.id} stage={stage}>
                         <SortableContext items={stage.applicants.map(a => a.id)} strategy={verticalListSortingStrategy}>
                             <Box sx={{ flexGrow: 1, minHeight: 100 }}>
-                                {stage.applicants.map(app => (
-                                    {/* Using 'users' write permission as proxy for admissions drag-drop access */}
-                                    <ApplicantCard key={app.id} applicant={app} disabled={!can('users', 'write')} />
-                                ))}
+                                {stage.applicants.map(app => {
+                                    // Using 'users' write permission as proxy for admissions drag-drop access
+                                    return <ApplicantCard key={app.id} applicant={app} disabled={!can('users', 'write')} />;
+                                })}
                             </Box>
                         </SortableContext>
                     </StageColumn>

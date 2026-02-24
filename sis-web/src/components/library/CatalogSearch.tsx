@@ -29,6 +29,7 @@ import {
 } from '@mui/icons-material';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { apiClient } from '../../services/api';
 
 interface LibraryItem {
     id: string;
@@ -87,9 +88,8 @@ export const CatalogSearch: React.FC<CatalogSearchProps> = ({
                 ...(filters.type && { type: filters.type }),
                 ...(filters.available && { available: 'true' }),
             });
-            const response = await fetch(`/api/library/catalog?${params}`);
-            if (!response.ok) throw new Error('Failed to fetch catalog');
-            return response.json();
+            const response = await apiClient.get(`library/catalog?${params}`);
+            return response.data;
         },
         enabled: searchQuery.length > 2 || filters.type !== '' || filters.available,
     });

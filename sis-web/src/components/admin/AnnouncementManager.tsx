@@ -276,7 +276,7 @@ export default function AnnouncementManager() {
                 </TableCell>
                 <TableCell>
                   <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-                    {announcement.targetAudience.map((audience) => (
+                    {(announcement.targetAudience || []).map((audience) => (
                       <Chip
                         key={audience}
                         size="small"
@@ -444,7 +444,7 @@ export default function AnnouncementManager() {
                   color={PRIORITY_COLORS[viewAnnouncement.priority]}
                   label={viewAnnouncement.priority}
                 />
-                {viewAnnouncement.targetAudience.map((audience) => (
+                {(viewAnnouncement.targetAudience || []).map((audience) => (
                   <Chip
                     key={audience}
                     size="small"

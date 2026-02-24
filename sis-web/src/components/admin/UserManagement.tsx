@@ -66,8 +66,10 @@ const initialFormData: UserFormData = {
   status: 'active',
 };
 
-export default function UserManagement() {
-  const [activeTab, setActiveTab] = useState(0);
+export default function UserManagement({ defaultRole }: { defaultRole?: 'teacher' | 'student' | 'parent' } = {}) {
+  const [activeTab, setActiveTab] = useState(
+    defaultRole === 'teacher' ? 1 : defaultRole === 'student' ? 2 : defaultRole === 'parent' ? 3 : 0
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [openDialog, setOpenDialog] = useState(false);
@@ -83,6 +85,18 @@ export default function UserManagement() {
     role: roleFilter,
     status: statusFilter === 'all' ? undefined : statusFilter,
     search: searchQuery || undefined,
+  });
+
+  // Client-side filtering since backend may not filter
+  const filteredUsers = users?.filter((u) => {
+    if (roleFilter && u.role !== roleFilter) return false;
+    if (statusFilter !== 'all' && u.status !== statusFilter) return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const fullName = `${u.firstName} ${u.lastName}`.toLowerCase();
+      if (!fullName.includes(q) && !u.email.toLowerCase().includes(q)) return false;
+    }
+    return true;
   });
 
   const createUser = useCreateUser();
@@ -163,7 +177,7 @@ export default function UserManagement() {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Person color="primary" />
-          User Management
+          {defaultRole === 'student' ? 'Student Management' : defaultRole === 'teacher' ? 'Teacher Management' : 'Staff & User Management'}
         </Typography>
         <Button
           variant="contained"
@@ -250,7 +264,7 @@ export default function UserManagement() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {users?.map((user) => (
+            {filteredUsers?.map((user) => (
               <TableRow key={user.id} hover>
                 <TableCell>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>

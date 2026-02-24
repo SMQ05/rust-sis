@@ -42,11 +42,11 @@ export default function LoginPage() {
   const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
     setTabValue(newValue);
     setError('');
-    // Set default emails for demo
-    if (newValue === 0) setEmail('teacher@school.edu');
-    else if (newValue === 1) setEmail('admin@school.edu');
-    else if (newValue === 2) setEmail('student@school.edu');
-    else if (newValue === 3) setEmail('parent@school.edu');
+    // Set default emails + passwords for demo
+    if (newValue === 0) { setEmail('teacher@school.edu'); setPassword('teacher123'); }
+    else if (newValue === 1) { setEmail('admin@school.edu'); setPassword('admin123'); }
+    else if (newValue === 2) { setEmail('student@school.edu'); setPassword('student123'); }
+    else if (newValue === 3) { setEmail('parent@school.edu'); setPassword('parent123'); }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -57,12 +57,17 @@ export default function LoginPage() {
     try {
       const response = await axios.post('http://localhost:8080/api/v1/auth/login', {
         email,
-        password: password || 'any',
+        password,
       });
 
       const { token, user } = response.data;
       login(token, user);
-      navigate('/dashboard');
+      // Route based on role
+      if (user.role === 'admin' || user.role === 'institute_owner') {
+        navigate('/school-overview');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err: any) {
       setError(err.response?.data?.error || 'Login failed. Please try again.');
     } finally {
@@ -71,8 +76,9 @@ export default function LoginPage() {
   };
 
   const quickLogin = (roleEmail: string) => {
+    const role = roleEmail.split('@')[0];
     setEmail(roleEmail);
-    setPassword('password');
+    setPassword(role + '123');
   };
 
   return (
@@ -110,22 +116,22 @@ export default function LoginPage() {
 
           <TabPanel value={tabValue} index={0}>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              Demo: teacher@school.edu / any password
+              Demo: teacher@school.edu / teacher123
             </Typography>
           </TabPanel>
           <TabPanel value={tabValue} index={1}>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              Demo: admin@school.edu / any password
+              Demo: admin@school.edu / admin123
             </Typography>
           </TabPanel>
           <TabPanel value={tabValue} index={2}>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              Demo: student@school.edu / any password
+              Demo: student@school.edu / student123
             </Typography>
           </TabPanel>
           <TabPanel value={tabValue} index={3}>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              Demo: parent@school.edu / any password
+              Demo: parent@school.edu / parent123
             </Typography>
           </TabPanel>
 
@@ -154,7 +160,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               margin="normal"
-              placeholder="Enter any password for demo"
+              placeholder="Enter password"
             />
 
             <Button

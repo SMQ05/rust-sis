@@ -4,7 +4,7 @@ import {
     Card,
     CardContent,
     Typography,
-    Grid2,
+    Grid,
     Paper,
     Button,
     Chip,
@@ -255,8 +255,8 @@ const EmergencyContactsDialog: React.FC<{
                                 <Delete />
                             </IconButton>
                         </Box>
-                        <Grid2 container spacing={2}>
-                            <Grid2 size={{ xs: 12, sm: 6 }}>
+                        <Grid container spacing={2}>
+                            <Grid size={{ xs: 12, sm: 6 }}>
                                 <TextField
                                     fullWidth
                                     label="Name"
@@ -264,8 +264,8 @@ const EmergencyContactsDialog: React.FC<{
                                     onChange={(e) => handleUpdate(contact.id, 'name', e.target.value)}
                                     size="small"
                                 />
-                            </Grid2>
-                            <Grid2 size={{ xs: 12, sm: 6 }}>
+                            </Grid>
+                            <Grid size={{ xs: 12, sm: 6 }}>
                                 <TextField
                                     fullWidth
                                     label="Relationship"
@@ -274,8 +274,8 @@ const EmergencyContactsDialog: React.FC<{
                                     size="small"
                                     placeholder="e.g., Parent, Guardian, Aunt"
                                 />
-                            </Grid2>
-                            <Grid2 size={{ xs: 12, sm: 6 }}>
+                            </Grid>
+                            <Grid size={{ xs: 12, sm: 6 }}>
                                 <TextField
                                     fullWidth
                                     label="Phone"
@@ -283,8 +283,8 @@ const EmergencyContactsDialog: React.FC<{
                                     onChange={(e) => handleUpdate(contact.id, 'phone', e.target.value)}
                                     size="small"
                                 />
-                            </Grid2>
-                            <Grid2 size={{ xs: 12, sm: 6 }}>
+                            </Grid>
+                            <Grid size={{ xs: 12, sm: 6 }}>
                                 <TextField
                                     fullWidth
                                     label="Email (Optional)"
@@ -292,8 +292,8 @@ const EmergencyContactsDialog: React.FC<{
                                     onChange={(e) => handleUpdate(contact.id, 'email', e.target.value)}
                                     size="small"
                                 />
-                            </Grid2>
-                        </Grid2>
+                            </Grid>
+                        </Grid>
                     </Paper>
                 ))}
                 <Button
@@ -352,8 +352,8 @@ const HealthInfoDialog: React.FC<{
                 </Box>
             </DialogTitle>
             <DialogContent>
-                <Grid2 container spacing={2}>
-                    <Grid2 size={{ xs: 12, sm: 6 }}>
+                <Grid container spacing={2}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
                         <TextField
                             fullWidth
                             label="Blood Group"
@@ -362,8 +362,8 @@ const HealthInfoDialog: React.FC<{
                             placeholder="e.g., A+, O-, B+"
                             margin="normal"
                         />
-                    </Grid2>
-                    <Grid2 size={{ xs: 12, sm: 6 }}>
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 6 }}>
                         <TextField
                             fullWidth
                             label="Doctor Name"
@@ -371,8 +371,8 @@ const HealthInfoDialog: React.FC<{
                             onChange={(e) => setFormData({ ...formData, doctorName: e.target.value })}
                             margin="normal"
                         />
-                    </Grid2>
-                    <Grid2 size={{ xs: 12, sm: 6 }}>
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 6 }}>
                         <TextField
                             fullWidth
                             label="Doctor Phone"
@@ -380,8 +380,8 @@ const HealthInfoDialog: React.FC<{
                             onChange={(e) => setFormData({ ...formData, doctorPhone: e.target.value })}
                             margin="normal"
                         />
-                    </Grid2>
-                    <Grid2 size={{ xs: 12 }}>
+                    </Grid>
+                    <Grid size={{ xs: 12 }}>
                         <TextField
                             fullWidth
                             label="Allergies (comma separated)"
@@ -390,8 +390,8 @@ const HealthInfoDialog: React.FC<{
                             margin="normal"
                             placeholder="e.g., Peanuts, Shellfish, Latex"
                         />
-                    </Grid2>
-                    <Grid2 size={{ xs: 12 }}>
+                    </Grid>
+                    <Grid size={{ xs: 12 }}>
                         <TextField
                             fullWidth
                             label="Medical Conditions (comma separated)"
@@ -400,8 +400,8 @@ const HealthInfoDialog: React.FC<{
                             margin="normal"
                             placeholder="e.g., Asthma, Diabetes, ADHD"
                         />
-                    </Grid2>
-                </Grid2>
+                    </Grid>
+                </Grid>
             </DialogContent>
             <DialogActions>
                 <Button onClick={onClose}>Cancel</Button>
@@ -525,17 +525,17 @@ export const EnrollmentSection: React.FC<EnrollmentSectionProps> = ({ children }
                         Current Enrollments
                     </Typography>
                     {enrollments && enrollments.length > 0 ? (
-                        <Grid2 container spacing={2}>
+                        <Grid container spacing={2}>
                             {enrollments.map((enrollment) => (
-                                <Grid2 size={{ xs: 12, md: 6 }} key={enrollment.id}>
+                                <Grid size={{ xs: 12, md: 6 }} key={enrollment.id}>
                                     <EnrollmentCard
                                         enrollment={enrollment}
                                         onEditContacts={() => handleEditContacts(enrollment.childId)}
                                         onEditHealth={() => handleEditHealth(enrollment.childId)}
                                     />
-                                </Grid2>
+                                </Grid>
                             ))}
-                        </Grid2>
+                        </Grid>
                     ) : (
                         <Paper variant="outlined" sx={{ p: 4, textAlign: 'center' }}>
                             <Typography variant="body1" color="textSecondary">
@@ -566,3 +566,4 @@ export const EnrollmentSection: React.FC<EnrollmentSectionProps> = ({ children }
 };
 
 export default EnrollmentSection;
+

@@ -39,34 +39,25 @@ spec:
         - name: http
           containerPort: 8080
           protocol: TCP
-        - name: websocket
-          containerPort: 8081
-          protocol: TCP
         envFrom:
         - configMapRef:
             name: sis-config
         env:
-        - name: DATABASE_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: sis-secrets
-              key: DATABASE_PASSWORD
-        - name: JWT_SECRET
+        - name: SIS_JWT_SECRET
           valueFrom:
             secretKeyRef:
               name: sis-secrets
               key: JWT_SECRET
-        - name: STRIPE_SECRET_KEY
-          valueFrom:
-            secretKeyRef:
-              name: sis-secrets
-              key: STRIPE_SECRET_KEY
+        - name: SIS_DB_PATH
+          value: "/data/sis.db"
+        - name: SIS_PORT
+          value: "8080"
         resources:
           requests:
-            memory: "256Mi"
-            cpu: "250m"
+            memory: "64Mi"
+            cpu: "100m"
           limits:
-            memory: "512Mi"
+            memory: "256Mi"
             cpu: "500m"
         livenessProbe:
           httpGet:
@@ -87,14 +78,14 @@ spec:
         volumeMounts:
         - name: tmp
           mountPath: /tmp
-        - name: uploads
-          mountPath: /app/uploads
+        - name: data
+          mountPath: /data
       volumes:
       - name: tmp
         emptyDir: {}
-      - name: uploads
+      - name: data
         persistentVolumeClaim:
-          claimName: sis-uploads
+          claimName: sis-data
       affinity:
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
@@ -122,10 +113,6 @@ spec:
     targetPort: http
     protocol: TCP
     name: http
-  - port: 8081
-    targetPort: websocket
-    protocol: TCP
-    name: websocket
   selector:
     app: sis-backend
 ---

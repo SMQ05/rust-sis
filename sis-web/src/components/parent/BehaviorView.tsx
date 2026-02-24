@@ -4,7 +4,7 @@ import {
     Card,
     CardContent,
     Typography,
-    Grid2,
+    Grid,
     Paper,
     Chip,
     List,
@@ -254,27 +254,27 @@ export const BehaviorView: React.FC<BehaviorViewProps> = ({
                 </Typography>
 
                 {/* Merit Points & Stats */}
-                <Grid2 container spacing={2} sx={{ mb: 3 }}>
-                    <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
+                <Grid container spacing={2} sx={{ mb: 3 }}>
+                    <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                         <MeritPointsCard totalPoints={behavior.totalMeritPoints} />
-                    </Grid2>
-                    <Grid2 size={{ xs: 6, sm: 3, md: 3 }}>
+                    </Grid>
+                    <Grid size={{ xs: 6, sm: 3, md: 3 }}>
                         <StatCard
                             title="Positive Behaviors"
                             value={behavior.positiveBehaviors}
                             icon={<TrendingUp sx={{ fontSize: 32 }} />}
                             color={theme.palette.success.main}
                         />
-                    </Grid2>
-                    <Grid2 size={{ xs: 6, sm: 3, md: 3 }}>
+                    </Grid>
+                    <Grid size={{ xs: 6, sm: 3, md: 3 }}>
                         <StatCard
                             title="Incidents"
                             value={behavior.negativeBehaviors}
                             icon={<TrendingDown sx={{ fontSize: 32 }} />}
                             color={theme.palette.error.main}
                         />
-                    </Grid2>
-                    <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                         <Paper variant="outlined" sx={{ p: 2, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                             <Typography variant="subtitle2" align="center" gutterBottom>
                                 Behavior Ratio
@@ -297,8 +297,8 @@ export const BehaviorView: React.FC<BehaviorViewProps> = ({
                                 </Typography>
                             )}
                         </Paper>
-                    </Grid2>
-                </Grid2>
+                    </Grid>
+                </Grid>
 
                 <Grid container spacing={3}>
                     {/* Recent Positive Behaviors */}
@@ -403,3 +403,4 @@ export const BehaviorView: React.FC<BehaviorViewProps> = ({
 };
 
 export default BehaviorView;
+
