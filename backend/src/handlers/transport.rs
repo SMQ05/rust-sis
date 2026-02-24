@@ -1,7 +1,7 @@
 use axum::{
+    Extension, Json,
     extract::{Query, State},
     http::StatusCode,
-    Extension, Json,
 };
 use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
@@ -9,8 +9,8 @@ use sqlx::FromRow;
 use std::sync::Arc;
 use uuid::Uuid;
 
-use crate::middleware::auth::AuthUser;
 use crate::AppState;
+use crate::middleware::auth::AuthUser;
 
 #[derive(Debug, Serialize, Deserialize, FromRow)]
 pub struct TransportRoute {
@@ -56,7 +56,10 @@ pub async fn list_routes(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
 ) -> Result<Json<Vec<TransportRoute>>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let routes = sqlx::query_as::<_, TransportRoute>(
         "SELECT * FROM transport_routes WHERE tenant_id = $1 ORDER BY route_name",
@@ -75,7 +78,10 @@ pub async fn list_stops(
     Extension(auth): Extension<AuthUser>,
     axum::extract::Path(route_id): axum::extract::Path<Uuid>,
 ) -> Result<Json<Vec<TransportStop>>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let stops = sqlx::query_as::<_, TransportStop>(
         "SELECT * FROM transport_stops WHERE tenant_id = $1 AND route_id = $2 ORDER BY stop_order",
@@ -94,7 +100,10 @@ pub async fn list_maintenance(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
 ) -> Result<Json<Vec<VehicleMaintenance>>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let records = sqlx::query_as::<_, VehicleMaintenance>(
         "SELECT * FROM vehicle_maintenance WHERE tenant_id = $1 ORDER BY scheduled_date DESC",
@@ -112,13 +121,27 @@ pub async fn transport_stats(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
 ) -> Result<Json<serde_json::Value>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
-    let total_routes: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM transport_routes WHERE tenant_id = $1")
-        .bind(tenant_id).fetch_one(&state.db).await.map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?.unwrap_or(0);
+    let total_routes: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM transport_routes WHERE tenant_id = $1")
+            .bind(tenant_id)
+            .fetch_one(&state.db)
+            .await
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+            .unwrap_or(0);
 
-    let total_riders: i64 = sqlx::query_scalar("SELECT COALESCE(SUM(current_riders), 0) FROM transport_routes WHERE tenant_id = $1")
-        .bind(tenant_id).fetch_one(&state.db).await.map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?.unwrap_or(0);
+    let total_riders: i64 = sqlx::query_scalar(
+        "SELECT COALESCE(SUM(current_riders), 0) FROM transport_routes WHERE tenant_id = $1",
+    )
+    .bind(tenant_id)
+    .fetch_one(&state.db)
+    .await
+    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+    .unwrap_or(0);
 
     Ok(Json(serde_json::json!({
         "total_routes": total_routes,

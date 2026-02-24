@@ -1,7 +1,7 @@
 use axum::{
+    Extension, Json,
     extract::{Query, State},
     http::StatusCode,
-    Extension, Json,
 };
 use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
@@ -9,8 +9,8 @@ use sqlx::FromRow;
 use std::sync::Arc;
 use uuid::Uuid;
 
-use crate::middleware::auth::AuthUser;
 use crate::AppState;
+use crate::middleware::auth::AuthUser;
 
 #[derive(Debug, Serialize, Deserialize, FromRow)]
 pub struct HealthRecord {
@@ -38,10 +38,13 @@ pub async fn list_health_records(
     Extension(auth): Extension<AuthUser>,
     Query(_query): Query<HealthQuery>,
 ) -> Result<Json<Vec<HealthRecord>>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let records = sqlx::query_as::<_, HealthRecord>(
-        "SELECT * FROM health_records WHERE tenant_id = $1 ORDER BY date DESC LIMIT 100"
+        "SELECT * FROM health_records WHERE tenant_id = $1 ORDER BY date DESC LIMIT 100",
     )
     .bind(tenant_id)
     .fetch_all(&state.db)

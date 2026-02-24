@@ -1,7 +1,7 @@
 use axum::{
+    Extension, Json,
     extract::{Query, State},
     http::StatusCode,
-    Extension, Json,
 };
 use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
@@ -10,8 +10,8 @@ use std::sync::Arc;
 use uuid::Uuid;
 use validator::Validate;
 
-use crate::middleware::auth::AuthUser;
 use crate::AppState;
+use crate::middleware::auth::AuthUser;
 
 #[derive(Debug, Serialize, Deserialize, FromRow)]
 pub struct Notification {
@@ -37,7 +37,10 @@ pub async fn list_notifications(
     Extension(auth): Extension<AuthUser>,
     Query(query): Query<NotificationQuery>,
 ) -> Result<Json<Vec<Notification>>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
     let user_id: Uuid = auth.user_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let notifications = sqlx::query_as::<_, Notification>(

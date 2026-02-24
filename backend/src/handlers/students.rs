@@ -1,7 +1,7 @@
 use axum::{
+    Extension, Json,
     extract::{Path, Query, State},
     http::StatusCode,
-    Extension, Json,
 };
 use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
@@ -10,8 +10,8 @@ use std::sync::Arc;
 use uuid::Uuid;
 use validator::Validate;
 
-use crate::middleware::auth::AuthUser;
 use crate::AppState;
+use crate::middleware::auth::AuthUser;
 
 #[derive(Debug, Serialize, Deserialize, FromRow)]
 pub struct Student {
@@ -78,7 +78,10 @@ pub async fn list_students(
     let page = query.page.unwrap_or(1).max(1);
     let per_page = query.per_page.unwrap_or(25).clamp(1, 100);
     let offset = (page - 1) * per_page;
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     // Set RLS context for this query
     sqlx::query("SELECT set_config('app.tenant_id', $1::text, true)")
@@ -87,14 +90,12 @@ pub async fn list_students(
         .await
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
-    let total: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*) FROM students WHERE tenant_id = $1"
-    )
-    .bind(tenant_id)
-    .fetch_one(&state.db)
-    .await
-    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
-    .unwrap_or(0);
+    let total: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM students WHERE tenant_id = $1")
+        .bind(tenant_id)
+        .fetch_one(&state.db)
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+        .unwrap_or(0);
 
     let students = sqlx::query_as::<_, Student>(
         "SELECT * FROM students WHERE tenant_id = $1 ORDER BY last_name, first_name LIMIT $2 OFFSET $3"
@@ -121,12 +122,16 @@ pub async fn create_student(
     Json(payload): Json<CreateStudentRequest>,
 ) -> Result<(StatusCode, Json<Student>), StatusCode> {
     payload.validate().map_err(|_| StatusCode::BAD_REQUEST)?;
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
     let student_id = Uuid::new_v4();
 
-    let dob = payload.date_of_birth.as_deref().and_then(|d| {
-        chrono::NaiveDate::parse_from_str(d, "%Y-%m-%d").ok()
-    });
+    let dob = payload
+        .date_of_birth
+        .as_deref()
+        .and_then(|d| chrono::NaiveDate::parse_from_str(d, "%Y-%m-%d").ok());
 
     let student = sqlx::query_as::<_, Student>(
         r#"INSERT INTO students
@@ -161,17 +166,19 @@ pub async fn get_student(
     Extension(auth): Extension<AuthUser>,
     Path(student_id): Path<Uuid>,
 ) -> Result<Json<Student>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
-    let student = sqlx::query_as::<_, Student>(
-        "SELECT * FROM students WHERE id = $1 AND tenant_id = $2"
-    )
-    .bind(student_id)
-    .bind(tenant_id)
-    .fetch_optional(&state.db)
-    .await
-    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
-    .ok_or(StatusCode::NOT_FOUND)?;
+    let student =
+        sqlx::query_as::<_, Student>("SELECT * FROM students WHERE id = $1 AND tenant_id = $2")
+            .bind(student_id)
+            .bind(tenant_id)
+            .fetch_optional(&state.db)
+            .await
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+            .ok_or(StatusCode::NOT_FOUND)?;
 
     Ok(Json(student))
 }

@@ -1,11 +1,11 @@
 use axum::{
+    Router,
     extract::{
-        ws::{Message, WebSocket},
         State, WebSocketUpgrade,
+        ws::{Message, WebSocket},
     },
     response::IntoResponse,
     routing::get,
-    Router,
 };
 use redis::AsyncCommands;
 use std::sync::Arc;
@@ -18,10 +18,7 @@ pub fn ws_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
 }
 
 /// Upgrade HTTP connection to WebSocket.
-async fn ws_handler(
-    ws: WebSocketUpgrade,
-    State(state): State<Arc<AppState>>,
-) -> impl IntoResponse {
+async fn ws_handler(ws: WebSocketUpgrade, State(state): State<Arc<AppState>>) -> impl IntoResponse {
     ws.on_upgrade(move |socket| handle_socket(socket, state))
 }
 
@@ -34,7 +31,8 @@ async fn handle_socket(mut socket: WebSocket, state: Arc<AppState>) {
                 "type": "connected",
                 "message": "Connected to SIS real-time updates"
             })
-            .to_string().into(),
+            .to_string()
+            .into(),
         ))
         .await
         .is_err()
@@ -44,7 +42,10 @@ async fn handle_socket(mut socket: WebSocket, state: Arc<AppState>) {
 
     // Subscribe to Redis pub/sub channel for real-time broadcasts
     let mut redis = state.redis.clone();
-    if let Err(e) = redis.publish::<_, _, ()>("sis:connections", "new_client").await {
+    if let Err(e) = redis
+        .publish::<_, _, ()>("sis:connections", "new_client")
+        .await
+    {
         tracing::warn!("Failed to publish connection event to Redis: {e}");
     }
 
@@ -71,7 +72,8 @@ async fn handle_socket(mut socket: WebSocket, state: Arc<AppState>) {
                             "type": "ack",
                             "data": text.as_str()
                         })
-                        .to_string().into(),
+                        .to_string()
+                        .into(),
                     ))
                     .await;
             }

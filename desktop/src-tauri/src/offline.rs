@@ -1,6 +1,5 @@
 /// Offline data sync module for the Tauri desktop app.
 /// Uses local SQLite as a cache and syncs with the remote PostgreSQL API.
-
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize)]

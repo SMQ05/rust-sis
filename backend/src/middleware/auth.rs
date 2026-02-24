@@ -1,14 +1,14 @@
 use axum::{
     extract::{Request, State},
-    http::{header, StatusCode},
+    http::{StatusCode, header},
     middleware::Next,
     response::Response,
 };
-use jsonwebtoken::{decode, DecodingKey, Validation};
+use jsonwebtoken::{DecodingKey, Validation, decode};
 use std::sync::Arc;
 
-use crate::config::Claims;
 use crate::AppState;
+use crate::config::Claims;
 
 /// Extension inserted into request after successful JWT validation.
 #[derive(Clone, Debug)]

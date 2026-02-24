@@ -1,7 +1,7 @@
 use axum::{
+    Extension, Json,
     extract::{Query, State},
     http::StatusCode,
-    Extension, Json,
 };
 use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
@@ -9,8 +9,8 @@ use sqlx::FromRow;
 use std::sync::Arc;
 use uuid::Uuid;
 
-use crate::middleware::auth::AuthUser;
 use crate::AppState;
+use crate::middleware::auth::AuthUser;
 
 #[derive(Debug, Serialize, Deserialize, FromRow)]
 pub struct Employee {
@@ -55,7 +55,10 @@ pub async fn list_employees(
     Extension(auth): Extension<AuthUser>,
     Query(_query): Query<HRQuery>,
 ) -> Result<Json<Vec<Employee>>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let employees = sqlx::query_as::<_, Employee>(
         "SELECT * FROM employees WHERE tenant_id = $1 ORDER BY last_name, first_name",
@@ -73,7 +76,10 @@ pub async fn list_leave_requests(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
 ) -> Result<Json<Vec<LeaveRequest>>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let requests = sqlx::query_as::<_, LeaveRequest>(
         "SELECT * FROM leave_requests WHERE tenant_id = $1 ORDER BY created_at DESC LIMIT 100",
@@ -91,7 +97,10 @@ pub async fn payroll_summary(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
 ) -> Result<Json<serde_json::Value>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let total_salary: f64 = sqlx::query_scalar(
         "SELECT COALESCE(SUM(salary), 0) FROM employees WHERE tenant_id = $1 AND status = 'active'",
@@ -124,13 +133,26 @@ pub async fn hr_stats(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
 ) -> Result<Json<serde_json::Value>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let total: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM employees WHERE tenant_id = $1")
-        .bind(tenant_id).fetch_one(&state.db).await.map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?.unwrap_or(0);
+        .bind(tenant_id)
+        .fetch_one(&state.db)
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+        .unwrap_or(0);
 
-    let active: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM employees WHERE tenant_id = $1 AND status = 'active'")
-        .bind(tenant_id).fetch_one(&state.db).await.map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?.unwrap_or(0);
+    let active: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM employees WHERE tenant_id = $1 AND status = 'active'",
+    )
+    .bind(tenant_id)
+    .fetch_one(&state.db)
+    .await
+    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+    .unwrap_or(0);
 
     Ok(Json(serde_json::json!({
         "total_employees": total,

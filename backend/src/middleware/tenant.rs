@@ -7,10 +7,7 @@ use super::auth::AuthUser;
 /// This ensures all queries are automatically scoped to the tenant.
 pub struct TenantMiddleware;
 
-pub async fn tenant_middleware(
-    req: Request,
-    next: Next,
-) -> Result<Response, StatusCode> {
+pub async fn tenant_middleware(req: Request, next: Next) -> Result<Response, StatusCode> {
     // The tenant_id is already extracted from JWT in AuthMiddleware.
     // PostgreSQL RLS policies use `current_setting('app.tenant_id')` which
     // is set per-connection in the handlers via `SET LOCAL`.

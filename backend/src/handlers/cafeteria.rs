@@ -1,7 +1,7 @@
 use axum::{
+    Extension, Json,
     extract::{Query, State},
     http::StatusCode,
-    Extension, Json,
 };
 use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
@@ -9,8 +9,8 @@ use sqlx::FromRow;
 use std::sync::Arc;
 use uuid::Uuid;
 
-use crate::middleware::auth::AuthUser;
 use crate::AppState;
+use crate::middleware::auth::AuthUser;
 
 #[derive(Debug, Serialize, Deserialize, FromRow)]
 pub struct MenuItem {
@@ -53,7 +53,10 @@ pub async fn list_menu(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
 ) -> Result<Json<Vec<MenuItem>>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let items = sqlx::query_as::<_, MenuItem>(
         "SELECT * FROM menu_items WHERE tenant_id = $1 ORDER BY category, name",
@@ -71,7 +74,10 @@ pub async fn list_orders(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
 ) -> Result<Json<Vec<CafeteriaOrder>>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let orders = sqlx::query_as::<_, CafeteriaOrder>(
         "SELECT * FROM cafeteria_orders WHERE tenant_id = $1 ORDER BY created_at DESC LIMIT 100",
@@ -89,7 +95,10 @@ pub async fn list_meal_plans(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
 ) -> Result<Json<Vec<MealPlan>>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let plans = sqlx::query_as::<_, MealPlan>(
         "SELECT * FROM meal_plans WHERE tenant_id = $1 ORDER BY name",
@@ -107,7 +116,10 @@ pub async fn cafeteria_stats(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
 ) -> Result<Json<serde_json::Value>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let today_orders: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM cafeteria_orders WHERE tenant_id = $1 AND created_at::date = CURRENT_DATE",

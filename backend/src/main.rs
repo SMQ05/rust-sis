@@ -1,5 +1,5 @@
 use anyhow::Result;
-use sis_backend::{build_app, init_db, init_redis, AppState};
+use sis_backend::{AppState, build_app, init_db, init_redis};
 use std::sync::Arc;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
@@ -26,12 +26,9 @@ async fn main() -> Result<()> {
 
     dotenvy::dotenv().ok();
 
-    let database_url =
-        std::env::var("DATABASE_URL").expect("DATABASE_URL must be set");
-    let redis_url =
-        std::env::var("REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".into());
-    let jwt_secret =
-        std::env::var("JWT_SECRET").expect("JWT_SECRET must be set");
+    let database_url = std::env::var("DATABASE_URL").expect("DATABASE_URL must be set");
+    let redis_url = std::env::var("REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".into());
+    let jwt_secret = std::env::var("JWT_SECRET").expect("JWT_SECRET must be set");
     let r2_bucket = std::env::var("R2_BUCKET").ok();
 
     let db = init_db(&database_url).await?;

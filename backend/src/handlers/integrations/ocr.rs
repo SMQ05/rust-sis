@@ -1,13 +1,11 @@
-use axum::{extract::State, Json};
-use serde_json::{json, Value};
+use axum::{Json, extract::State};
+use serde_json::{Value, json};
 use std::sync::Arc;
 
 use crate::AppState;
 
 /// POST /api/v1/integrations/ocr/process - Process a document with OCR.
-pub async fn process_document(
-    State(_state): State<Arc<AppState>>,
-) -> Json<Value> {
+pub async fn process_document(State(_state): State<Arc<AppState>>) -> Json<Value> {
     // Stub: In production, integrate with Tesseract, AWS Textract, or Google Vision
     Json(json!({
         "status": "processed",

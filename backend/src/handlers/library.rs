@@ -1,7 +1,7 @@
 use axum::{
+    Extension, Json,
     extract::{Path, Query, State},
     http::StatusCode,
-    Extension, Json,
 };
 use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
@@ -10,8 +10,8 @@ use std::sync::Arc;
 use uuid::Uuid;
 use validator::Validate;
 
-use crate::middleware::auth::AuthUser;
 use crate::AppState;
+use crate::middleware::auth::AuthUser;
 
 #[derive(Debug, Serialize, Deserialize, FromRow)]
 pub struct Book {
@@ -51,10 +51,13 @@ pub async fn list_books(
     Extension(auth): Extension<AuthUser>,
     Query(_query): Query<LibraryQuery>,
 ) -> Result<Json<Vec<Book>>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let books = sqlx::query_as::<_, Book>(
-        "SELECT * FROM library_books WHERE tenant_id = $1 ORDER BY title LIMIT 100"
+        "SELECT * FROM library_books WHERE tenant_id = $1 ORDER BY title LIMIT 100",
     )
     .bind(tenant_id)
     .fetch_all(&state.db)
@@ -69,10 +72,13 @@ pub async fn list_checkouts(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
 ) -> Result<Json<Vec<BookCheckout>>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let checkouts = sqlx::query_as::<_, BookCheckout>(
-        "SELECT * FROM book_checkouts WHERE tenant_id = $1 ORDER BY checked_out_at DESC LIMIT 100"
+        "SELECT * FROM book_checkouts WHERE tenant_id = $1 ORDER BY checked_out_at DESC LIMIT 100",
     )
     .bind(tenant_id)
     .fetch_all(&state.db)

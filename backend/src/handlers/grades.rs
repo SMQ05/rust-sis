@@ -1,7 +1,7 @@
 use axum::{
+    Extension, Json,
     extract::{Path, Query, State},
     http::StatusCode,
-    Extension, Json,
 };
 use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
@@ -10,8 +10,8 @@ use std::sync::Arc;
 use uuid::Uuid;
 use validator::Validate;
 
-use crate::middleware::auth::AuthUser;
 use crate::AppState;
+use crate::middleware::auth::AuthUser;
 
 #[derive(Debug, Serialize, Deserialize, FromRow)]
 pub struct Grade {
@@ -57,10 +57,13 @@ pub async fn list_grades(
     Extension(auth): Extension<AuthUser>,
     Query(query): Query<GradeQuery>,
 ) -> Result<Json<Vec<Grade>>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let grades = sqlx::query_as::<_, Grade>(
-        "SELECT * FROM grades WHERE tenant_id = $1 ORDER BY graded_at DESC LIMIT 100"
+        "SELECT * FROM grades WHERE tenant_id = $1 ORDER BY graded_at DESC LIMIT 100",
     )
     .bind(tenant_id)
     .fetch_all(&state.db)
@@ -77,9 +80,18 @@ pub async fn create_grade(
     Json(payload): Json<CreateGradeRequest>,
 ) -> Result<(StatusCode, Json<Grade>), StatusCode> {
     payload.validate().map_err(|_| StatusCode::BAD_REQUEST)?;
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
-    let student_id: Uuid = payload.student_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
-    let course_id: Uuid = payload.course_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
+    let student_id: Uuid = payload
+        .student_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
+    let course_id: Uuid = payload
+        .course_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
     let graded_by: Uuid = auth.user_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let grade = sqlx::query_as::<_, Grade>(

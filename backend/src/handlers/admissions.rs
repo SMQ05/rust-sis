@@ -1,7 +1,7 @@
 use axum::{
+    Extension, Json,
     extract::{Path, Query, State},
     http::StatusCode,
-    Extension, Json,
 };
 use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
@@ -10,8 +10,8 @@ use std::sync::Arc;
 use uuid::Uuid;
 use validator::Validate;
 
-use crate::middleware::auth::AuthUser;
 use crate::AppState;
+use crate::middleware::auth::AuthUser;
 
 #[derive(Debug, Serialize, Deserialize, FromRow)]
 pub struct Application {
@@ -71,7 +71,10 @@ pub async fn list_applications(
     Extension(auth): Extension<AuthUser>,
     Query(query): Query<ApplicationQuery>,
 ) -> Result<Json<Vec<Application>>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
     let limit = query.per_page.unwrap_or(50).clamp(1, 100);
 
     let apps = sqlx::query_as::<_, Application>(
@@ -93,7 +96,10 @@ pub async fn create_application(
     Json(payload): Json<CreateApplicationRequest>,
 ) -> Result<(StatusCode, Json<Application>), StatusCode> {
     payload.validate().map_err(|_| StatusCode::BAD_REQUEST)?;
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let app = sqlx::query_as::<_, Application>(
         r#"INSERT INTO applications
@@ -127,7 +133,10 @@ pub async fn update_application_stage(
     Path(app_id): Path<Uuid>,
     Json(payload): Json<UpdateStageRequest>,
 ) -> Result<Json<Application>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let app = sqlx::query_as::<_, Application>(
         "UPDATE applications SET stage = $1, notes = COALESCE($2, notes), updated_at = NOW() WHERE id = $3 AND tenant_id = $4 RETURNING *",
@@ -149,7 +158,10 @@ pub async fn admissions_stats(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
 ) -> Result<Json<serde_json::Value>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let total: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM applications WHERE tenant_id = $1")
         .bind(tenant_id)
