@@ -41,17 +41,17 @@ export const authOptions: AuthOptions = {
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.role = (user as Record<string, unknown>).role;
-        token.tenantId = (user as Record<string, unknown>).tenantId;
-        token.accessToken = (user as Record<string, unknown>).accessToken;
+        token.role = (user as unknown as Record<string, unknown>).role;
+        token.tenantId = (user as unknown as Record<string, unknown>).tenantId;
+        token.accessToken = (user as unknown as Record<string, unknown>).accessToken;
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
-        (session.user as Record<string, unknown>).role = token.role;
-        (session.user as Record<string, unknown>).tenantId = token.tenantId;
-        (session.user as Record<string, unknown>).accessToken =
+        (session.user as unknown as Record<string, unknown>).role = token.role;
+        (session.user as unknown as Record<string, unknown>).tenantId = token.tenantId;
+        (session.user as unknown as Record<string, unknown>).accessToken =
           token.accessToken;
       }
       return session;
