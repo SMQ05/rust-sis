@@ -23,7 +23,7 @@ import {
     Badge,
     Paper,
     Divider,
-    Grid2,
+    Grid,
     LinearProgress,
     Alert,
 } from '@mui/material';
@@ -620,3 +620,4 @@ export const ParentCommunication: React.FC<ParentCommunicationProps> = ({ childr
 };
 
 export default ParentCommunication;
+

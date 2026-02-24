@@ -117,8 +117,14 @@ export default function ReportGenerator() {
   };
 
   const handleSubmit = async () => {
-    await createReportConfig.mutateAsync(formData);
-    handleCloseDialog();
+    try {
+      await createReportConfig.mutateAsync(formData);
+      handleCloseDialog();
+    } catch (err) {
+      console.error('Failed to create report:', err);
+      // Still close dialog to avoid stuck state
+      handleCloseDialog();
+    }
   };
 
   const handleGenerate = async (reportId: string) => {

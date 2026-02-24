@@ -4,7 +4,7 @@ import {
     Card,
     CardContent,
     Typography,
-    Grid2,
+    Grid,
     Paper,
     Button,
     Dialog,
@@ -97,29 +97,29 @@ const AttendanceCalendar: React.FC<{
             </Box>
 
             {/* Weekday Headers */}
-            <Grid2 container spacing={0.5} sx={{ mb: 1 }}>
+            <Grid container spacing={0.5} sx={{ mb: 1 }}>
                 {weekDays.map(day => (
-                    <Grid2 size="grow" key={day}>
+                    <Grid size="grow" key={day}>
                         <Typography variant="caption" align="center" display="block" fontWeight="bold">
                             {day}
                         </Typography>
-                    </Grid2>
+                    </Grid>
                 ))}
-            </Grid2>
+            </Grid>
 
             {/* Calendar Grid */}
-            <Grid2 container spacing={0.5}>
+            <Grid container spacing={0.5}>
                 {blanks.map((_, i) => (
-                    <Grid2 size="grow" key={`blank-${i}`}>
+                    <Grid size="grow" key={`blank-${i}`}>
                         <Box sx={{ aspectRatio: '1', p: 0.5 }} />
-                    </Grid2>
+                    </Grid>
                 ))}
                 {days.map(day => {
                     const record = getRecordForDay(day);
                     const isWeekend = new Date(month.getFullYear(), month.getMonth(), day).getDay() % 6 === 0;
 
                     return (
-                        <Grid2 size="grow" key={day}>
+                        <Grid size="grow" key={day}>
                             <Tooltip
                                 title={record ? `${record.status}${record.checkInTime ? ` (In: ${record.checkInTime})` : ''}` : 'No record'}
                                 arrow
@@ -156,10 +156,10 @@ const AttendanceCalendar: React.FC<{
                                     )}
                                 </Box>
                             </Tooltip>
-                        </Grid2>
+                        </Grid>
                     );
                 })}
-            </Grid2>
+            </Grid>
 
             {/* Legend */}
             <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, mt: 2, flexWrap: 'wrap' }}>
@@ -457,3 +457,4 @@ export const AttendanceMonitor: React.FC<AttendanceMonitorProps> = ({
 };
 
 export default AttendanceMonitor;
+

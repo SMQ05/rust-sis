@@ -4,7 +4,7 @@ import { persist } from 'zustand/middleware';
 interface User {
     id: string;
     email: string;
-    role: 'institute_owner' | 'teacher' | 'student' | 'parent' | 'admin' | 'campus_head';
+    role: 'institute_owner' | 'teacher' | 'student' | 'parent' | 'admin' | 'campus_head' | 'bursar' | 'clinic_officer' | 'counselor' | 'transport_manager';
     name: string;
     tenantId: string;
 }

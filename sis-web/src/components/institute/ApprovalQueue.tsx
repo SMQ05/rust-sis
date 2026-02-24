@@ -166,28 +166,28 @@ export default function ApprovalQueue() {
                   <TableCell>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <Avatar sx={{ width: 32, height: 32, fontSize: '0.875rem' }}>
-                        {request.requestedByName.charAt(0)}
+                        {(request.requestedByName || request.requestedBy || '?').charAt(0)}
                       </Avatar>
                       <Box>
                         <Typography variant="body2" fontWeight="medium">
-                          {request.requestedByName}
+                          {request.requestedByName || request.requestedBy || 'Unknown'}
                         </Typography>
                         <Typography variant="caption" color="text.secondary">
-                          {request.requestedByRole}
+                          {request.requestedByRole || ''}
                         </Typography>
                       </Box>
                     </Box>
                   </TableCell>
                   <TableCell>
                     <Typography variant="body2" fontWeight="medium">
-                      {request.targetEntityName}
+                      {request.targetEntityName || (request as any).description || '—'}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      {request.targetEntity}
+                      {request.targetEntity || ''}
                     </Typography>
                   </TableCell>
                   <TableCell>
-                    <Tooltip title={request.reason}>
+                    <Tooltip title={request.reason || ''}>
                       <Typography 
                         variant="body2" 
                         sx={{ 
@@ -197,23 +197,23 @@ export default function ApprovalQueue() {
                           whiteSpace: 'nowrap' 
                         }}
                       >
-                        {request.reason}
+                        {request.reason || (request as any).description || '—'}
                       </Typography>
                     </Tooltip>
                   </TableCell>
                   <TableCell>
                     <Chip
                       size="small"
-                      color={getPriorityColor(request.priority)}
-                      label={request.priority.toUpperCase()}
+                      color={getPriorityColor(request.priority || 'normal')}
+                      label={(request.priority || 'normal').toUpperCase()}
                     />
                   </TableCell>
                   <TableCell>
                     <Typography variant="body2" color="text.secondary">
-                      {new Date(request.requestedAt).toLocaleDateString()}
+                      {new Date(request.requestedAt || (request as any).createdAt || Date.now()).toLocaleDateString()}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      {new Date(request.requestedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {new Date(request.requestedAt || (request as any).createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </Typography>
                   </TableCell>
                   <TableCell align="right">
@@ -259,13 +259,13 @@ export default function ApprovalQueue() {
                   <strong>Type:</strong> {getRequestTypeLabel(selectedRequest.type)}
                 </Typography>
                 <Typography variant="body2">
-                  <strong>Requested By:</strong> {selectedRequest.requestedByName}
+                  <strong>Requested By:</strong> {selectedRequest.requestedByName || selectedRequest.requestedBy || 'Unknown'}
                 </Typography>
                 <Typography variant="body2">
-                  <strong>Target:</strong> {selectedRequest.targetEntityName}
+                  <strong>Target:</strong> {selectedRequest.targetEntityName || (selectedRequest as any).description || '—'}
                 </Typography>
                 <Typography variant="body2">
-                  <strong>Reason:</strong> {selectedRequest.reason}
+                  <strong>Reason:</strong> {selectedRequest.reason || (selectedRequest as any).description || '—'}
                 </Typography>
               </Paper>
             </Box>

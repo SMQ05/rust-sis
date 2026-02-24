@@ -21,6 +21,8 @@ export const apiClient = axios.create({
     },
 });
 
+console.log("Axios API Client Initialized with Base URL:", apiClient.defaults.baseURL);
+
 // Request interceptor: Inject JWT + Tenant context
 apiClient.interceptors.request.use((config) => {
     const { token, user } = useAuthStore.getState();

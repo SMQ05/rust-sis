@@ -14,7 +14,7 @@ import {
     ListItemText,
     Divider,
     Paper,
-    Grid2,
+    Grid,
     useTheme,
 } from '@mui/material';
 import {
@@ -405,25 +405,25 @@ export const ChildProgress: React.FC<ChildProgressProps> = ({
 
                         {/* Subject Breakdown */}
                         <Typography variant="h6" gutterBottom>Subject Performance</Typography>
-                        <Grid2 container spacing={2}>
+                        <Grid container spacing={2}>
                             {progress.subjects.map((subject) => (
-                                <Grid2 size={{ xs: 12, md: 6 }} key={subject.subject}>
+                                <Grid size={{ xs: 12, md: 6 }} key={subject.subject}>
                                     <SubjectCard subject={subject} />
-                                </Grid2>
+                                </Grid>
                             ))}
-                        </Grid2>
+                        </Grid>
 
                         {/* Recent Grades & Teacher Comments */}
-                        <Grid2 container spacing={3} sx={{ mt: 2 }}>
-                            <Grid2 size={{ xs: 12, md: 6 }}>
+                        <Grid container spacing={3} sx={{ mt: 2 }}>
+                            <Grid size={{ xs: 12, md: 6 }}>
                                 <Typography variant="h6" gutterBottom>Recent Grades</Typography>
                                 <RecentGrades childId={selectedChildId} />
-                            </Grid2>
-                            <Grid2 size={{ xs: 12, md: 6 }}>
+                            </Grid>
+                            <Grid size={{ xs: 12, md: 6 }}>
                                 <Typography variant="h6" gutterBottom>Teacher Comments</Typography>
                                 <TeacherComments comments={progress.teacherComments} />
-                            </Grid2>
-                        </Grid2>
+                            </Grid>
+                        </Grid>
                     </Box>
                 ) : (
                     <Typography variant="body1" color="error" align="center">
@@ -436,3 +436,4 @@ export const ChildProgress: React.FC<ChildProgressProps> = ({
 };
 
 export default ChildProgress;
+

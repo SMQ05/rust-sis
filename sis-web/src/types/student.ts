@@ -1,349 +1,164 @@
-// ============================================
-// Student Module TypeScript Types
-// ============================================
+// Types for Student Dashboard
 
-// Assignment Types
-export interface Assignment {
+export interface StudyStreak {
+  currentStreak: number;
+  longestStreak: number;
+  lastStudyDate: string;
+  streakHistory: { date: string; studied: boolean }[];
+  weeklyGoal: number;
+  weeklyProgress: number;
+}
+
+export interface AIInsight {
   id: string;
-  title: string;
-  description: string;
-  subject: string;
-  subjectId: string;
-  dueDate: string;
-  status: 'pending' | 'submitted' | 'graded' | 'late';
-  type: 'homework' | 'quiz' | 'project' | 'exam';
-  maxPoints: number;
-  earnedPoints?: number;
-  instructions?: string;
-  attachments?: Attachment[];
-  teacherName: string;
-  teacherId?: string;
-  submittedAt?: string;
-  gradedAt?: string;
-  feedback?: string;
-  submission?: Submission;
-  allowLateSubmission?: boolean;
-  createdAt?: string;
-}
-
-export interface Submission {
-  id: string;
-  assignmentId: string;
-  submittedAt: string;
-  content?: string;
-  fileUrl?: string;
-  fileName?: string;
-  linkUrl?: string;
-  status: 'submitted' | 'graded' | 'returned';
-  grade?: number;
-  feedback?: string;
-}
-
-export interface Attachment {
-  id: string;
-  name: string;
-  url: string;
-  size: number;
-  type: string;
-}
-
-// Grade Types
-export interface Grade {
-  id: string;
-  subjectId: string;
-  subject: string;
-  assignmentId: string;
-  assignmentTitle: string;
-  score: number;
-  maxScore: number;
-  percentage: number;
-  letterGrade: string;
-  gradedAt: string;
-  teacherName: string;
-  feedback?: string;
-  type: 'assignment' | 'quiz' | 'exam' | 'project';
-}
-
-export interface SubjectGrades {
-  subjectId: string;
-  subject: string;
-  teacher: string;
-  teacherId?: string;
-  currentGrade: number;
-  letterGrade: string;
-  grades: Grade[];
-  trend: 'up' | 'down' | 'stable';
-  classAverage: number;
-  creditHours?: number;
-}
-
-// Schedule Types
-export interface ScheduleItem {
-  id: string;
-  dayOfWeek: number; // 0-6 (Sunday = 0)
-  startTime: string; // HH:mm format
-  endTime: string;   // HH:mm format
-  subject: string;
-  subjectId: string;
-  teacher: string;
-  teacherId: string;
-  room: string;
-  className: string;
-  classId?: string;
-}
-
-// Attendance Types
-export interface AttendanceRecord {
-  id: string;
-  date: string;
-  status: 'present' | 'absent' | 'late' | 'excused';
-  subject?: string;
-  subjectId?: string;
-  period?: number;
-  notes?: string;
-  recordedBy: string;
-  checkInTime?: string;
-  checkOutTime?: string;
-}
-
-export interface AttendanceStats {
-  presentCount: number;
-  absentCount: number;
-  lateCount: number;
-  excusedCount: number;
-  totalDays: number;
-  presentPercentage: number;
-  monthlyTrend?: MonthlyAttendance[];
-}
-
-export interface MonthlyAttendance {
-  month: string;
-  present: number;
-  absent: number;
-  late: number;
-  excused: number;
-}
-
-// Resource Types
-export interface LectureVideo {
-  id: string;
-  title: string;
-  description: string;
-  subject: string;
-  subjectId: string;
-  thumbnailUrl: string;
-  videoUrl: string;
-  duration: number; // in seconds
-  uploadedAt: string;
-  teacher: string;
-  teacherId?: string;
-  views: number;
-  tags?: string[];
-}
-
-export interface StudyMaterial {
-  id: string;
-  title: string;
-  description: string;
-  subject: string;
-  subjectId: string;
-  fileUrl: string;
-  fileName: string;
-  fileSize: number;
-  fileType: string;
-  uploadedAt: string;
-  teacher: string;
-  teacherId?: string;
-  downloads: number;
-  tags?: string[];
-}
-
-export interface ExternalResource {
-  id: string;
-  title: string;
-  url: string;
-  description: string;
-  subject?: string;
-  category: 'reference' | 'practice' | 'video' | 'tool';
-  addedBy?: string;
-  addedAt?: string;
-}
-
-// Progress Types
-export interface ProgressData {
-  currentGPA: number;
-  maxGPA: number;
-  totalCredits: number;
-  completedCredits: number;
-  semesterProgress: number;
-  subjectGrades: SubjectGrades[];
-  overallTrend: 'up' | 'down' | 'stable';
-  lastUpdated: string;
-  academicStanding?: 'good' | 'probation' | 'warning';
-  nextMilestone?: string;
-}
-
-// Announcement Types
-export interface Announcement {
-  id: string;
-  title: string;
-  content: string;
-  priority: 'low' | 'normal' | 'high' | 'urgent';
-  createdAt: string;
-  expiresAt?: string;
-  author: string;
-  authorId?: string;
-  authorRole?: string;
-  category: 'general' | 'academic' | 'event' | 'emergency';
-  attachments?: Attachment[];
-  targetAudience?: string[];
-}
-
-// Achievement Types
-export interface Achievement {
-  id: string;
-  title: string;
-  description: string;
-  points: number;
-  icon: string;
-  earnedAt: string;
-  category: 'academic' | 'attendance' | 'behavior' | 'extracurricular';
-  badgeUrl?: string;
-}
-
-// Message Types
-export interface Message {
-  id: string;
-  senderId: string;
-  senderName: string;
-  senderRole: 'teacher' | 'parent' | 'admin';
-  recipientId: string;
-  subject: string;
-  content: string;
-  sentAt: string;
-  readAt?: string;
-  isRead: boolean;
-  replyTo?: string;
-  attachments?: Attachment[];
-}
-
-// Student Profile Types
-export interface StudentProfile {
-  id: string;
-  name: string;
-  email: string;
-  studentId: string;
-  rollNumber: string;
-  photoUrl?: string;
-  grade: string;
-  section: string;
-  className: string;
-  classId: string;
-  dateOfBirth: string;
-  age: number;
-  gender: 'male' | 'female' | 'other';
-  phone?: string;
-  address?: Address;
-  emergencyContact?: EmergencyContact;
-  enrollmentDate: string;
-  academicYear: string;
-}
-
-export interface Address {
-  street: string;
-  city: string;
-  state: string;
-  zipCode: string;
-  country: string;
-}
-
-export interface EmergencyContact {
-  name: string;
-  relationship: string;
-  phone: string;
-  email?: string;
-}
-
-// Exam/Assessment Types
-export interface Exam {
-  id: string;
-  title: string;
-  subject: string;
-  subjectId: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  duration: number; // in minutes
-  type: 'midterm' | 'final' | 'quiz' | 'practical';
-  maxMarks: number;
-  room: string;
-  instructions?: string;
-  status: 'upcoming' | 'ongoing' | 'completed';
-}
-
-// Fee Types
-export interface FeeRecord {
-  id: string;
-  feeType: string;
-  amount: number;
-  paidAmount: number;
-  balance: number;
-  dueDate: string;
-  status: 'paid' | 'partial' | 'unpaid' | 'overdue';
-  paymentDate?: string;
-  transactionId?: string;
-}
-
-// Notification Types
-export interface StudentNotification {
-  id: string;
-  type: 'grade' | 'attendance' | 'assignment' | 'announcement' | 'message' | 'fee' | 'event';
+  type: 'performance' | 'improvement' | 'motivation' | 'assignment' | 'attendance';
   title: string;
   message: string;
-  date: string;
-  isRead: boolean;
+  actionLabel?: string;
   actionUrl?: string;
-  senderId?: string;
-  senderName?: string;
+  priority: 'high' | 'medium' | 'low';
+  createdAt: string;
 }
 
-// Filter Types
-export interface AssignmentFilter {
-  status: 'all' | 'pending' | 'submitted' | 'graded' | 'late';
-  subject?: string;
-  type?: string;
-  searchQuery?: string;
+export interface AIStudyCoach {
+  insights: AIInsight[];
+  recommendedVideos: VideoRecommendation[];
+  suggestedFocus: string[];
+  classComparison: {
+    subject: string;
+    studentAverage: number;
+    classAverage: number;
+    gap: number;
+  }[];
 }
 
-export interface GradeFilter {
-  subject?: string;
-  timeRange?: 'all' | 'month' | 'semester' | 'year';
-  type?: 'all' | 'assignment' | 'quiz' | 'exam' | 'project';
-}
-
-// Form Data Types
-export interface AssignmentSubmissionData {
-  assignmentId: string;
-  content?: string;
-  file?: File;
-  linkUrl?: string;
-}
-
-export interface ExtensionRequestData {
-  assignmentId: string;
-  reason: string;
-  requestedDays: number;
-}
-
-export interface AttendanceCorrectionData {
-  attendanceId: string;
-  reason: string;
-  correctionType: 'present' | 'late' | 'excused';
-}
-
-export interface MessageFormData {
-  recipientId: string;
+export interface VideoRecommendation {
+  id: string;
+  title: string;
   subject: string;
-  content: string;
-  replyTo?: string;
+  thumbnailUrl: string;
+  duration: number;
+  videoUrl: string;
+  reason: string;
+}
+
+export interface CalendarDay {
+  date: string;
+  dayOfMonth: number;
+  isCurrentMonth: boolean;
+  attendance?: 'present' | 'absent' | 'late' | 'excused';
+  hasEvent?: boolean;
+  events?: CalendarEvent[];
+}
+
+export interface CalendarEvent {
+  id: string;
+  title: string;
+  type: 'assignment' | 'exam' | 'event' | 'holiday' | 'meeting';
+  time?: string;
+  color: string;
+}
+
+export interface AttendanceHeatmapData {
+  month: string;
+  year: number;
+  days: CalendarDay[];
+  summary: {
+    present: number;
+    absent: number;
+    late: number;
+    excused: number;
+    total: number;
+    percentage: number;
+  };
+}
+
+export interface UpcomingMCQ {
+  id: string;
+  title: string;
+  subject: string;
+  scheduledDate: string;
+  duration: number;
+  totalQuestions: number;
+  status: 'scheduled' | 'in_progress' | 'completed';
+}
+
+export interface MCQResult {
+  id: string;
+  mcqId: string;
+  title: string;
+  subject: string;
+  score: number;
+  totalQuestions: number;
+  correctAnswers: number;
+  timeTaken: number;
+  completedAt: string;
+  rank?: number;
+  totalParticipants?: number;
+}
+
+export interface PeerLeaderboardEntry {
+  rank: number;
+  studentId: string;
+  studentName: string;
+  avatar?: string;
+  score: number;
+  trend: 'up' | 'down' | 'stable';
+  isCurrentUser: boolean;
+}
+
+export interface GoalTracker {
+  id: string;
+  title: string;
+  description: string;
+  target: number;
+  current: number;
+  unit: string;
+  deadline: string;
+  category: 'academic' | 'attendance' | 'behavior' | 'extracurricular';
+  isIEP: boolean;
+  milestones: {
+    label: string;
+    completed: boolean;
+  }[];
+}
+
+export interface LibraryBook {
+  id: string;
+  title: string;
+  author: string;
+  coverUrl?: string;
+  dueDate: string;
+  status: 'checked_out' | 'overdue' | 'returned';
+  renewalsLeft: number;
+}
+
+export interface SchoolEvent {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  time?: string;
+  location?: string;
+  type: 'trip' | 'sports' | 'assembly' | 'workshop' | 'competition';
+  rsvpRequired: boolean;
+  hasRSVPed?: boolean;
+  imageUrl?: string;
+}
+
+export interface NotificationPreference {
+  category: 'assignments' | 'grades' | 'attendance' | 'announcements' | 'messages' | 'events';
+  push: boolean;
+  email: boolean;
+  sms: boolean;
+  whatsapp: boolean;
+}
+
+export interface StudentDashboardPreferences {
+  theme: 'light' | 'dark' | 'high_contrast';
+  language: string;
+  textSize: 'small' | 'medium' | 'large';
+  colorBlindMode: 'none' | 'protanopia' | 'deuteranopia' | 'tritanopia';
+  notifications: NotificationPreference[];
+  widgetLayout: string[];
 }

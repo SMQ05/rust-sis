@@ -55,6 +55,16 @@ Cypress.Commands.add('loginAsInstituteOwner', () => {
   });
 });
 
+Cypress.Commands.add('loginAsLibrarian', () => {
+  cy.session('librarian', () => {
+    cy.visit('/login');
+    cy.get('[data-testid="email-input"]').type('librarian@test.com');
+    cy.get('[data-testid="password-input"]').type('password');
+    cy.get('[data-testid="login-button"]').click();
+    cy.url().should('not.include', '/login');
+  });
+});
+
 // Logout command
 Cypress.Commands.add('logout', () => {
   cy.get('[data-testid="user-menu"]').click();
@@ -136,6 +146,7 @@ declare global {
       loginAsParent(): Chainable<void>;
       loginAsAdmin(): Chainable<void>;
       loginAsInstituteOwner(): Chainable<void>;
+      loginAsLibrarian(): Chainable<void>;
       logout(): Chainable<void>;
       checkA11y(context?: string): Chainable<void>;
       waitForLoading(): Chainable<void>;

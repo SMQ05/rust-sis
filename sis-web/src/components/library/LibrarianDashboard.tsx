@@ -38,6 +38,7 @@ import {
     Search as SearchIcon,
 } from '@mui/icons-material';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiClient } from '../../services/api';
 
 interface DashboardStats {
     total_items: number;
@@ -81,18 +82,18 @@ export const LibrarianDashboard: React.FC = () => {
         queryFn: async () => {
             // Combine multiple API calls for dashboard data
             const [itemsRes, loansRes, holdsRes, patronsRes, finesRes] = await Promise.all([
-                fetch('/api/library/catalog?page_size=1'),
-                fetch('/api/library/circulation/loans?status=active'),
-                fetch('/api/library/holds?status=pending'),
-                fetch('/api/library/patrons'),
-                fetch('/api/library/fines?outstanding=true'),
+                apiClient.get('library/catalog?page_size=1'),
+                apiClient.get('library/circulation/loans?status=active'),
+                apiClient.get('library/holds?status=pending'),
+                apiClient.get('library/patrons'),
+                apiClient.get('library/fines?outstanding=true'),
             ]);
 
-            const items = await itemsRes.json();
-            const loans = await loansRes.json();
-            const holds = await holdsRes.json();
-            const patrons = await patronsRes.json();
-            const fines = await finesRes.json();
+            const items = itemsRes.data;
+            const loans = loansRes.data;
+            const holds = holdsRes.data;
+            const patrons = patronsRes.data;
+            const fines = finesRes.data;
 
             const overdueLoans = loans?.filter((l: any) => new Date(l.due_date) < new Date()) || [];
             const totalFines = fines?.reduce((sum: number, f: any) => sum + (f.balance_due || 0), 0) || 0;
@@ -112,34 +113,28 @@ export const LibrarianDashboard: React.FC = () => {
     const { data: overdueReport, refetch: refetchOverdue } = useQuery({
         queryKey: ['overdue-report'],
         queryFn: async () => {
-            const response = await fetch('/api/library/reports/overdue');
-            if (!response.ok) throw new Error('Failed to fetch overdue report');
-            return response.json() as Promise<{ overdue_items: OverdueItem[] }>;
+            const response = await apiClient.get<{ overdue_items: OverdueItem[] }>('library/reports/overdue');
+            return response.data;
         },
     });
 
     // Checkout mutation
     const checkoutMutation = useMutation({
         mutationFn: async (data: { barcode: string; patronId: string }) => {
-            // First get copy by barcode
-            const copyRes = await fetch(`/api/library/catalog/barcode/${data.barcode}`);
-            if (!copyRes.ok) throw new Error('Item not found');
-            const copy = await copyRes.json();
+            try {
+                // First get copy by barcode
+                const copyRes = await apiClient.get(`library/catalog/barcode/${data.barcode}`);
+                const copy = copyRes.data;
 
-            // Then checkout
-            const response = await fetch('/api/library/circulation/checkout', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
+                // Then checkout
+                const response = await apiClient.post('library/circulation/checkout', {
                     book_copy_id: copy.id,
                     patron_id: data.patronId,
-                }),
-            });
-            if (!response.ok) {
-                const error = await response.json();
-                throw new Error(error.error || 'Checkout failed');
+                });
+                return response.data;
+            } catch (error: any) {
+                throw new Error(error.response?.data?.error || 'Checkout failed');
             }
-            return response.json();
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['library-stats'] });
@@ -151,22 +146,19 @@ export const LibrarianDashboard: React.FC = () => {
     // Checkin mutation
     const checkinMutation = useMutation({
         mutationFn: async (barcode: string) => {
-            // First get copy by barcode
-            const copyRes = await fetch(`/api/library/catalog/barcode/${barcode}`);
-            if (!copyRes.ok) throw new Error('Item not found');
-            const copy = await copyRes.json();
+            try {
+                // First get copy by barcode
+                const copyRes = await apiClient.get(`library/catalog/barcode/${barcode}`);
+                const copy = copyRes.data;
 
-            // Then checkin
-            const response = await fetch('/api/library/circulation/checkin', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ book_copy_id: copy.id }),
-            });
-            if (!response.ok) {
-                const error = await response.json();
-                throw new Error(error.error || 'Checkin failed');
+                // Then checkin
+                const response = await apiClient.post('library/circulation/checkin', {
+                    book_copy_id: copy.id,
+                });
+                return response.data;
+            } catch (error: any) {
+                throw new Error(error.response?.data?.error || 'Checkin failed');
             }
-            return response.json();
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['library-stats'] });
@@ -178,24 +170,16 @@ export const LibrarianDashboard: React.FC = () => {
     // Send overdue notices mutation
     const sendNoticesMutation = useMutation({
         mutationFn: async () => {
-            const response = await fetch('/api/library/reports/overdue/send-notices', {
-                method: 'POST',
-            });
-            if (!response.ok) throw new Error('Failed to send notices');
-            return response.json();
+            const response = await apiClient.post('library/reports/overdue/send-notices');
+            return response.data;
         },
     });
 
     // Create patron mutation
     const createPatronMutation = useMutation({
         mutationFn: async (data: any) => {
-            const response = await fetch('/api/library/patrons', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data),
-            });
-            if (!response.ok) throw new Error('Failed to create patron');
-            return response.json();
+            const response = await apiClient.post('library/patrons', data);
+            return response.data;
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['library-stats'] });

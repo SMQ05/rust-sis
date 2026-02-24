@@ -14,7 +14,7 @@ import {
     DialogTitle,
     DialogContent,
     DialogActions,
-    Grid2,
+    Grid,
     Paper,
     Table,
     TableBody,
@@ -132,7 +132,7 @@ const InvoiceDetailDialog: React.FC<{
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {invoice.lineItems.map((item) => (
+                            {(invoice.lineItems || []).map((item) => (
                                 <TableRow key={item.id}>
                                     <TableCell>{item.description}</TableCell>
                                     <TableCell>
@@ -446,9 +446,9 @@ export const FeesSection: React.FC = () => {
                         </Alert>
                     )}
 
-                    <Grid2 container spacing={3}>
+                    <Grid container spacing={3}>
                         {/* Outstanding Invoices */}
-                        <Grid2 size={{ xs: 12, md: 6 }}>
+                        <Grid size={{ xs: 12, md: 6 }}>
                             <Typography variant="subtitle1" gutterBottom>
                                 Outstanding Invoices
                                 {outstandingInvoices.length > 0 && (
@@ -474,10 +474,10 @@ export const FeesSection: React.FC = () => {
                                     ))}
                                 </List>
                             )}
-                        </Grid2>
+                        </Grid>
 
                         {/* Payment History */}
-                        <Grid2 size={{ xs: 12, md: 6 }}>
+                        <Grid size={{ xs: 12, md: 6 }}>
                             <Typography variant="subtitle1" gutterBottom>Recent Payments</Typography>
                             {paymentsLoading ? (
                                 <LinearProgress />
@@ -515,8 +515,8 @@ export const FeesSection: React.FC = () => {
                                     <Typography variant="body2" color="textSecondary">No payment history</Typography>
                                 </Paper>
                             )}
-                        </Grid2>
-                    </Grid2>
+                        </Grid>
+                    </Grid>
                 </CardContent>
             </Card>
 
@@ -537,3 +537,4 @@ export const FeesSection: React.FC = () => {
 };
 
 export default FeesSection;
+

@@ -226,7 +226,7 @@ export default function ClassManagement() {
                 </TableCell>
                 <TableCell>
                   <AvatarGroup max={3} sx={{ justifyContent: 'flex-start' }}>
-                    {cls.subjects.map((subject) => (
+                    {(cls.subjects || []).map((subject) => (
                       <Tooltip key={subject.id} title={`${subject.name} - ${subject.teacherName}`}>
                         <Chip 
                           size="small" 
@@ -405,7 +405,7 @@ export default function ClassManagement() {
                       </TableRow>
                     </TableHead>
                     <TableBody>
-                      {viewClass.subjects.map((subject) => (
+                      {(viewClass.subjects || []).map((subject) => (
                         <TableRow key={subject.id}>
                           <TableCell>{subject.name}</TableCell>
                           <TableCell>{subject.teacherName}</TableCell>

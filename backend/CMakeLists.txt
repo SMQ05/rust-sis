@@ -22,10 +22,25 @@ add_library(sis_core STATIC
     src/handlers/attendance_handler.cpp
     src/handlers/finance_handler.cpp
     src/handlers/health_handler.cpp
-    src/handlers/library_handler.cpp
     src/handlers/notification_handler.cpp
     src/handlers/lead_handler.cpp
     src/middleware/auth_middleware.cpp
+    src/role_routes.cpp
+    src/teacher_routes.cpp
+    src/student_routes.cpp
+    src/parent_routes.cpp
+    src/institute_routes.cpp
+    src/specialized_routes.cpp
+    src/support_routes.cpp
+    src/audit_routes.cpp
+    src/tenant_routes.cpp
+    src/health_routes.cpp
+    src/notification_routes.cpp
+    src/edfi_routes.cpp
+    src/admissions_routes.cpp
+    src/library_routes.cpp
+    src/dashboard_routes.cpp
+    src/attendance_dashboard_aggregator.cpp
 )
 
 target_include_directories(sis_core PUBLIC

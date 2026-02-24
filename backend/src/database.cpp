@@ -190,32 +190,93 @@ bool Database::initialize() {
             FOREIGN KEY (student_id) REFERENCES students(id)
         );
 
-        CREATE TABLE IF NOT EXISTS library_books (
-            id              INTEGER PRIMARY KEY AUTOINCREMENT,
-            school_id       INTEGER NOT NULL,
-            isbn            TEXT,
-            title           TEXT NOT NULL,
-            author          TEXT,
-            category        TEXT,
-            total_copies    INTEGER DEFAULT 1,
-            available_copies INTEGER DEFAULT 1,
-            location        TEXT,
-            created_at      TEXT,
-            updated_at      TEXT,
+        CREATE TABLE IF NOT EXISTS library_items (
+            id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+            school_id           INTEGER NOT NULL,
+            title               TEXT NOT NULL,
+            subtitle            TEXT,
+            authors             TEXT DEFAULT '[]',
+            publisher           TEXT,
+            publication_year    INTEGER,
+            isbn                TEXT,
+            issn                TEXT,
+            item_type           TEXT DEFAULT 'book',
+            cover_image_url     TEXT,
+            subjects            TEXT DEFAULT '[]',
+            genres              TEXT DEFAULT '[]',
+            available_copies    INTEGER DEFAULT 0,
+            total_copies        INTEGER DEFAULT 0,
+            call_number         TEXT,
+            description         TEXT,
+            pages               INTEGER,
+            language            TEXT DEFAULT 'English',
+            dewey_decimal       TEXT,
+            reading_level       TEXT,
+            created_at          TEXT,
+            updated_at          TEXT,
             FOREIGN KEY (school_id) REFERENCES schools(id)
         );
 
-        CREATE TABLE IF NOT EXISTS library_checkouts (
-            id              INTEGER PRIMARY KEY AUTOINCREMENT,
-            book_id         INTEGER NOT NULL,
-            student_id      INTEGER NOT NULL,
-            checkout_date   TEXT,
-            due_date        TEXT,
-            return_date     TEXT,
-            status          TEXT DEFAULT 'checked_out',
-            created_at      TEXT,
-            FOREIGN KEY (book_id)    REFERENCES library_books(id),
-            FOREIGN KEY (student_id) REFERENCES students(id)
+        CREATE TABLE IF NOT EXISTS library_copies (
+            id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+            item_id             INTEGER NOT NULL,
+            copy_number         INTEGER DEFAULT 1,
+            barcode             TEXT UNIQUE NOT NULL,
+            status              TEXT DEFAULT 'available',
+            condition           TEXT DEFAULT 'good',
+            location_code       TEXT,
+            shelf_location      TEXT,
+            created_at          TEXT,
+            updated_at          TEXT,
+            FOREIGN KEY (item_id) REFERENCES library_items(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS library_loans (
+            id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+            copy_id             INTEGER NOT NULL,
+            patron_id           INTEGER NOT NULL,
+            checked_out_at      TEXT,
+            due_date            TEXT,
+            returned_at         TEXT,
+            status              TEXT DEFAULT 'active',
+            renewal_count       INTEGER DEFAULT 0,
+            max_renewals        INTEGER DEFAULT 2,
+            condition_out       TEXT,
+            condition_in        TEXT,
+            created_at          TEXT,
+            updated_at          TEXT,
+            FOREIGN KEY (copy_id)   REFERENCES library_copies(id),
+            FOREIGN KEY (patron_id) REFERENCES users(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS library_holds (
+            id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+            item_id             INTEGER NOT NULL,
+            patron_id           INTEGER NOT NULL,
+            queue_position      INTEGER DEFAULT 1,
+            status              TEXT DEFAULT 'pending',
+            requested_at        TEXT,
+            expires_at          TEXT,
+            pickup_location     TEXT,
+            created_at          TEXT,
+            updated_at          TEXT,
+            FOREIGN KEY (item_id)   REFERENCES library_items(id),
+            FOREIGN KEY (patron_id) REFERENCES users(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS library_fines (
+            id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+            loan_id             INTEGER,
+            patron_id           INTEGER NOT NULL,
+            fine_type           TEXT DEFAULT 'overdue',
+            description         TEXT,
+            amount              REAL DEFAULT 0.0,
+            balance_due         REAL DEFAULT 0.0,
+            status              TEXT DEFAULT 'unpaid',
+            created_at          TEXT,
+            updated_at          TEXT,
+            FOREIGN KEY (loan_id)   REFERENCES library_loans(id),
+            FOREIGN KEY (patron_id) REFERENCES users(id)
         );
 
         CREATE TABLE IF NOT EXISTS notifications (
@@ -1540,172 +1601,806 @@ bool Database::update_health_record(const HealthRecord& record) {
 }
 
 // ---------------------------------------------------------------------------
-// Library operations
+// Library operations - Catalog (Items & Copies)
 // ---------------------------------------------------------------------------
 
-bool Database::create_book(LibraryBook& book) {
+bool Database::create_library_item(LibraryItem& item) {
     const std::string sql =
-        "INSERT INTO library_books (school_id, isbn, title, author, category, total_copies, available_copies, location, created_at, updated_at) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
+        "INSERT INTO library_items (school_id, title, subtitle, authors, publisher, publication_year, "
+        "isbn, issn, item_type, cover_image_url, subjects, genres, available_copies, total_copies, "
+        "call_number, description, pages, language, dewey_decimal, reading_level, created_at, updated_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
+        
     sqlite3_stmt* stmt = prepare(sql);
     if (!stmt) return false;
+    
     std::string now = current_timestamp();
-    book.created_at = now;
-    book.updated_at = now;
-    sqlite3_bind_int(stmt, 1, book.school_id);
-    sqlite3_bind_text(stmt, 2, book.isbn.c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 3, book.title.c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 4, book.author.c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 5, book.category.c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_int(stmt, 6, book.total_copies);
-    sqlite3_bind_int(stmt, 7, book.available_copies);
-    sqlite3_bind_text(stmt, 8, book.location.c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 9, book.created_at.c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 10, book.updated_at.c_str(), -1, SQLITE_TRANSIENT);
-    int rc = sqlite3_step(stmt);
-    sqlite3_finalize(stmt);
-    if (rc != SQLITE_DONE) return false;
-    book.id = static_cast<int>(sqlite3_last_insert_rowid(db_));
-    return true;
-}
-
-LibraryBook Database::get_book_by_id(int id) {
-    LibraryBook b;
-    const std::string sql = "SELECT id, school_id, isbn, title, author, category, total_copies, available_copies, location, created_at, updated_at FROM library_books WHERE id = ?;";
-    sqlite3_stmt* stmt = prepare(sql);
-    if (!stmt) return b;
-    sqlite3_bind_int(stmt, 1, id);
-    if (sqlite3_step(stmt) == SQLITE_ROW) {
-        b.id = sqlite3_column_int(stmt, 0);
-        b.school_id = sqlite3_column_int(stmt, 1);
-        b.isbn = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 2) ? sqlite3_column_text(stmt, 2) : reinterpret_cast<const unsigned char*>(""));
-        b.title = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 3) ? sqlite3_column_text(stmt, 3) : reinterpret_cast<const unsigned char*>(""));
-        b.author = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 4) ? sqlite3_column_text(stmt, 4) : reinterpret_cast<const unsigned char*>(""));
-        b.category = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5) ? sqlite3_column_text(stmt, 5) : reinterpret_cast<const unsigned char*>(""));
-        b.total_copies = sqlite3_column_int(stmt, 6);
-        b.available_copies = sqlite3_column_int(stmt, 7);
-        b.location = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 8) ? sqlite3_column_text(stmt, 8) : reinterpret_cast<const unsigned char*>(""));
-        b.created_at = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 9) ? sqlite3_column_text(stmt, 9) : reinterpret_cast<const unsigned char*>(""));
-        b.updated_at = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 10) ? sqlite3_column_text(stmt, 10) : reinterpret_cast<const unsigned char*>(""));
-    }
-    sqlite3_finalize(stmt);
-    return b;
-}
-
-std::vector<LibraryBook> Database::list_books(int school_id) {
-    std::string sql = "SELECT id, school_id, isbn, title, author, category, total_copies, available_copies, location, created_at, updated_at FROM library_books";
-    if (school_id > 0) sql += " WHERE school_id = ?";
-    sql += " ORDER BY title ASC;";
-    sqlite3_stmt* stmt = prepare(sql);
-    if (!stmt) return {};
-    if (school_id > 0) sqlite3_bind_int(stmt, 1, school_id);
-    std::vector<LibraryBook> results;
-    while (sqlite3_step(stmt) == SQLITE_ROW) {
-        LibraryBook b;
-        b.id = sqlite3_column_int(stmt, 0);
-        b.school_id = sqlite3_column_int(stmt, 1);
-        b.isbn = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 2) ? sqlite3_column_text(stmt, 2) : reinterpret_cast<const unsigned char*>(""));
-        b.title = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 3) ? sqlite3_column_text(stmt, 3) : reinterpret_cast<const unsigned char*>(""));
-        b.author = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 4) ? sqlite3_column_text(stmt, 4) : reinterpret_cast<const unsigned char*>(""));
-        b.category = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5) ? sqlite3_column_text(stmt, 5) : reinterpret_cast<const unsigned char*>(""));
-        b.total_copies = sqlite3_column_int(stmt, 6);
-        b.available_copies = sqlite3_column_int(stmt, 7);
-        b.location = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 8) ? sqlite3_column_text(stmt, 8) : reinterpret_cast<const unsigned char*>(""));
-        b.created_at = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 9) ? sqlite3_column_text(stmt, 9) : reinterpret_cast<const unsigned char*>(""));
-        b.updated_at = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 10) ? sqlite3_column_text(stmt, 10) : reinterpret_cast<const unsigned char*>(""));
-        results.push_back(b);
-    }
-    sqlite3_finalize(stmt);
-    return results;
-}
-
-bool Database::update_book(const LibraryBook& book) {
-    const std::string sql =
-        "UPDATE library_books SET isbn = ?, title = ?, author = ?, category = ?, "
-        "total_copies = ?, available_copies = ?, location = ?, updated_at = ? WHERE id = ?;";
-    sqlite3_stmt* stmt = prepare(sql);
-    if (!stmt) return false;
-    std::string now = current_timestamp();
-    sqlite3_bind_text(stmt, 1, book.isbn.c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 2, book.title.c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 3, book.author.c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 4, book.category.c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_int(stmt, 5, book.total_copies);
-    sqlite3_bind_int(stmt, 6, book.available_copies);
-    sqlite3_bind_text(stmt, 7, book.location.c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 8, now.c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_int(stmt, 9, book.id);
-    int rc = sqlite3_step(stmt);
-    sqlite3_finalize(stmt);
-    return rc == SQLITE_DONE;
-}
-
-bool Database::create_checkout(LibraryCheckout& checkout) {
-    const std::string sql =
-        "INSERT INTO library_checkouts (book_id, student_id, checkout_date, due_date, status, created_at) "
-        "VALUES (?, ?, ?, ?, ?, ?);";
-    sqlite3_stmt* stmt = prepare(sql);
-    if (!stmt) return false;
-    std::string now = current_timestamp();
-    checkout.created_at = now;
-    if (checkout.status.empty()) checkout.status = "checked_out";
-    sqlite3_bind_int(stmt, 1, checkout.book_id);
-    sqlite3_bind_int(stmt, 2, checkout.student_id);
-    sqlite3_bind_text(stmt, 3, checkout.checkout_date.c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 4, checkout.due_date.c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 5, checkout.status.c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 6, checkout.created_at.c_str(), -1, SQLITE_TRANSIENT);
-    int rc = sqlite3_step(stmt);
-    sqlite3_finalize(stmt);
-    if (rc != SQLITE_DONE) return false;
-    checkout.id = static_cast<int>(sqlite3_last_insert_rowid(db_));
-    return true;
-}
-
-std::vector<LibraryCheckout> Database::list_checkouts(int student_id, int book_id) {
-    std::string sql = "SELECT id, book_id, student_id, checkout_date, due_date, return_date, status, created_at FROM library_checkouts";
-    std::vector<std::string> conds;
-    if (student_id > 0) conds.push_back("student_id = ?");
-    if (book_id > 0) conds.push_back("book_id = ?");
-    if (!conds.empty()) { sql += " WHERE " + conds[0]; for (size_t i=1;i<conds.size();i++) sql += " AND " + conds[i]; }
-    sql += " ORDER BY created_at DESC;";
-    sqlite3_stmt* stmt = prepare(sql);
-    if (!stmt) return {};
+    item.created_at = now;
+    item.updated_at = now;
+    
     int idx = 1;
-    if (student_id > 0) sqlite3_bind_int(stmt, idx++, student_id);
-    if (book_id > 0) sqlite3_bind_int(stmt, idx++, book_id);
-    std::vector<LibraryCheckout> results;
-    while (sqlite3_step(stmt) == SQLITE_ROW) {
-        LibraryCheckout c;
-        c.id = sqlite3_column_int(stmt, 0);
-        c.book_id = sqlite3_column_int(stmt, 1);
-        c.student_id = sqlite3_column_int(stmt, 2);
-        c.checkout_date = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 3) ? sqlite3_column_text(stmt, 3) : reinterpret_cast<const unsigned char*>(""));
-        c.due_date = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 4) ? sqlite3_column_text(stmt, 4) : reinterpret_cast<const unsigned char*>(""));
-        c.return_date = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5) ? sqlite3_column_text(stmt, 5) : reinterpret_cast<const unsigned char*>(""));
-        c.status = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 6) ? sqlite3_column_text(stmt, 6) : reinterpret_cast<const unsigned char*>(""));
-        c.created_at = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 7) ? sqlite3_column_text(stmt, 7) : reinterpret_cast<const unsigned char*>(""));
-        results.push_back(c);
+    sqlite3_bind_int(stmt, idx++, item.school_id);
+    sqlite3_bind_text(stmt, idx++, item.title.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.subtitle.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.authors.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.publisher.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, idx++, item.publication_year);
+    sqlite3_bind_text(stmt, idx++, item.isbn.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.issn.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.item_type.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.cover_image_url.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.subjects.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.genres.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, idx++, item.available_copies);
+    sqlite3_bind_int(stmt, idx++, item.total_copies);
+    sqlite3_bind_text(stmt, idx++, item.call_number.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.description.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, idx++, item.pages);
+    sqlite3_bind_text(stmt, idx++, item.language.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.dewey_decimal.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.reading_level.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.created_at.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.updated_at.c_str(), -1, SQLITE_TRANSIENT);
+    
+    int rc = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+    
+    if (rc != SQLITE_DONE) return false;
+    item.id = static_cast<int>(sqlite3_last_insert_rowid(db_));
+    return true;
+}
+
+LibraryItem Database::get_library_item_by_id(int id) {
+    LibraryItem item;
+    const std::string sql = 
+        "SELECT id, school_id, title, subtitle, authors, publisher, publication_year, "
+        "isbn, issn, item_type, cover_image_url, subjects, genres, available_copies, total_copies, "
+        "call_number, description, pages, language, dewey_decimal, reading_level, created_at, updated_at "
+        "FROM library_items WHERE id = ?;";
+        
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return item;
+    
+    sqlite3_bind_int(stmt, 1, id);
+    
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        int col = 0;
+        item.id = sqlite3_column_int(stmt, col++);
+        item.school_id = sqlite3_column_int(stmt, col++);
+        item.title = reinterpret_cast<const char*>(sqlite3_column_text(stmt, col++));
+        item.subtitle = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.authors = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : "[]"; col++;
+        item.publisher = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.publication_year = sqlite3_column_int(stmt, col++);
+        item.isbn = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.issn = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.item_type = reinterpret_cast<const char*>(sqlite3_column_text(stmt, col++));
+        item.cover_image_url = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.subjects = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : "[]"; col++;
+        item.genres = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : "[]"; col++;
+        item.available_copies = sqlite3_column_int(stmt, col++);
+        item.total_copies = sqlite3_column_int(stmt, col++);
+        item.call_number = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.description = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.pages = sqlite3_column_int(stmt, col++);
+        item.language = reinterpret_cast<const char*>(sqlite3_column_text(stmt, col++));
+        item.dewey_decimal = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.reading_level = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.created_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.updated_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
     }
+    
+    sqlite3_finalize(stmt);
+    return item;
+}
+
+std::vector<LibraryItem> Database::list_library_items(const std::string& query, const std::string& type, int limit, int offset) {
+    std::string sql = 
+        "SELECT id, school_id, title, subtitle, authors, publisher, publication_year, "
+        "isbn, issn, item_type, cover_image_url, subjects, genres, available_copies, total_copies, "
+        "call_number, description, pages, language, dewey_decimal, reading_level, created_at, updated_at "
+        "FROM library_items ";
+        
+    std::vector<std::string> conditions;
+    if (!query.empty()) {
+        conditions.push_back("(title LIKE ? OR authors LIKE ? OR isbn LIKE ? OR subjects LIKE ? OR genres LIKE ?)");
+    }
+    if (!type.empty()) {
+        conditions.push_back("item_type = ?");
+    }
+    
+    if (!conditions.empty()) {
+        sql += " WHERE " + conditions[0];
+        for (size_t i = 1; i < conditions.size(); ++i) {
+            sql += " AND " + conditions[i];
+        }
+    }
+    
+    sql += " ORDER BY title ASC LIMIT ? OFFSET ?;";
+    
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return {};
+    
+    int bind_idx = 1;
+    if (!query.empty()) {
+        std::string like_query = "%" + query + "%";
+        for (int i = 0; i < 5; ++i) {
+            sqlite3_bind_text(stmt, bind_idx++, like_query.c_str(), -1, SQLITE_TRANSIENT);
+        }
+    }
+    if (!type.empty()) {
+        sqlite3_bind_text(stmt, bind_idx++, type.c_str(), -1, SQLITE_TRANSIENT);
+    }
+    
+    sqlite3_bind_int(stmt, bind_idx++, limit);
+    sqlite3_bind_int(stmt, bind_idx, offset);
+    
+    std::vector<LibraryItem> results;
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        LibraryItem item;
+        int col = 0;
+        item.id = sqlite3_column_int(stmt, col++);
+        item.school_id = sqlite3_column_int(stmt, col++);
+        item.title = reinterpret_cast<const char*>(sqlite3_column_text(stmt, col++));
+        item.subtitle = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.authors = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : "[]"; col++;
+        item.publisher = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.publication_year = sqlite3_column_int(stmt, col++);
+        item.isbn = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.issn = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.item_type = reinterpret_cast<const char*>(sqlite3_column_text(stmt, col++));
+        item.cover_image_url = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.subjects = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : "[]"; col++;
+        item.genres = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : "[]"; col++;
+        item.available_copies = sqlite3_column_int(stmt, col++);
+        item.total_copies = sqlite3_column_int(stmt, col++);
+        item.call_number = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.description = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.pages = sqlite3_column_int(stmt, col++);
+        item.language = reinterpret_cast<const char*>(sqlite3_column_text(stmt, col++));
+        item.dewey_decimal = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.reading_level = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.created_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        item.updated_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        results.push_back(item);
+    }
+    
     sqlite3_finalize(stmt);
     return results;
 }
 
-bool Database::return_book(int checkout_id) {
-    std::string now = current_timestamp();
-    const std::string sql = "UPDATE library_checkouts SET return_date = ?, status = 'returned' WHERE id = ?;";
+bool Database::update_library_item(const LibraryItem& item) {
+    const std::string sql =
+        "UPDATE library_items SET title = ?, subtitle = ?, authors = ?, publisher = ?, publication_year = ?, "
+        "isbn = ?, issn = ?, item_type = ?, cover_image_url = ?, subjects = ?, genres = ?, "
+        "available_copies = ?, total_copies = ?, call_number = ?, description = ?, pages = ?, "
+        "language = ?, dewey_decimal = ?, reading_level = ?, updated_at = ? WHERE id = ?;";
+        
     sqlite3_stmt* stmt = prepare(sql);
     if (!stmt) return false;
+    
+    std::string now = current_timestamp();
+    
+    int idx = 1;
+    sqlite3_bind_text(stmt, idx++, item.title.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.subtitle.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.authors.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.publisher.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, idx++, item.publication_year);
+    sqlite3_bind_text(stmt, idx++, item.isbn.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.issn.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.item_type.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.cover_image_url.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.subjects.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.genres.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, idx++, item.available_copies);
+    sqlite3_bind_int(stmt, idx++, item.total_copies);
+    sqlite3_bind_text(stmt, idx++, item.call_number.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.description.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, idx++, item.pages);
+    sqlite3_bind_text(stmt, idx++, item.language.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.dewey_decimal.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, item.reading_level.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, now.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, idx, item.id);
+    
+    int rc = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+    return rc == SQLITE_DONE;
+}
+
+bool Database::create_library_copy(LibraryCopy& copy) {
+    const std::string sql =
+        "INSERT INTO library_copies (item_id, copy_number, barcode, status, condition, "
+        "location_code, shelf_location, created_at, updated_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);";
+        
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return false;
+    
+    std::string now = current_timestamp();
+    copy.created_at = now;
+    copy.updated_at = now;
+    
+    int idx = 1;
+    sqlite3_bind_int(stmt, idx++, copy.item_id);
+    sqlite3_bind_int(stmt, idx++, copy.copy_number);
+    sqlite3_bind_text(stmt, idx++, copy.barcode.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, copy.status.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, copy.condition.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, copy.location_code.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, copy.shelf_location.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, copy.created_at.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, copy.updated_at.c_str(), -1, SQLITE_TRANSIENT);
+    
+    int rc = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+    
+    if (rc != SQLITE_DONE) return false;
+    copy.id = static_cast<int>(sqlite3_last_insert_rowid(db_));
+    
+    // Update item copy counts
+    exec("UPDATE library_items SET total_copies = total_copies + 1, "
+         "available_copies = available_copies + (CASE WHEN '" + copy.status + "' = 'available' THEN 1 ELSE 0 END) "
+         "WHERE id = " + std::to_string(copy.item_id) + ";");
+         
+    return true;
+}
+
+LibraryCopy Database::get_library_copy_by_id(int id) {
+    LibraryCopy copy;
+    const std::string sql = 
+        "SELECT id, item_id, copy_number, barcode, status, condition, location_code, shelf_location, created_at, updated_at "
+        "FROM library_copies WHERE id = ?;";
+        
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return copy;
+    
+    sqlite3_bind_int(stmt, 1, id);
+    
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        int col = 0;
+        copy.id = sqlite3_column_int(stmt, col++);
+        copy.item_id = sqlite3_column_int(stmt, col++);
+        copy.copy_number = sqlite3_column_int(stmt, col++);
+        copy.barcode = reinterpret_cast<const char*>(sqlite3_column_text(stmt, col++));
+        copy.status = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : "available"; col++;
+        copy.condition = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : "good"; col++;
+        copy.location_code = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        copy.shelf_location = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        copy.created_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        copy.updated_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+    }
+    
+    sqlite3_finalize(stmt);
+    return copy;
+}
+
+LibraryCopy Database::get_library_copy_by_barcode(const std::string& barcode) {
+    LibraryCopy copy;
+    const std::string sql = 
+        "SELECT id, item_id, copy_number, barcode, status, condition, location_code, shelf_location, created_at, updated_at "
+        "FROM library_copies WHERE barcode = ?;";
+        
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return copy;
+    
+    sqlite3_bind_text(stmt, 1, barcode.c_str(), -1, SQLITE_TRANSIENT);
+    
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        int col = 0;
+        copy.id = sqlite3_column_int(stmt, col++);
+        copy.item_id = sqlite3_column_int(stmt, col++);
+        copy.copy_number = sqlite3_column_int(stmt, col++);
+        copy.barcode = reinterpret_cast<const char*>(sqlite3_column_text(stmt, col++));
+        copy.status = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : "available"; col++;
+        copy.condition = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : "good"; col++;
+        copy.location_code = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        copy.shelf_location = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        copy.created_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        copy.updated_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+    }
+    
+    sqlite3_finalize(stmt);
+    return copy;
+}
+
+std::vector<LibraryCopy> Database::list_copies_for_item(int item_id) {
+    std::string sql = 
+        "SELECT id, item_id, copy_number, barcode, status, condition, location_code, shelf_location, created_at, updated_at "
+        "FROM library_copies WHERE item_id = ? ORDER BY copy_number ASC;";
+        
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return {};
+    
+    sqlite3_bind_int(stmt, 1, item_id);
+    
+    std::vector<LibraryCopy> results;
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        LibraryCopy copy;
+        int col = 0;
+        copy.id = sqlite3_column_int(stmt, col++);
+        copy.item_id = sqlite3_column_int(stmt, col++);
+        copy.copy_number = sqlite3_column_int(stmt, col++);
+        copy.barcode = reinterpret_cast<const char*>(sqlite3_column_text(stmt, col++));
+        copy.status = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : "available"; col++;
+        copy.condition = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : "good"; col++;
+        copy.location_code = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        copy.shelf_location = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        copy.created_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        copy.updated_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        results.push_back(copy);
+    }
+    
+    sqlite3_finalize(stmt);
+    return results;
+}
+
+bool Database::update_library_copy_status(int id, const std::string& status) {
+    // Check old status to update item counts correctly
+    LibraryCopy old_copy = get_library_copy_by_id(id);
+    if (old_copy.id == 0) return false;
+    
+    std::string now = current_timestamp();
+    const std::string sql = "UPDATE library_copies SET status = ?, updated_at = ? WHERE id = ?;";
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return false;
+    
+    sqlite3_bind_text(stmt, 1, status.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 2, now.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, 3, id);
+    
+    int rc = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+    
+    if (rc == SQLITE_DONE) {
+        // Update available copies on the parent item
+        if (old_copy.status == "available" && status != "available") {
+            exec("UPDATE library_items SET available_copies = available_copies - 1 WHERE id = " + std::to_string(old_copy.item_id) + ";");
+        } else if (old_copy.status != "available" && status == "available") {
+            exec("UPDATE library_items SET available_copies = available_copies + 1 WHERE id = " + std::to_string(old_copy.item_id) + ";");
+        }
+        return true;
+    }
+    return false;
+}
+
+// ---------------------------------------------------------------------------
+// Library operations - Circulation (Loans)
+// ---------------------------------------------------------------------------
+
+bool Database::create_loan(LibraryLoan& loan) {
+    const std::string sql =
+        "INSERT INTO library_loans (copy_id, patron_id, checked_out_at, due_date, "
+        "status, renewal_count, max_renewals, condition_out, condition_in, created_at, updated_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
+        
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return false;
+    
+    std::string now = current_timestamp();
+    loan.created_at = now;
+    loan.updated_at = now;
+    if (loan.checked_out_at.empty()) loan.checked_out_at = now;
+    if (loan.status.empty()) loan.status = "active";
+    
+    int idx = 1;
+    sqlite3_bind_int(stmt, idx++, loan.copy_id);
+    sqlite3_bind_int(stmt, idx++, loan.patron_id);
+    sqlite3_bind_text(stmt, idx++, loan.checked_out_at.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, loan.due_date.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, loan.status.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, idx++, loan.renewal_count);
+    sqlite3_bind_int(stmt, idx++, loan.max_renewals);
+    sqlite3_bind_text(stmt, idx++, loan.condition_out.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, loan.condition_in.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, loan.created_at.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, loan.updated_at.c_str(), -1, SQLITE_TRANSIENT);
+    
+    int rc = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+    
+    if (rc != SQLITE_DONE) return false;
+    loan.id = static_cast<int>(sqlite3_last_insert_rowid(db_));
+    
+    // Changing copy status to 'checked_out' will also update the item's available copies
+    update_library_copy_status(loan.copy_id, "checked_out");
+    
+    return true;
+}
+
+LibraryLoan Database::get_loan_by_id(int id) {
+    LibraryLoan loan;
+    const std::string sql = 
+        "SELECT l.id, l.copy_id, l.patron_id, l.checked_out_at, l.due_date, l.returned_at, "
+        "l.status, l.renewal_count, l.max_renewals, l.condition_out, l.condition_in, l.created_at, l.updated_at, "
+        "c.barcode, i.id as item_id, i.title, i.cover_image_url "
+        "FROM library_loans l "
+        "JOIN library_copies c ON l.copy_id = c.id "
+        "JOIN library_items i ON c.item_id = i.id "
+        "WHERE l.id = ?;";
+        
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return loan;
+    
+    sqlite3_bind_int(stmt, 1, id);
+    
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        int col = 0;
+        loan.id = sqlite3_column_int(stmt, col++);
+        loan.copy_id = sqlite3_column_int(stmt, col++);
+        loan.patron_id = sqlite3_column_int(stmt, col++);
+        loan.checked_out_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        loan.due_date = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        loan.returned_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        loan.status = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        loan.renewal_count = sqlite3_column_int(stmt, col++);
+        loan.max_renewals = sqlite3_column_int(stmt, col++);
+        loan.condition_out = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        loan.condition_in = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        loan.created_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        loan.updated_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        
+        // Populate nested JSON for frontend convenience
+        std::string barcode = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        int item_id = sqlite3_column_int(stmt, col++);
+        std::string title = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        std::string cover = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        
+        loan.book_copy_json = {
+            {"id", std::to_string(loan.copy_id)},
+            {"barcode", barcode}
+        };
+        loan.library_item_json = {
+            {"id", std::to_string(item_id)},
+            {"title", title}
+        };
+        if (!cover.empty()) {
+            loan.library_item_json["cover_image_url"] = cover;
+        }
+    }
+    
+    sqlite3_finalize(stmt);
+    return loan;
+}
+
+std::vector<LibraryLoan> Database::list_active_loans_for_patron(int patron_id) {
+    std::string sql = 
+        "SELECT l.id, l.copy_id, l.patron_id, l.checked_out_at, l.due_date, l.returned_at, "
+        "l.status, l.renewal_count, l.max_renewals, l.condition_out, l.condition_in, l.created_at, l.updated_at, "
+        "c.barcode, i.id as item_id, i.title, i.cover_image_url "
+        "FROM library_loans l "
+        "JOIN library_copies c ON l.copy_id = c.id "
+        "JOIN library_items i ON c.item_id = i.id "
+        "WHERE l.patron_id = ? AND l.status IN ('active', 'renewed', 'overdue') "
+        "ORDER BY l.due_date ASC;";
+        
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return {};
+    
+    sqlite3_bind_int(stmt, 1, patron_id);
+    
+    std::vector<LibraryLoan> results;
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        LibraryLoan loan;
+        int col = 0;
+        loan.id = sqlite3_column_int(stmt, col++);
+        loan.copy_id = sqlite3_column_int(stmt, col++);
+        loan.patron_id = sqlite3_column_int(stmt, col++);
+        loan.checked_out_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        loan.due_date = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        loan.returned_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        loan.status = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        loan.renewal_count = sqlite3_column_int(stmt, col++);
+        loan.max_renewals = sqlite3_column_int(stmt, col++);
+        loan.condition_out = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        loan.condition_in = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        loan.created_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        loan.updated_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        
+        std::string barcode = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        int item_id = sqlite3_column_int(stmt, col++);
+        std::string title = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        std::string cover = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        
+        loan.book_copy_json = {
+            {"id", std::to_string(loan.copy_id)},
+            {"barcode", barcode}
+        };
+        loan.library_item_json = {
+            {"id", std::to_string(item_id)},
+            {"title", title}
+        };
+        if (!cover.empty()) {
+            loan.library_item_json["cover_image_url"] = cover;
+        }
+        
+        results.push_back(loan);
+    }
+    
+    sqlite3_finalize(stmt);
+    return results;
+}
+
+bool Database::return_loan(int loan_id, const std::string& condition_in) {
+    LibraryLoan loan = get_loan_by_id(loan_id);
+    if (loan.id == 0) return false;
+    
+    std::string now = current_timestamp();
+    const std::string sql = 
+        "UPDATE library_loans SET status = 'returned', returned_at = ?, "
+        "condition_in = ?, updated_at = ? WHERE id = ?;";
+        
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return false;
+    
     sqlite3_bind_text(stmt, 1, now.c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_int(stmt, 2, checkout_id);
+    sqlite3_bind_text(stmt, 2, condition_in.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 3, now.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, 4, loan_id);
+    
+    int rc = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+    
+    if (rc == SQLITE_DONE) {
+        // Change copy status back to 'available'
+        update_library_copy_status(loan.copy_id, "available");
+        
+        // TODO: Automatically check list of Holds and assign the available copy to the first Hold in the queue.
+        
+        return true;
+    }
+    return false;
+}
+
+bool Database::renew_loan(int loan_id, const std::string& new_due_date) {
+    std::string now = current_timestamp();
+    const std::string sql = 
+        "UPDATE library_loans SET status = 'renewed', due_date = ?, "
+        "renewal_count = renewal_count + 1, updated_at = ? "
+        "WHERE id = ? AND renewal_count < max_renewals;";
+        
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return false;
+    
+    sqlite3_bind_text(stmt, 1, new_due_date.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 2, now.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, 3, loan_id);
+    
+    int rc = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+    
+    // SQLite returns SQLITE_DONE even if no rows were updated because of the WHERE condition, 
+    // so we check changes() to see if it actually worked.
+    return (rc == SQLITE_DONE && sqlite3_changes(db_) > 0);
+}
+
+// ---------------------------------------------------------------------------
+// Library operations - Holds
+// ---------------------------------------------------------------------------
+
+int Database::get_next_queue_position(int item_id) {
+    const std::string sql = "SELECT COALESCE(MAX(queue_position), 0) + 1 FROM library_holds WHERE item_id = ? AND status IN ('pending', 'available');";
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return 1;
+    
+    sqlite3_bind_int(stmt, 1, item_id);
+    int pos = 1;
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        pos = sqlite3_column_int(stmt, 0);
+    }
+    sqlite3_finalize(stmt);
+    return pos;
+}
+
+bool Database::create_hold(LibraryHold& hold) {
+    const std::string sql =
+        "INSERT INTO library_holds (item_id, patron_id, queue_position, status, "
+        "requested_at, expires_at, pickup_location, created_at, updated_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);";
+        
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return false;
+    
+    std::string now = current_timestamp();
+    hold.created_at = now;
+    hold.updated_at = now;
+    if (hold.requested_at.empty()) hold.requested_at = now;
+    if (hold.status.empty()) hold.status = "pending";
+    if (hold.queue_position <= 0) hold.queue_position = get_next_queue_position(hold.item_id);
+    
+    int idx = 1;
+    sqlite3_bind_int(stmt, idx++, hold.item_id);
+    sqlite3_bind_int(stmt, idx++, hold.patron_id);
+    sqlite3_bind_int(stmt, idx++, hold.queue_position);
+    sqlite3_bind_text(stmt, idx++, hold.status.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, hold.requested_at.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, hold.expires_at.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, hold.pickup_location.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, hold.created_at.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, hold.updated_at.c_str(), -1, SQLITE_TRANSIENT);
+    
+    int rc = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+    
+    if (rc != SQLITE_DONE) return false;
+    hold.id = static_cast<int>(sqlite3_last_insert_rowid(db_));
+    return true;
+}
+
+std::vector<LibraryHold> Database::list_active_holds_for_patron(int patron_id) {
+    std::string sql = 
+        "SELECT h.id, h.item_id, h.patron_id, h.queue_position, h.status, "
+        "h.requested_at, h.expires_at, h.pickup_location, h.created_at, h.updated_at, "
+        "i.title, i.cover_image_url "
+        "FROM library_holds h "
+        "JOIN library_items i ON h.item_id = i.id "
+        "WHERE h.patron_id = ? AND h.status IN ('pending', 'available') "
+        "ORDER BY h.requested_at ASC;";
+        
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return {};
+    
+    sqlite3_bind_int(stmt, 1, patron_id);
+    
+    std::vector<LibraryHold> results;
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        LibraryHold hold;
+        int col = 0;
+        hold.id = sqlite3_column_int(stmt, col++);
+        hold.item_id = sqlite3_column_int(stmt, col++);
+        hold.patron_id = sqlite3_column_int(stmt, col++);
+        hold.queue_position = sqlite3_column_int(stmt, col++);
+        hold.status = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        hold.requested_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        hold.expires_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        hold.pickup_location = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        hold.created_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        hold.updated_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        
+        std::string title = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        std::string cover = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        
+        hold.library_item_json = {
+            {"id", std::to_string(hold.item_id)},
+            {"title", title}
+        };
+        if (!cover.empty()) {
+            hold.library_item_json["cover_image_url"] = cover;
+        }
+        
+        results.push_back(hold);
+    }
+    
+    sqlite3_finalize(stmt);
+    return results;
+}
+
+bool Database::cancel_hold(int hold_id) {
+    std::string now = current_timestamp();
+    const std::string sql = "UPDATE library_holds SET status = 'cancelled', updated_at = ? WHERE id = ?;";
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return false;
+    
+    sqlite3_bind_text(stmt, 1, now.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, 2, hold_id);
+    
     int rc = sqlite3_step(stmt);
     sqlite3_finalize(stmt);
     return rc == SQLITE_DONE;
 }
 
 // ---------------------------------------------------------------------------
-// Notification operations
+// Library operations - Fines
 // ---------------------------------------------------------------------------
+
+bool Database::create_fine(LibraryFine& fine) {
+    const std::string sql =
+        "INSERT INTO library_fines (loan_id, patron_id, fine_type, description, "
+        "amount, balance_due, status, created_at, updated_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);";
+        
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return false;
+    
+    std::string now = current_timestamp();
+    fine.created_at = now;
+    fine.updated_at = now;
+    if (fine.status.empty()) fine.status = "unpaid";
+    if (fine.balance_due == 0.0) fine.balance_due = fine.amount;
+    
+    int idx = 1;
+    // For manual fines, loan_id might be 0/null
+    if (fine.loan_id > 0) sqlite3_bind_int(stmt, idx++, fine.loan_id);
+    else sqlite3_bind_null(stmt, idx++);
+        
+    sqlite3_bind_int(stmt, idx++, fine.patron_id);
+    sqlite3_bind_text(stmt, idx++, fine.fine_type.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, fine.description.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_double(stmt, idx++, fine.amount);
+    sqlite3_bind_double(stmt, idx++, fine.balance_due);
+    sqlite3_bind_text(stmt, idx++, fine.status.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, fine.created_at.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, idx++, fine.updated_at.c_str(), -1, SQLITE_TRANSIENT);
+    
+    int rc = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+    
+    if (rc != SQLITE_DONE) return false;
+    fine.id = static_cast<int>(sqlite3_last_insert_rowid(db_));
+    return true;
+}
+
+std::vector<LibraryFine> Database::list_fines_for_patron(int patron_id, bool outstanding_only) {
+    std::string sql = 
+        "SELECT id, loan_id, patron_id, fine_type, description, amount, balance_due, status, created_at, updated_at "
+        "FROM library_fines WHERE patron_id = ? ";
+        
+    if (outstanding_only) {
+        sql += "AND status IN ('unpaid', 'partial') ";
+    }
+    
+    sql += "ORDER BY created_at DESC;";
+        
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return {};
+    
+    sqlite3_bind_int(stmt, 1, patron_id);
+    
+    std::vector<LibraryFine> results;
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        LibraryFine fine;
+        int col = 0;
+        fine.id = sqlite3_column_int(stmt, col++);
+        fine.loan_id = sqlite3_column_type(stmt, col) != SQLITE_NULL ? sqlite3_column_int(stmt, col) : 0; col++;
+        fine.patron_id = sqlite3_column_int(stmt, col++);
+        fine.fine_type = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        fine.description = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        fine.amount = sqlite3_column_double(stmt, col++);
+        fine.balance_due = sqlite3_column_double(stmt, col++);
+        fine.status = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        fine.created_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        fine.updated_at = sqlite3_column_text(stmt, col) ? reinterpret_cast<const char*>(sqlite3_column_text(stmt, col)) : ""; col++;
+        results.push_back(fine);
+    }
+    
+    sqlite3_finalize(stmt);
+    return results;
+}
+
+bool Database::pay_fine(int fine_id, double amount) {
+    // Note: In a real system, you'd probably link this to a payment_transactions table
+    std::string sql = "SELECT balance_due FROM library_fines WHERE id = ?;";
+    sqlite3_stmt* stmt = prepare(sql);
+    if (!stmt) return false;
+    
+    sqlite3_bind_int(stmt, 1, fine_id);
+    if (sqlite3_step(stmt) != SQLITE_ROW) {
+        sqlite3_finalize(stmt);
+        return false;
+    }
+    
+    double current_balance = sqlite3_column_double(stmt, 0);
+    sqlite3_finalize(stmt);
+    
+    double new_balance = std::max(0.0, current_balance - amount);
+    std::string new_status = (new_balance <= 0.0) ? "paid" : "partial";
+    std::string now = current_timestamp();
+    
+    sql = "UPDATE library_fines SET balance_due = ?, status = ?, updated_at = ? WHERE id = ?;";
+    stmt = prepare(sql);
+    if (!stmt) return false;
+    
+    sqlite3_bind_double(stmt, 1, new_balance);
+    sqlite3_bind_text(stmt, 2, new_status.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 3, now.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, 4, fine_id);
+    
+    int rc = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+    return rc == SQLITE_DONE;
+}
+
 
 bool Database::create_notification(Notification& notification) {
     const std::string sql =

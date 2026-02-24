@@ -1,4 +1,5 @@
 #include "server.h"
+#include "role_routes.h"
 #include "json.hpp"
 #include <iostream>
 
@@ -34,13 +35,13 @@ bool Server::initialize() {
     attendance_handler_ = std::make_unique<AttendanceHandler>(*db_, *middleware_);
     finance_handler_ = std::make_unique<FinanceHandler>(*db_, *middleware_);
     health_handler_ = std::make_unique<HealthHandler>(*db_, *middleware_);
-    library_handler_ = std::make_unique<LibraryHandler>(*db_, *middleware_);
     notification_handler_ = std::make_unique<NotificationHandler>(*db_, *middleware_);
     lead_handler_ = std::make_unique<LeadHandler>(*db_, *middleware_);
 
     // Setup CORS and routes
     setup_cors();
     setup_routes();
+    setup_role_routes(server_, *middleware_, *db_);
 
     std::cout << "Server initialized successfully" << std::endl;
     return true;
@@ -49,7 +50,7 @@ bool Server::initialize() {
 void Server::setup_cors() {
     server_.set_pre_routing_handler([](const httplib::Request& req, httplib::Response& res) {
         res.set_header("Access-Control-Allow-Origin", "*");
-        res.set_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+        res.set_header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
         res.set_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Tenant-Subdomain, X-User-ID, X-User-Role");
 
         if (req.method == "OPTIONS") {
@@ -289,41 +290,7 @@ void Server::setup_routes() {
         health_handler_->update(req, res);
     });
 
-    // Library routes
-    server_.Get("/api/v1/library/books", [this](const httplib::Request& req, httplib::Response& res) {
-        if (!middleware_->authenticate(req, res)) return;
-        library_handler_->list_books(req, res);
-    });
-
-    server_.Get(R"(/api/v1/library/books/(\d+))", [this](const httplib::Request& req, httplib::Response& res) {
-        if (!middleware_->authenticate(req, res)) return;
-        library_handler_->get_book(req, res);
-    });
-
-    server_.Post("/api/v1/library/books", [this](const httplib::Request& req, httplib::Response& res) {
-        if (!middleware_->authenticate(req, res)) return;
-        library_handler_->create_book(req, res);
-    });
-
-    server_.Put(R"(/api/v1/library/books/(\d+))", [this](const httplib::Request& req, httplib::Response& res) {
-        if (!middleware_->authenticate(req, res)) return;
-        library_handler_->update_book(req, res);
-    });
-
-    server_.Post("/api/v1/library/checkouts", [this](const httplib::Request& req, httplib::Response& res) {
-        if (!middleware_->authenticate(req, res)) return;
-        library_handler_->checkout(req, res);
-    });
-
-    server_.Post(R"(/api/v1/library/checkouts/(\d+)/return)", [this](const httplib::Request& req, httplib::Response& res) {
-        if (!middleware_->authenticate(req, res)) return;
-        library_handler_->return_book(req, res);
-    });
-
-    server_.Get("/api/v1/library/checkouts", [this](const httplib::Request& req, httplib::Response& res) {
-        if (!middleware_->authenticate(req, res)) return;
-        library_handler_->list_checkouts(req, res);
-    });
+    // Note: Library routes are now handled by setup_library_routes() in role_routes.cpp
 
     // Notification routes
     server_.Get("/api/v1/notifications", [this](const httplib::Request& req, httplib::Response& res) {

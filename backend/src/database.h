@@ -65,6 +65,7 @@ public:
     std::vector<AttendanceRecord> list_attendance(int student_id = 0, int course_id = 0,
                                                    const std::string& date = "");
     bool update_attendance(const AttendanceRecord& record);
+    nlohmann::json get_attendance_dashboard_data(const std::string& date, int school_id = 0);
 
     // Invoice operations
     bool create_invoice(Invoice& invoice);
@@ -82,14 +83,36 @@ public:
     std::vector<HealthRecord> list_health_records(int student_id = 0);
     bool update_health_record(const HealthRecord& record);
 
-    // Library operations
-    bool create_book(LibraryBook& book);
-    LibraryBook get_book_by_id(int id);
-    std::vector<LibraryBook> list_books(int school_id = 0);
-    bool update_book(const LibraryBook& book);
-    bool create_checkout(LibraryCheckout& checkout);
-    std::vector<LibraryCheckout> list_checkouts(int student_id = 0, int book_id = 0);
-    bool return_book(int checkout_id);
+    // Library operations - Catalog
+    bool create_library_item(LibraryItem& item);
+    LibraryItem get_library_item_by_id(int id);
+    std::vector<LibraryItem> list_library_items(const std::string& query = "", const std::string& type = "", int limit = 50, int offset = 0);
+    bool update_library_item(const LibraryItem& item);
+    
+    // Library operations - Copies
+    bool create_library_copy(LibraryCopy& copy);
+    LibraryCopy get_library_copy_by_id(int id);
+    LibraryCopy get_library_copy_by_barcode(const std::string& barcode);
+    std::vector<LibraryCopy> list_copies_for_item(int item_id);
+    bool update_library_copy_status(int id, const std::string& status);
+
+    // Library operations - Circulation (Loans)
+    bool create_loan(LibraryLoan& loan);
+    LibraryLoan get_loan_by_id(int id);
+    std::vector<LibraryLoan> list_active_loans_for_patron(int patron_id);
+    bool return_loan(int loan_id, const std::string& condition_in);
+    bool renew_loan(int loan_id, const std::string& new_due_date);
+
+    // Library operations - Holds
+    bool create_hold(LibraryHold& hold);
+    std::vector<LibraryHold> list_active_holds_for_patron(int patron_id);
+    bool cancel_hold(int hold_id);
+    int get_next_queue_position(int item_id);
+
+    // Library operations - Fines
+    bool create_fine(LibraryFine& fine);
+    std::vector<LibraryFine> list_fines_for_patron(int patron_id, bool outstanding_only = false);
+    bool pay_fine(int fine_id, double amount);
 
     // Notification operations
     bool create_notification(Notification& notification);
@@ -105,12 +128,14 @@ public:
     // Utility
     std::string current_timestamp();
 
+    bool exec(const std::string& sql);
+    sqlite3_stmt* prepare(const std::string& sql);
+    
+    sqlite3* get_raw_db() const { return db_; }
+
 private:
     sqlite3* db_ = nullptr;
     std::string db_path_;
-
-    bool exec(const std::string& sql);
-    sqlite3_stmt* prepare(const std::string& sql);
 };
 
 } // namespace sis

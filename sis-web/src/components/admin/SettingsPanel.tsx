@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   Card,
@@ -22,9 +22,6 @@ import {
   Alert,
   Snackbar,
   Skeleton,
-  Chip,
-  IconButton,
-  Tooltip,
 } from '@mui/material';
 import {
   Settings,
@@ -76,13 +73,13 @@ const CURRENCIES = [
 export default function SettingsPanel() {
   const { data: settings, isLoading } = useSchoolSettings();
   const updateSettings = useUpdateSchoolSettings();
-  
+
   const [activeTab, setActiveTab] = useState(0);
   const [formData, setFormData] = useState<Partial<typeof settings>>({});
   const [showSuccess, setShowSuccess] = useState(false);
 
   // Initialize form data when settings load
-  React.useEffect(() => {
+  useEffect(() => {
     if (settings) {
       setFormData(settings);
     }
@@ -114,7 +111,7 @@ export default function SettingsPanel() {
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 1 }}>
         <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Settings color="primary" />
           School Settings
@@ -122,6 +119,7 @@ export default function SettingsPanel() {
         <Box sx={{ display: 'flex', gap: 1 }}>
           <Button
             variant="outlined"
+            size="small"
             startIcon={<Refresh />}
             onClick={() => setFormData(settings || {})}
           >
@@ -129,6 +127,7 @@ export default function SettingsPanel() {
           </Button>
           <Button
             variant="contained"
+            size="small"
             startIcon={<Save />}
             onClick={handleSave}
             disabled={updateSettings.isPending}
@@ -141,12 +140,27 @@ export default function SettingsPanel() {
       <Grid container spacing={3}>
         {/* Sidebar Tabs */}
         <Grid size={{ xs: 12, md: 3 }}>
-          <Paper>
+          <Paper sx={{ borderRadius: 2, overflow: 'hidden' }}>
             <Tabs
               value={activeTab}
-              onChange={(_, value) => setActiveTab(value)}
+              onChange={(_e: React.SyntheticEvent, value: number) => setActiveTab(value)}
               orientation="vertical"
-              sx={{ borderRight: 1, borderColor: 'divider' }}
+              variant="scrollable"
+              sx={{
+                borderRight: { md: 1 },
+                borderColor: 'divider',
+                '& .MuiTab-root': {
+                  minHeight: 48,
+                  justifyContent: 'flex-start',
+                  textAlign: 'left',
+                  textTransform: 'none',
+                  fontWeight: 500,
+                  px: 2,
+                },
+                '& .Mui-selected': {
+                  fontWeight: 700,
+                },
+              }}
             >
               <Tab icon={<School />} label="General" iconPosition="start" />
               <Tab icon={<Schedule />} label="Academic" iconPosition="start" />
@@ -159,7 +173,7 @@ export default function SettingsPanel() {
 
         {/* Settings Content */}
         <Grid size={{ xs: 12, md: 9 }}>
-          <Paper sx={{ p: 3 }}>
+          <Paper sx={{ p: { xs: 2, sm: 3 }, borderRadius: 2 }}>
             {/* General Settings */}
             {activeTab === 0 && (
               <Box>
@@ -172,7 +186,7 @@ export default function SettingsPanel() {
                       fullWidth
                       label="School Name"
                       value={formData.schoolName || ''}
-                      onChange={(e) => setFormData({ ...formData, schoolName: e.target.value })}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, schoolName: e.target.value })}
                     />
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
@@ -181,7 +195,7 @@ export default function SettingsPanel() {
                       label="Contact Email"
                       type="email"
                       value={formData.contactEmail || ''}
-                      onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, contactEmail: e.target.value })}
                     />
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
@@ -189,7 +203,7 @@ export default function SettingsPanel() {
                       fullWidth
                       label="Contact Phone"
                       value={formData.contactPhone || ''}
-                      onChange={(e) => setFormData({ ...formData, contactPhone: e.target.value })}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, contactPhone: e.target.value })}
                     />
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
@@ -198,7 +212,7 @@ export default function SettingsPanel() {
                       <Select
                         value={formData.timezone || 'UTC'}
                         label="Timezone"
-                        onChange={(e) => setFormData({ ...formData, timezone: e.target.value })}
+                        onChange={(e) => setFormData({ ...formData, timezone: e.target.value as string })}
                       >
                         {TIMEZONES.map((tz) => (
                           <MenuItem key={tz} value={tz}>{tz}</MenuItem>
@@ -212,7 +226,7 @@ export default function SettingsPanel() {
                       <Select
                         value={formData.currency || 'USD'}
                         label="Currency"
-                        onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
+                        onChange={(e) => setFormData({ ...formData, currency: e.target.value as string })}
                       >
                         {CURRENCIES.map((curr) => (
                           <MenuItem key={curr.code} value={curr.code}>
@@ -238,7 +252,7 @@ export default function SettingsPanel() {
                       fullWidth
                       label="Academic Year"
                       value={formData.academicYear || ''}
-                      onChange={(e) => setFormData({ ...formData, academicYear: e.target.value })}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, academicYear: e.target.value })}
                       placeholder="e.g., 2025-2026"
                     />
                   </Grid>
@@ -262,7 +276,7 @@ export default function SettingsPanel() {
                       type="date"
                       label="Academic Year Start"
                       value={formData.startDate || ''}
-                      onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, startDate: e.target.value })}
                       InputLabelProps={{ shrink: true }}
                     />
                   </Grid>
@@ -272,7 +286,7 @@ export default function SettingsPanel() {
                       type="date"
                       label="Academic Year End"
                       value={formData.endDate || ''}
-                      onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, endDate: e.target.value })}
                       InputLabelProps={{ shrink: true }}
                     />
                   </Grid>
@@ -308,7 +322,7 @@ export default function SettingsPanel() {
                           type="number"
                           label="Periods Per Day"
                           value={formData.periodsPerDay || 6}
-                          onChange={(e) => setFormData({ ...formData, periodsPerDay: parseInt(e.target.value) || 0 })}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, periodsPerDay: parseInt(e.target.value) || 0 })}
                         />
                       </Grid>
                       <Grid size={{ xs: 12, sm: 4 }}>
@@ -317,7 +331,7 @@ export default function SettingsPanel() {
                           type="number"
                           label="Period Duration (minutes)"
                           value={formData.periodDuration || 45}
-                          onChange={(e) => setFormData({ ...formData, periodDuration: parseInt(e.target.value) || 0 })}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, periodDuration: parseInt(e.target.value) || 0 })}
                         />
                       </Grid>
                       <Grid size={{ xs: 12, sm: 4 }}>
@@ -326,7 +340,7 @@ export default function SettingsPanel() {
                           type="number"
                           label="Break Duration (minutes)"
                           value={formData.breakDuration || 15}
-                          onChange={(e) => setFormData({ ...formData, breakDuration: parseInt(e.target.value) || 0 })}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, breakDuration: parseInt(e.target.value) || 0 })}
                         />
                       </Grid>
                     </Grid>
@@ -348,7 +362,7 @@ export default function SettingsPanel() {
                       type="number"
                       label="Late Fee Percentage"
                       value={formData.lateThresholdMinutes || 5}
-                      onChange={(e) => setFormData({ ...formData, lateThresholdMinutes: parseInt(e.target.value) || 0 })}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, lateThresholdMinutes: parseInt(e.target.value) || 0 })}
                       helperText="Percentage charged for late payments"
                     />
                   </Grid>
@@ -357,7 +371,7 @@ export default function SettingsPanel() {
                       control={
                         <Switch
                           checked={true}
-                          onChange={() => {}}
+                          onChange={() => { }}
                         />
                       }
                       label="Enable Online Payments"

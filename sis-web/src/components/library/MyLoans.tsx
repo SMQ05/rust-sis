@@ -38,6 +38,7 @@ import {
     Payment as PaymentIcon,
 } from '@mui/icons-material';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiClient } from '../../services/api';
 
 interface Loan {
     id: string;
@@ -97,9 +98,8 @@ export const MyLoans: React.FC<MyLoansProps> = ({ patronId }) => {
     const { data: loans, isLoading: loansLoading } = useQuery({
         queryKey: ['patron-loans', patronId, 'active'],
         queryFn: async () => {
-            const response = await fetch(`/api/library/patrons/${patronId}/loans?status=active`);
-            if (!response.ok) throw new Error('Failed to fetch loans');
-            return response.json() as Promise<Loan[]>;
+            const response = await apiClient.get<Loan[]>(`library/patrons/${patronId}/loans?status=active`);
+            return response.data;
         },
     });
 
@@ -107,9 +107,8 @@ export const MyLoans: React.FC<MyLoansProps> = ({ patronId }) => {
     const { data: holds, isLoading: holdsLoading } = useQuery({
         queryKey: ['patron-holds', patronId],
         queryFn: async () => {
-            const response = await fetch(`/api/library/patrons/${patronId}/holds`);
-            if (!response.ok) throw new Error('Failed to fetch holds');
-            return response.json() as Promise<Hold[]>;
+            const response = await apiClient.get<Hold[]>(`library/patrons/${patronId}/holds`);
+            return response.data;
         },
     });
 
@@ -117,23 +116,20 @@ export const MyLoans: React.FC<MyLoansProps> = ({ patronId }) => {
     const { data: fines, isLoading: finesLoading } = useQuery({
         queryKey: ['patron-fines', patronId],
         queryFn: async () => {
-            const response = await fetch(`/api/library/fines?patron_id=${patronId}`);
-            if (!response.ok) throw new Error('Failed to fetch fines');
-            return response.json() as Promise<Fine[]>;
+            const response = await apiClient.get<Fine[]>(`library/fines?patron_id=${patronId}`);
+            return response.data;
         },
     });
 
     // Renew mutation
     const renewMutation = useMutation({
         mutationFn: async (loanId: string) => {
-            const response = await fetch(`/api/library/circulation/loans/${loanId}/renew`, {
-                method: 'POST',
-            });
-            if (!response.ok) {
-                const error = await response.json();
-                throw new Error(error.error || 'Renewal failed');
+            try {
+                const response = await apiClient.post(`library/circulation/loans/${loanId}/renew`);
+                return response.data;
+            } catch (error: any) {
+                throw new Error(error.response?.data?.error || 'Renewal failed');
             }
-            return response.json();
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['patron-loans', patronId] });
@@ -144,11 +140,8 @@ export const MyLoans: React.FC<MyLoansProps> = ({ patronId }) => {
     // Cancel hold mutation
     const cancelHoldMutation = useMutation({
         mutationFn: async (holdId: string) => {
-            const response = await fetch(`/api/library/holds/${holdId}`, {
-                method: 'DELETE',
-            });
-            if (!response.ok) throw new Error('Failed to cancel hold');
-            return response.json();
+            const response = await apiClient.delete(`library/holds/${holdId}`);
+            return response.data;
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['patron-holds', patronId] });
@@ -158,13 +151,11 @@ export const MyLoans: React.FC<MyLoansProps> = ({ patronId }) => {
     // Pay fine mutation
     const payFineMutation = useMutation({
         mutationFn: async ({ fineId, amount }: { fineId: string; amount: number }) => {
-            const response = await fetch(`/api/library/fines/${fineId}/pay`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ amount, payment_method: 'cash' }),
+            const response = await apiClient.post(`library/fines/${fineId}/pay`, {
+                amount,
+                payment_method: 'cash',
             });
-            if (!response.ok) throw new Error('Payment failed');
-            return response.json();
+            return response.data;
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['patron-fines', patronId] });

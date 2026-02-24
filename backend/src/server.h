@@ -13,7 +13,6 @@
 #include "handlers/attendance_handler.h"
 #include "handlers/finance_handler.h"
 #include "handlers/health_handler.h"
-#include "handlers/library_handler.h"
 #include "handlers/notification_handler.h"
 #include "handlers/lead_handler.h"
 
@@ -53,7 +52,6 @@ private:
     std::unique_ptr<AttendanceHandler> attendance_handler_;
     std::unique_ptr<FinanceHandler> finance_handler_;
     std::unique_ptr<HealthHandler> health_handler_;
-    std::unique_ptr<LibraryHandler> library_handler_;
     std::unique_ptr<NotificationHandler> notification_handler_;
     std::unique_ptr<LeadHandler> lead_handler_;
 

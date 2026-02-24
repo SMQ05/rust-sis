@@ -112,13 +112,11 @@ int main(int argc, char* argv[]) {
     std::cout << "  GET    /api/v1/health-records/:id" << std::endl;
     std::cout << "  POST   /api/v1/health-records" << std::endl;
     std::cout << "  PUT    /api/v1/health-records/:id" << std::endl;
-    std::cout << "  GET    /api/v1/library/books" << std::endl;
-    std::cout << "  GET    /api/v1/library/books/:id" << std::endl;
-    std::cout << "  POST   /api/v1/library/books" << std::endl;
-    std::cout << "  PUT    /api/v1/library/books/:id" << std::endl;
-    std::cout << "  POST   /api/v1/library/checkouts" << std::endl;
-    std::cout << "  POST   /api/v1/library/checkouts/:id/return" << std::endl;
-    std::cout << "  GET    /api/v1/library/checkouts" << std::endl;
+    std::cout << "  GET    /api/v1/library/catalog" << std::endl;
+    std::cout << "  GET    /api/v1/library/catalog/:id" << std::endl;
+    std::cout << "  POST   /api/v1/library/catalog" << std::endl;
+    std::cout << "  POST   /api/v1/library/circulation/checkout" << std::endl;
+    std::cout << "  POST   /api/v1/library/circulation/checkin" << std::endl;
     std::cout << "  GET    /api/v1/notifications" << std::endl;
     std::cout << "  POST   /api/v1/notifications" << std::endl;
     std::cout << "  PUT    /api/v1/notifications/:id/read" << std::endl;
