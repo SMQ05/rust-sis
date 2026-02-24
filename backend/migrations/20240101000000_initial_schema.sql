@@ -257,37 +257,48 @@ ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
 
 -- Create RLS policies that filter by current_setting('app.tenant_id')
 CREATE POLICY tenant_isolation_users ON users
-    USING (tenant_id::text = current_setting('app.tenant_id', true));
+    FOR ALL USING (tenant_id::text = current_setting('app.tenant_id', true))
+    WITH CHECK (tenant_id::text = current_setting('app.tenant_id', true));
 
 CREATE POLICY tenant_isolation_students ON students
-    USING (tenant_id::text = current_setting('app.tenant_id', true));
+    FOR ALL USING (tenant_id::text = current_setting('app.tenant_id', true))
+    WITH CHECK (tenant_id::text = current_setting('app.tenant_id', true));
 
 CREATE POLICY tenant_isolation_courses ON courses
-    USING (tenant_id::text = current_setting('app.tenant_id', true));
+    FOR ALL USING (tenant_id::text = current_setting('app.tenant_id', true))
+    WITH CHECK (tenant_id::text = current_setting('app.tenant_id', true));
 
 CREATE POLICY tenant_isolation_attendance ON attendance
-    USING (tenant_id::text = current_setting('app.tenant_id', true));
+    FOR ALL USING (tenant_id::text = current_setting('app.tenant_id', true))
+    WITH CHECK (tenant_id::text = current_setting('app.tenant_id', true));
 
 CREATE POLICY tenant_isolation_grades ON grades
-    USING (tenant_id::text = current_setting('app.tenant_id', true));
+    FOR ALL USING (tenant_id::text = current_setting('app.tenant_id', true))
+    WITH CHECK (tenant_id::text = current_setting('app.tenant_id', true));
 
 CREATE POLICY tenant_isolation_invoices ON invoices
-    USING (tenant_id::text = current_setting('app.tenant_id', true));
+    FOR ALL USING (tenant_id::text = current_setting('app.tenant_id', true))
+    WITH CHECK (tenant_id::text = current_setting('app.tenant_id', true));
 
 CREATE POLICY tenant_isolation_payments ON payments
-    USING (tenant_id::text = current_setting('app.tenant_id', true));
+    FOR ALL USING (tenant_id::text = current_setting('app.tenant_id', true))
+    WITH CHECK (tenant_id::text = current_setting('app.tenant_id', true));
 
 CREATE POLICY tenant_isolation_health ON health_records
-    USING (tenant_id::text = current_setting('app.tenant_id', true));
+    FOR ALL USING (tenant_id::text = current_setting('app.tenant_id', true))
+    WITH CHECK (tenant_id::text = current_setting('app.tenant_id', true));
 
 CREATE POLICY tenant_isolation_books ON library_books
-    USING (tenant_id::text = current_setting('app.tenant_id', true));
+    FOR ALL USING (tenant_id::text = current_setting('app.tenant_id', true))
+    WITH CHECK (tenant_id::text = current_setting('app.tenant_id', true));
 
 CREATE POLICY tenant_isolation_checkouts ON book_checkouts
-    USING (tenant_id::text = current_setting('app.tenant_id', true));
+    FOR ALL USING (tenant_id::text = current_setting('app.tenant_id', true))
+    WITH CHECK (tenant_id::text = current_setting('app.tenant_id', true));
 
 CREATE POLICY tenant_isolation_notifications ON notifications
-    USING (tenant_id::text = current_setting('app.tenant_id', true));
+    FOR ALL USING (tenant_id::text = current_setting('app.tenant_id', true))
+    WITH CHECK (tenant_id::text = current_setting('app.tenant_id', true));
 
 -- Updated at trigger function
 CREATE OR REPLACE FUNCTION update_updated_at()
