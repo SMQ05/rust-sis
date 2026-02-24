@@ -12,7 +12,6 @@ import {
   DollarSign,
   Heart,
   Library,
-  Bell,
   LogOut,
   Menu,
   X,

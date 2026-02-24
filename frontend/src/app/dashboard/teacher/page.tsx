@@ -13,7 +13,6 @@ import {
   ClipboardCheck,
   TrendingUp,
   Calendar,
-  MessageSquare,
 } from "lucide-react";
 
 // Mock data for the Teacher Dashboard

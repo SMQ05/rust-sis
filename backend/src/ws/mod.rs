@@ -50,7 +50,7 @@ async fn handle_socket(mut socket: WebSocket) {
                     .send(Message::Text(
                         serde_json::json!({
                             "type": "ack",
-                            "data": text.to_string()
+                            "data": text.as_str()
                         })
                         .to_string().into(),
                     ))
