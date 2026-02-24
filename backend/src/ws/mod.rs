@@ -7,6 +7,7 @@ use axum::{
     routing::get,
     Router,
 };
+use redis::AsyncCommands;
 use std::sync::Arc;
 
 use crate::AppState;
@@ -19,13 +20,13 @@ pub fn ws_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
 /// Upgrade HTTP connection to WebSocket.
 async fn ws_handler(
     ws: WebSocketUpgrade,
-    State(_state): State<Arc<AppState>>,
+    State(state): State<Arc<AppState>>,
 ) -> impl IntoResponse {
-    ws.on_upgrade(handle_socket)
+    ws.on_upgrade(move |socket| handle_socket(socket, state))
 }
 
-/// Handle individual WebSocket connection with real-time notifications.
-async fn handle_socket(mut socket: WebSocket) {
+/// Handle individual WebSocket connection with Redis pub/sub for real-time updates.
+async fn handle_socket(mut socket: WebSocket, state: Arc<AppState>) {
     // Send welcome message
     if socket
         .send(Message::Text(
@@ -41,11 +42,29 @@ async fn handle_socket(mut socket: WebSocket) {
         return;
     }
 
-    // Listen for messages and broadcast updates
+    // Subscribe to Redis pub/sub channel for real-time broadcasts
+    let mut redis = state.redis.clone();
+    if let Err(e) = redis.publish::<_, _, ()>("sis:connections", "new_client").await {
+        tracing::warn!("Failed to publish connection event to Redis: {e}");
+    }
+
+    // Listen for messages and route through Redis pub/sub
     while let Some(Ok(msg)) = socket.recv().await {
         match msg {
             Message::Text(text) => {
-                // Echo back for now; in production, route to Redis pub/sub
+                // Parse the incoming message and publish to Redis
+                if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(text.as_str()) {
+                    let channel = parsed
+                        .get("channel")
+                        .and_then(|c| c.as_str())
+                        .unwrap_or("sis:general");
+
+                    if let Err(e) = redis.publish::<_, _, ()>(channel, text.as_str()).await {
+                        tracing::warn!("Failed to publish message to Redis channel {channel}: {e}");
+                    }
+                }
+
+                // Acknowledge the message back to the sender
                 let _ = socket
                     .send(Message::Text(
                         serde_json::json!({

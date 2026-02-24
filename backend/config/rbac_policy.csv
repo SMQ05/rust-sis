@@ -1,0 +1,163 @@
+# Casbin RBAC Policy for SIS - All 13 Roles
+# Format: p, role, tenant, resource, action
+# tenant = * means all tenants
+
+# ============================================================
+# 1. SaaS Business Owner (super_admin) — zero-PII access
+# ============================================================
+p, super_admin, *, /api/v1/tenants, GET
+p, super_admin, *, /api/v1/tenants, POST
+p, super_admin, *, /api/v1/tenants/*, GET
+p, super_admin, *, /api/v1/audit/logs, GET
+p, super_admin, *, /api/v1/health, GET
+p, super_admin, *, /api/v1/roles, GET
+
+# ============================================================
+# 2. Institute Owner / Admin
+# ============================================================
+p, admin, *, /api/v1/students, GET|POST
+p, admin, *, /api/v1/students/*, GET|PUT|DELETE
+p, admin, *, /api/v1/courses, GET|POST
+p, admin, *, /api/v1/courses/*, GET|PUT|DELETE
+p, admin, *, /api/v1/attendance, GET|POST
+p, admin, *, /api/v1/attendance/*, GET|PUT
+p, admin, *, /api/v1/grades, GET|POST
+p, admin, *, /api/v1/grades/*, GET|PUT
+p, admin, *, /api/v1/invoices, GET|POST
+p, admin, *, /api/v1/payments, GET
+p, admin, *, /api/v1/health-records, GET
+p, admin, *, /api/v1/library/*, GET
+p, admin, *, /api/v1/notifications, GET|POST
+p, admin, *, /api/v1/admissions/*, GET|POST|PUT
+p, admin, *, /api/v1/registrar/*, GET|POST
+p, admin, *, /api/v1/transport/*, GET|POST
+p, admin, *, /api/v1/counselor/*, GET
+p, admin, *, /api/v1/hr/*, GET|POST|PUT
+p, admin, *, /api/v1/cafeteria/*, GET|POST
+p, admin, *, /api/v1/audit/logs, GET
+p, admin, *, /api/v1/tenants, GET
+p, admin, *, /api/v1/tenants/*, GET|PUT
+p, admin, *, /api/v1/roles, GET
+p, admin, *, /api/v1/roles/permissions, GET|PUT
+p, admin, *, /api/v1/integrations/*, GET|POST
+
+# ============================================================
+# 3. Teacher
+# ============================================================
+p, teacher, *, /api/v1/students, GET
+p, teacher, *, /api/v1/students/*, GET
+p, teacher, *, /api/v1/courses, GET
+p, teacher, *, /api/v1/courses/*, GET
+p, teacher, *, /api/v1/attendance, GET|POST
+p, teacher, *, /api/v1/attendance/bulk, POST
+p, teacher, *, /api/v1/grades, GET|POST
+p, teacher, *, /api/v1/grades/*, GET|PUT
+p, teacher, *, /api/v1/notifications, GET
+p, teacher, *, /api/v1/health-records, GET
+p, teacher, *, /api/v1/library/books, GET
+p, teacher, *, /api/v1/integrations/lms, GET
+p, teacher, *, /api/v1/integrations/video/*, POST
+
+# ============================================================
+# 4. Student
+# ============================================================
+p, student, *, /api/v1/students/me, GET
+p, student, *, /api/v1/courses, GET
+p, student, *, /api/v1/grades, GET
+p, student, *, /api/v1/attendance, GET
+p, student, *, /api/v1/notifications, GET
+p, student, *, /api/v1/library/books, GET
+p, student, *, /api/v1/cafeteria/menu, GET
+p, student, *, /api/v1/transport/routes, GET
+p, student, *, /api/v1/integrations/lms, GET
+
+# ============================================================
+# 5. Parent / Guardian
+# ============================================================
+p, parent, *, /api/v1/students/*, GET
+p, parent, *, /api/v1/grades, GET
+p, parent, *, /api/v1/attendance, GET
+p, parent, *, /api/v1/invoices, GET
+p, parent, *, /api/v1/payments, GET|POST
+p, parent, *, /api/v1/notifications, GET
+p, parent, *, /api/v1/health-records, GET
+p, parent, *, /api/v1/transport/routes, GET
+p, parent, *, /api/v1/cafeteria/menu, GET
+
+# ============================================================
+# 6. Registrar
+# ============================================================
+p, registrar, *, /api/v1/students, GET|POST
+p, registrar, *, /api/v1/students/*, GET|PUT
+p, registrar, *, /api/v1/courses, GET|POST
+p, registrar, *, /api/v1/courses/*, GET|PUT
+p, registrar, *, /api/v1/registrar/*, GET|POST
+p, registrar, *, /api/v1/grades, GET
+p, registrar, *, /api/v1/grades/*, GET|PUT
+p, registrar, *, /api/v1/admissions/*, GET|POST|PUT
+p, registrar, *, /api/v1/notifications, GET
+
+# ============================================================
+# 7. Bursar / Finance Officer
+# ============================================================
+p, bursar, *, /api/v1/invoices, GET|POST
+p, bursar, *, /api/v1/invoices/*, GET|PUT
+p, bursar, *, /api/v1/payments, GET|POST
+p, bursar, *, /api/v1/payments/*, GET|PUT
+p, bursar, *, /api/v1/students, GET
+p, bursar, *, /api/v1/notifications, GET
+
+# ============================================================
+# 8. Nurse / Health Staff
+# ============================================================
+p, nurse, *, /api/v1/health-records, GET|POST
+p, nurse, *, /api/v1/health-records/*, GET|PUT
+p, nurse, *, /api/v1/students, GET
+p, nurse, *, /api/v1/notifications, GET
+
+# ============================================================
+# 9. Counselor
+# ============================================================
+p, counselor, *, /api/v1/counselor/*, GET|POST|PUT
+p, counselor, *, /api/v1/students, GET
+p, counselor, *, /api/v1/students/*, GET
+p, counselor, *, /api/v1/attendance, GET
+p, counselor, *, /api/v1/grades, GET
+p, counselor, *, /api/v1/notifications, GET
+
+# ============================================================
+# 10. Transport / Fleet Manager
+# ============================================================
+p, transport_manager, *, /api/v1/transport/*, GET|POST|PUT|DELETE
+p, transport_manager, *, /api/v1/students, GET
+p, transport_manager, *, /api/v1/notifications, GET
+
+# ============================================================
+# 11. HR / Staff Manager
+# ============================================================
+p, hr_manager, *, /api/v1/hr/*, GET|POST|PUT
+p, hr_manager, *, /api/v1/notifications, GET
+
+# ============================================================
+# 12. Attendance Clerk
+# ============================================================
+p, attendance_clerk, *, /api/v1/attendance, GET|POST
+p, attendance_clerk, *, /api/v1/attendance/*, GET|PUT
+p, attendance_clerk, *, /api/v1/attendance/bulk, POST
+p, attendance_clerk, *, /api/v1/attendance/summary, GET
+p, attendance_clerk, *, /api/v1/students, GET
+p, attendance_clerk, *, /api/v1/notifications, GET
+
+# ============================================================
+# 13. Librarian
+# ============================================================
+p, librarian, *, /api/v1/library/*, GET|POST|PUT|DELETE
+p, librarian, *, /api/v1/students, GET
+p, librarian, *, /api/v1/notifications, GET
+
+# ============================================================
+# 14. Cafeteria / Food Service Manager
+# ============================================================
+p, cafeteria_manager, *, /api/v1/cafeteria/*, GET|POST|PUT|DELETE
+p, cafeteria_manager, *, /api/v1/students, GET
+p, cafeteria_manager, *, /api/v1/notifications, GET
