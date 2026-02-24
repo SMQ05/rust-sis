@@ -9,6 +9,7 @@ pub mod finance;
 pub mod grades;
 pub mod health;
 pub mod hr;
+pub mod integrations;
 pub mod library;
 pub mod notifications;
 pub mod registrar;

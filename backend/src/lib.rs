@@ -1,4 +1,5 @@
 pub mod config;
+pub mod feature_flags;
 pub mod handlers;
 pub mod middleware;
 pub mod models;

@@ -63,6 +63,12 @@ anyhow = "1.0"
 aws-sdk-s3 = "1.72"
 aws-config = "1.5"
 
+# Error monitoring (Sentry)
+sentry = { version = "0.35", features = ["tower", "tracing"] }
+
+# Payments
+stripe = { package = "async-stripe", version = "0.39", features = ["runtime-tokio-hyper"] }
+
 [dev-dependencies]
 tokio-test = "0.4"
 tower = { version = "0.5", features = ["util"] }

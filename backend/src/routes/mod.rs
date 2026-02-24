@@ -79,6 +79,15 @@ pub fn api_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
         // Roles
         .route("/roles", get(handlers::roles::list_roles))
         .route("/roles/permissions", get(handlers::roles::permission_matrix))
+        // Integrations - Video Conferencing
+        .route("/integrations/video/start", post(handlers::integrations::video::start_session))
+        .route("/integrations/video/providers", get(handlers::integrations::video::list_providers))
+        // Integrations - LMS
+        .route("/integrations/lms", get(handlers::integrations::lms::status))
+        .route("/integrations/lms/sync", post(handlers::integrations::lms::sync))
+        // Integrations - OCR / Document Processing
+        .route("/integrations/ocr/process", post(handlers::integrations::ocr::process_document))
+        .route("/integrations/ocr/status", get(handlers::integrations::ocr::job_status))
         .layer(middleware::from_fn_with_state(state.clone(), auth_middleware));
 
     Router::new()
