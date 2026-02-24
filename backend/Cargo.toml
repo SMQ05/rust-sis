@@ -1,0 +1,70 @@
+[package]
+name = "sis-backend"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "sis-server"
+path = "src/main.rs"
+
+[lib]
+name = "sis_backend"
+path = "src/lib.rs"
+
+[dependencies]
+# Web framework
+axum = { version = "0.8", features = ["ws", "macros", "multipart"] }
+axum-extra = { version = "0.10", features = ["typed-header"] }
+tower = { version = "0.5", features = ["full"] }
+tower-http = { version = "0.6", features = ["cors", "trace", "compression-gzip", "limit"] }
+hyper = { version = "1.6", features = ["full"] }
+tokio = { version = "1.43", features = ["full"] }
+
+# Database
+sqlx = { version = "0.8", features = ["runtime-tokio-rustls", "postgres", "uuid", "chrono", "json", "migrate"] }
+
+# Authentication & Security
+jsonwebtoken = "9.3"
+argon2 = "0.5"
+password-hash = "0.5"
+
+# RBAC
+casbin = "2.5"
+async-trait = "0.1"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Validation
+validator = { version = "0.19", features = ["derive"] }
+
+# UUID
+uuid = { version = "1.12", features = ["v4", "serde"] }
+
+# Date/Time
+chrono = { version = "0.4", features = ["serde"] }
+
+# Redis (Upstash compatible)
+redis = { version = "0.27", features = ["tokio-comp", "connection-manager"] }
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# Environment
+dotenvy = "0.15"
+
+# Error handling
+thiserror = "2.0"
+anyhow = "1.0"
+
+# S3 compatible (Cloudflare R2)
+aws-sdk-s3 = "1.72"
+aws-config = "1.5"
+
+[dev-dependencies]
+tokio-test = "0.4"
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+reqwest = { version = "0.12", features = ["json"] }

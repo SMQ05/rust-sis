@@ -1,0 +1,8 @@
+[workspace]
+members = ["backend", "desktop/src-tauri"]
+resolver = "2"
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "MIT"

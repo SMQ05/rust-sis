@@ -1,0 +1,48 @@
+use anyhow::Result;
+use sis_backend::{build_app, init_db, init_redis, AppState};
+use std::sync::Arc;
+use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    // Initialize structured logging
+    tracing_subscriber::registry()
+        .with(tracing_subscriber::EnvFilter::new(
+            std::env::var("RUST_LOG").unwrap_or_else(|_| "info,sis_backend=debug".into()),
+        ))
+        .with(tracing_subscriber::fmt::layer())
+        .init();
+
+    dotenvy::dotenv().ok();
+
+    let database_url =
+        std::env::var("DATABASE_URL").expect("DATABASE_URL must be set");
+    let redis_url =
+        std::env::var("REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".into());
+    let jwt_secret =
+        std::env::var("JWT_SECRET").expect("JWT_SECRET must be set");
+    let r2_bucket = std::env::var("R2_BUCKET").ok();
+
+    let db = init_db(&database_url).await?;
+    let redis = init_redis(&redis_url).await?;
+
+    let state = Arc::new(AppState {
+        db,
+        redis,
+        jwt_secret,
+        r2_bucket,
+    });
+
+    let app = build_app(state).await;
+
+    let port: u16 = std::env::var("PORT")
+        .ok()
+        .and_then(|p| p.parse().ok())
+        .unwrap_or(8080);
+
+    let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{port}")).await?;
+    tracing::info!("SIS Backend listening on port {port}");
+    axum::serve(listener, app).await?;
+
+    Ok(())
+}
