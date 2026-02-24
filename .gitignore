@@ -1,18 +1,11 @@
-# Binaries
-*.exe
-*.dll
-*.so
-*.dylib
-*.o
-*.a
-
-# Logs
-*.log
-*.out
-*.err
+# Rust
+/target/
+**/*.rs.bk
+Cargo.lock
 
 # Node
 node_modules/
+.next/
 dist/
 coverage/
 .env.local
@@ -20,28 +13,35 @@ coverage/
 .env.test.local
 .env.production.local
 
+# Tauri
+desktop/src-tauri/target/
+
 # Python
 __pycache__/
 *.pyc
 .venv/
 venv/
-env/
 
 # IDEs
 .vscode/
 .idea/
 .DS_Store
 
-# Misc
-tmp/
-uploads/
-postgres_data/
-redis_data/
-rabbitmq_data/
+# Logs
+*.log
+*.out
+*.err
 
 # Secrets
 .env
 
-# C++ build artifacts
-backend/build/
+# Database
 *.db
+postgres_data/
+redis_data/
+
+# OS
+tmp/
+uploads/
+.DS_Store
+Thumbs.db

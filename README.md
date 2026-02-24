@@ -1,393 +1,123 @@
-# SIS - School Information System
+# School Information System (SIS)
 
-A comprehensive, multi-tenant SaaS platform for educational institutions. Built with C++, React, and Kubernetes.
+A modern, multi-tenant School Information System built with **Rust** and **Next.js** for maximum performance and security.
 
-## 🚀 Features
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| **Backend** | Rust 1.85+ / Axum / Tower middleware |
+| **Database** | PostgreSQL 16 with Row-Level Security (RLS) |
+| **ORM** | SQLx (compile-time safe queries) |
+| **Auth** | JWT (jsonwebtoken) + Argon2 password hashing |
+| **RBAC** | Casbin + custom Tower middleware |
+| **Real-time** | Axum WebSockets + Upstash Redis pub/sub |
+| **Frontend** | Next.js 15 (App Router) + React 19 + TypeScript |
+| **UI** | Tailwind CSS 4 + shadcn/ui components |
+| **Desktop** | Tauri 2 (offline SQLite cache) |
+| **Storage** | Cloudflare R2 (S3 compatible) |
+| **Deployment** | Netlify (serverless) |
+
+## Features
 
 ### Core Modules
-- **Multi-Tenant Architecture** - Schema-per-tenant isolation with complete data separation
-- **Role-Based Access Control (RBAC)** - Granular permissions for 8+ user roles
-- **Student Information System** - Complete student lifecycle management
-- **Academic Management** - Courses, grades, attendance, assignments
-- **Financial Management** - Tuition, invoicing, donations, fundraising
-- **Health & Wellness** - Medical records, vaccinations, allergies
-- **Library Management** - Catalog, circulation, digital resources
-- **Cafeteria/POS** - Meal plans, POS transactions, nutritional tracking
-- **Resource Booking** - Facility and equipment reservations
+- **Multi-tenant Architecture** — PostgreSQL RLS for complete tenant isolation
+- **13+ Role Dashboards** — Admin, Teacher, Student, Parent, Registrar, Bursar, Nurse, Counselor, Transport Manager, HR Manager, Attendance Clerk, Librarian, Cafeteria Manager
+- **Student Information** — Enrollment, profiles, academic history
+- **Academic Management** — Courses, schedules, grade books, transcripts
+- **Attendance Tracking** — Real-time marking, bulk operations, analytics
+- **Financial Management** — Invoices, payments, fee tracking
+- **Health & Wellness** — Medical records, visit tracking
+- **Library Management** — Book catalog, checkouts, returns
+- **Notification Pipeline** — WebSocket → WhatsApp → SMS → Email → Push fallback
 
-### Advanced Features
-- **Real-time Notifications** - WebSocket-based with fallback (WhatsApp → SMS → Email → Push)
-- **Video Conferencing Integration** - Zoom, Microsoft Teams, Webex
-- **LMS Integration** - Google Classroom, Canvas, Moodle
-- **Payment Processing** - Stripe and PayPal integration
-- **Document Management** - OCR, virus scanning, S3 storage
-- **Offline Desktop App** - Electron-based with SQLite sync
-- **Analytics & Reporting** - Predictive analytics, custom reports
+### Security
+- JWT authentication with short-lived tokens
+- Argon2id password hashing (constant-time comparison)
+- PostgreSQL Row-Level Security on all tenant-scoped tables
+- Role-Based Access Control via Casbin policies
+- Security headers (CSP, X-Frame-Options, etc.)
+- Input validation on all endpoints
 
-## 🏗️ Architecture
+### Desktop App (Tauri 2)
+- Offline-capable with local SQLite cache
+- Background sync when connection restored
+- Cross-platform (Windows, macOS, Linux)
+- Lightweight (~15MB vs ~200MB Electron)
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                        Client Layer                             │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌────────────────┐  │
-│  │  Web App │  │Mobile App│  │Electron  │  │ Embedded Widget│  │
-│  │ (React)  │  │(React Native)│(Desktop)│  │                │  │
-│  └────┬─────┘  └────┬─────┘  └────┬─────┘  └───────┬────────┘  │
-└───────┼─────────────┼─────────────┼────────────────┼───────────┘
-        │             │             │                │
-        └─────────────┴─────────────┴────────────────┘
-                          │
-                    ┌─────┴─────┐
-                    │  AWS ALB  │
-                    │ (SSL/TLS) │
-                    └─────┬─────┘
-                          │
-┌─────────────────────────┼─────────────────────────────────────┐
-│                    Kubernetes Cluster                         │
-│  ┌──────────────────────┼──────────────────────────────────┐  │
-│  │               Ingress Controller                         │  │
-│  │  ┌───────────────────┼──────────────────────────────┐   │  │
-│  │  │              API Gateway (cpp-httplib)                │   │  │
-│  │  │  ┌─────────────┬─────────────┬────────────────┐  │   │  │
-│  │  │  │   Auth      │   RBAC      │    Tenancy     │  │   │  │
-│  │  │  │ Middleware  │ Middleware  │   Middleware   │  │   │  │
-│  │  │  └─────────────┴─────────────┴────────────────┘  │   │  │
-│  │  └───────────────────────────────────────────────────┘   │  │
-│  │                          │                               │  │
-│  │  ┌──────────────┬────────┴────────┬──────────────────┐   │  │
-│  │  │   Backend    │    Services     │   Workers        │   │  │
-│  │  │   (C++)     │  ┌──────────┐   │  ┌────────────┐  │   │  │
-│  │  │              │  │ WebSocket│   │  │Notification│  │   │  │
-│  │  │              │  │   Hub    │   │  │  Worker    │  │   │  │
-│  │  │              │  └──────────┘   │  └────────────┘  │   │  │
-│  │  │              │  ┌──────────┐   │  ┌────────────┐  │   │  │
-│  │  │              │  │ Document │   │  │  Finance   │  │   │  │
-│  │  │              │  │ Processor│   │  │   Worker   │  │   │  │
-│  │  │              │  └──────────┘   │  └────────────┘  │   │  │
-│  │  └──────────────┴─────────────────┴──────────────────┘   │  │
-│  └───────────────────────────────────────────────────────────┘  │
-│                          │                                      │
-│  ┌───────────────────────┼───────────────────────────────────┐  │
-│  │                Data Layer                                  │  │
-│  │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐   │  │
-│  │  │PostgreSQL│  │  Redis   │  │RabbitMQ  │  │   S3     │   │  │
-│  │  │(Primary) │  │ (Cache)  │  │(Queue)   │  │(Storage) │   │  │
-│  │  └──────────┘  └──────────┘  └──────────┘  └──────────┘   │  │
-│  └───────────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-## 🛠️ Tech Stack
-
-### Backend (C++)
-- **C++17** - High-performance backend implementation
-- **cpp-httplib** - HTTP web framework (header-only)
-- **nlohmann/json** - JSON processing (header-only)
-- **SQLite3** - Embedded database
-- **OpenSSL** - Cryptography (JWT, PBKDF2)
-- **CMake** - Build system
-
-### Frontend
-- **React 19** - UI framework
-- **TypeScript** - Type safety
-- **Material-UI (MUI)** - Component library
-- **TanStack Query** - Server state management
-- **Zustand** - Client state management
-- **React Router** - Routing
-- **Socket.io-client** - Real-time updates
-
-### DevOps
-- **Kubernetes** - Container orchestration
-- **Docker** - Containerization
-- **GitHub Actions** - CI/CD
-- **Prometheus/Grafana** - Monitoring
-- **AWS** - Cloud infrastructure
-- **Terraform** - Infrastructure as Code
-
-## 📁 Project Structure
-
-```
-.
-├── backend/                  # C++ backend API
-│   ├── src/
-│   │   ├── main.cpp         # Entry point
-│   │   ├── server.*         # HTTP server & routing
-│   │   ├── database.*       # SQLite database layer
-│   │   ├── auth.*           # Authentication (JWT, PBKDF2)
-│   │   ├── models.h         # Data models
-│   │   ├── handlers/        # REST API handlers
-│   │   │   ├── auth_handler.*
-│   │   │   ├── student_handler.*
-│   │   │   ├── course_handler.*
-│   │   │   ├── grade_handler.*
-│   │   │   ├── attendance_handler.*
-│   │   │   ├── finance_handler.*
-│   │   │   ├── health_handler.*
-│   │   │   ├── library_handler.*
-│   │   │   ├── notification_handler.*
-│   │   │   └── lead_handler.*
-│   │   └── middleware/      # Auth & RBAC middleware
-│   ├── include/             # Header-only dependencies
-│   ├── tests/               # Unit & integration tests
-│   └── CMakeLists.txt       # Build configuration
-│
-├── sis-web/                  # Main React frontend
-│   ├── src/
-│   │   ├── components/      # React components by role
-│   │   ├── hooks/           # Custom hooks
-│   │   ├── pages/           # Dashboard pages
-│   │   ├── router/          # Route definitions
-│   │   ├── services/        # API services
-│   │   ├── stores/          # Zustand stores
-│   │   └── types/           # TypeScript types
-│   └── cypress/             # E2E tests
-│
-├── frontend/                 # Legacy admissions frontend
-├── desktop/                  # Electron desktop app
-├── infrastructure/           # DevOps configurations
-│   ├── k8s/                 # Kubernetes manifests
-│   ├── ci-cd/               # CI/CD pipelines
-│   └── monitoring/          # Prometheus/Grafana
-├── docs/                     # Documentation
-└── scripts/                  # Utility scripts
-```
-
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
-- C++17 compiler (GCC 9+, Clang 10+)
-- CMake 3.16+
-- OpenSSL development libraries
-- SQLite3 development libraries
-- Node.js 20+
-- Docker & Docker Compose (optional, for Redis/RabbitMQ)
-- kubectl (for Kubernetes deployment)
+- Rust 1.85+ (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`)
+- Node.js 20+ and npm
+- PostgreSQL 16+
+- Redis (or [Upstash Redis](https://upstash.com) for free)
 
-### Local Development
-
-1. **Clone the repository**
+### 1. Setup Environment
 ```bash
-git clone https://github.com/yourorg/sis.git
-cd sis
+cp .env.example .env
+# Edit .env with your database credentials
 ```
 
-2. **Install C++ dependencies (Ubuntu/Debian)**
-```bash
-sudo apt-get install build-essential cmake libssl-dev libsqlite3-dev
-```
-
-3. **Build and run backend**
+### 2. Setup Database
 ```bash
 cd backend
-mkdir build && cd build
-cmake ..
-make -j$(nproc)
-./sis_server
+cargo sqlx migrate run
+psql $DATABASE_URL < ../scripts/seed_demo.sql
 ```
 
-4. **Setup frontend**
+### 3. Start Backend
 ```bash
-cd sis-web
+cd backend
+cargo run
+# Server starts at http://localhost:8080
+```
+
+### 4. Start Frontend
+```bash
+cd frontend
 npm install
 npm run dev
+# Frontend at http://localhost:3000
 ```
 
-5. **Access the application**
-- Frontend: http://localhost:5173
-- Backend API: http://localhost:8080
-- Health check: http://localhost:8080/health
+### 5. Demo Accounts
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@lgs.edu | Password123! |
+| Teacher | teacher@lgs.edu | Password123! |
+| Student | student@lgs.edu | Password123! |
+| Parent | parent@lgs.edu | Password123! |
 
-## 📊 API Documentation
+## API Endpoints
 
-### Authentication
-```bash
-# Login
-POST /api/v1/auth/login
-{
-  "email": "user@school.edu",
-  "password": "password"
-}
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/v1/auth/login` | User authentication |
+| POST | `/api/v1/auth/register` | User registration |
+| GET | `/api/v1/auth/me` | Current user info |
+| GET/POST | `/api/v1/students` | List / create students |
+| GET | `/api/v1/students/:id` | Get student |
+| GET/POST | `/api/v1/courses` | List / create courses |
+| GET/POST | `/api/v1/attendance` | List / mark attendance |
+| POST | `/api/v1/attendance/bulk` | Bulk mark attendance |
+| GET | `/api/v1/attendance/summary` | Attendance statistics |
+| GET/POST | `/api/v1/grades` | List / create grades |
+| GET/POST | `/api/v1/invoices` | List / create invoices |
+| GET | `/api/v1/payments` | List payments |
+| GET | `/api/v1/health-records` | Health records |
+| GET | `/api/v1/library/books` | Library catalog |
+| GET | `/api/v1/library/checkouts` | Book checkouts |
+| GET | `/api/v1/notifications` | User notifications |
+| WS | `/ws/live` | Real-time updates |
 
-# Response
-{
-  "token": "eyJhbGc...",
-  "refresh_token": "eyJhbGc...",
-  "user": {
-    "id": "...",
-    "email": "user@school.edu",
-    "role": "teacher",
-    "tenant_id": "..."
-  }
-}
-```
+## Documentation
 
-### Key Endpoints
+- [Architecture](docs/architecture.md) — System design, data flow, security model
+- [API Reference](docs/api.md) — REST API with examples
+- [Deployment Guide](docs/deployment.md) — Production deployment steps
+- [Development Guide](docs/development.md) — Local setup, project structure, coding standards
 
-| Endpoint | Method | Description | Roles |
-|----------|--------|-------------|-------|
-| `/api/v1/auth/login` | POST | Login | Public |
-| `/api/v1/auth/register` | POST | Register | Public |
-| `/api/v1/students` | GET | List students | All |
-| `/api/v1/students` | POST | Create student | admin, institute_owner |
-| `/api/v1/courses` | GET/POST | Course management | All / admin, teacher |
-| `/api/v1/grades` | GET | Get gradebook entries | All |
-| `/api/v1/grades` | POST | Create grade entry | teacher |
-| `/api/v1/attendance` | GET/POST | Attendance tracking | All / teacher |
-| `/api/v1/invoices` | GET/POST | Invoice management | All / admin |
-| `/api/v1/payments` | GET/POST | Payment processing | All |
-| `/api/v1/health-records` | GET/POST | Student health records | All / admin, teacher |
-| `/api/v1/library/books` | GET/POST | Library catalog | All / admin |
-| `/api/v1/library/checkouts` | GET/POST | Book checkouts | All / admin, teacher |
-| `/api/v1/notifications` | GET/POST | Notifications | All / admin |
-| `/api/v1/leads` | GET/POST | Admission leads | admin, institute_owner |
-| `/api/v1/schools` | GET/POST | School management | All / business_owner |
+## License
 
-See [API Documentation](docs/api.md) for complete reference.
-
-## 🏗️ Deployment
-
-### Kubernetes Deployment
-
-1. **Create namespace and secrets**
-```bash
-kubectl apply -f infrastructure/k8s/namespace.yaml
-kubectl create secret generic sis-secrets \
-  --from-literal=DATABASE_PASSWORD=... \
-  --from-literal=JWT_SECRET=... \
-  -n sis
-```
-
-2. **Deploy services**
-```bash
-kubectl apply -f infrastructure/k8s/
-```
-
-3. **Verify deployment**
-```bash
-kubectl get pods -n sis
-kubectl get svc -n sis
-```
-
-### Production Checklist
-
-- [ ] Enable HTTPS with valid SSL certificates
-- [ ] Configure external database (RDS/Cloud SQL)
-- [ ] Setup Redis cluster (ElastiCache/Memorystore)
-- [ ] Configure RabbitMQ cluster
-- [ ] Setup S3 bucket for document storage
-- [ ] Configure backup and disaster recovery
-- [ ] Enable monitoring and alerting
-- [ ] Configure rate limiting and DDoS protection
-- [ ] Setup log aggregation
-- [ ] Enable audit logging
-- [ ] Configure MFA for admin accounts
-
-## 📈 Monitoring
-
-### Metrics
-- **Application**: Request rate, error rate, latency
-- **Database**: Connections, query time, cache hit ratio
-- **Infrastructure**: CPU, memory, disk usage
-- **Business**: Active users, enrollments, payments
-
-### Alerts
-- High error rate (>5%)
-- High latency (p95 > 2s)
-- Pod crash looping
-- Database connection errors
-- Disk space low (<10%)
-- SSL certificate expiry (<30 days)
-
-Access dashboards:
-- Grafana: https://grafana.sis.edu
-- Prometheus: https://prometheus.sis.edu
-
-## 🔒 Security
-
-### Authentication & Authorization
-- JWT-based authentication with HMAC-SHA256
-- Role-based access control (RBAC) with 7 user roles
-- PBKDF2-SHA256 password hashing with random salts
-- Constant-time token comparison (timing attack safe)
-
-### Data Protection
-- Encrypted API keys and secrets
-- Row-level security in PostgreSQL
-- PII encryption at rest
-- HTTPS/TLS for all communications
-- SOC 2 and GDPR compliance features
-
-### Audit & Compliance
-- Comprehensive audit logging
-- Immutable audit trail
-- Data retention policies
-- GDPR data export/deletion
-
-## 🧪 Testing
-
-### Backend Tests
-```bash
-cd backend/build
-./sis_tests
-```
-
-### Frontend Tests
-```bash
-cd sis-web
-npm run test
-npm run test:e2e
-```
-
-### Load Testing
-```bash
-cd backend/tests/load
-k6 run load-test.js
-```
-
-## 📚 Documentation
-
-- [Architecture](docs/architecture.md)
-- [API Reference](docs/api.md)
-- [Deployment Guide](docs/deployment.md)
-- [RBAC Matrix](docs/rbac-matrix.md)
-- [Database Schema](docs/database.md)
-- [Development Guide](docs/development.md)
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-### Coding Standards
-- C++: Follow C++ Core Guidelines, use C++17 features
-- TypeScript: Follow [Google TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html)
-- All code must pass linting and tests
-- Maintain >80% test coverage
-
-## 📄 License
-
-This project is licensed under the MIT License - see [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- [cpp-httplib](https://github.com/yhirose/cpp-httplib)
-- [nlohmann/json](https://github.com/nlohmann/json)
-- [SQLite](https://www.sqlite.org/)
-- [OpenSSL](https://www.openssl.org/)
-- [React](https://reactjs.org/)
-- [Material-UI](https://mui.com/)
-- [Prometheus](https://prometheus.io/)
-- [Grafana](https://grafana.com/)
-
-## 📞 Support
-
-- Documentation: https://docs.sis.edu
-- Issues: https://github.com/yourorg/sis/issues
-- Email: support@sis.edu
-
----
-
-Made with ❤️ for education
+MIT
