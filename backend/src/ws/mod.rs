@@ -44,7 +44,9 @@ async fn handle_socket(mut socket: WebSocket, state: Arc<AppState>) {
 
     // Subscribe to Redis pub/sub channel for real-time broadcasts
     let mut redis = state.redis.clone();
-    let _: Result<(), _> = redis.publish("sis:connections", "new_client").await;
+    if let Err(e) = redis.publish::<_, _, ()>("sis:connections", "new_client").await {
+        tracing::warn!("Failed to publish connection event to Redis: {e}");
+    }
 
     // Listen for messages and route through Redis pub/sub
     while let Some(Ok(msg)) = socket.recv().await {
@@ -57,7 +59,9 @@ async fn handle_socket(mut socket: WebSocket, state: Arc<AppState>) {
                         .and_then(|c| c.as_str())
                         .unwrap_or("sis:general");
 
-                    let _: Result<(), _> = redis.publish(channel, text.as_str()).await;
+                    if let Err(e) = redis.publish::<_, _, ()>(channel, text.as_str()).await {
+                        tracing::warn!("Failed to publish message to Redis channel {channel}: {e}");
+                    }
                 }
 
                 // Acknowledge the message back to the sender

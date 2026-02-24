@@ -73,7 +73,7 @@ async fn send_websocket(payload: &NotificationPayload) -> SendResult {
 /// Send notification via WhatsApp (Twilio/Meta Business API).
 async fn send_whatsapp(payload: &NotificationPayload) -> SendResult {
     tracing::info!("Sending WhatsApp notification to user {}", payload.user_id);
-    // In production: call Twilio WhatsApp API or Meta Business API
+    // TODO: Implement Twilio WhatsApp API or Meta Business API integration
     // Requires: TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN
     SendResult { channel: "whatsapp".to_string(), success: false }
 }
@@ -81,7 +81,7 @@ async fn send_whatsapp(payload: &NotificationPayload) -> SendResult {
 /// Send notification via SMS (Twilio).
 async fn send_sms(payload: &NotificationPayload) -> SendResult {
     tracing::info!("Sending SMS notification to user {}", payload.user_id);
-    // In production: call Twilio SMS API
+    // TODO: Implement Twilio SMS API integration
     // Requires: TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_PHONE_NUMBER
     SendResult { channel: "sms".to_string(), success: false }
 }
@@ -89,7 +89,7 @@ async fn send_sms(payload: &NotificationPayload) -> SendResult {
 /// Send notification via Email (Resend).
 async fn send_email(payload: &NotificationPayload) -> SendResult {
     tracing::info!("Sending Email notification to user {}: {}", payload.user_id, payload.title);
-    // In production: call Resend API
+    // TODO: Implement Resend API integration
     // Requires: RESEND_API_KEY
     SendResult { channel: "email".to_string(), success: false }
 }
@@ -97,6 +97,6 @@ async fn send_email(payload: &NotificationPayload) -> SendResult {
 /// Send notification via Push (Web Push / FCM).
 async fn send_push(payload: &NotificationPayload) -> SendResult {
     tracing::info!("Sending Push notification to user {}", payload.user_id);
-    // In production: call Firebase Cloud Messaging or Web Push API
+    // TODO: Implement Firebase Cloud Messaging or Web Push API integration
     SendResult { channel: "push".to_string(), success: false }
 }

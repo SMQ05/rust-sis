@@ -4,6 +4,15 @@ import CredentialsProvider from "next-auth/providers/credentials";
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
 
+interface SISUser {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+  tenantId: string;
+  accessToken: string;
+}
+
 export const authOptions: AuthOptions = {
   providers: [
     CredentialsProvider({
@@ -34,25 +43,26 @@ export const authOptions: AuthOptions = {
           role: data.role,
           tenantId: data.tenant_id,
           accessToken: data.token,
-        };
+        } as SISUser;
       },
     }),
   ],
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.role = (user as unknown as Record<string, unknown>).role;
-        token.tenantId = (user as unknown as Record<string, unknown>).tenantId;
-        token.accessToken = (user as unknown as Record<string, unknown>).accessToken;
+        const sisUser = user as unknown as SISUser;
+        token.role = sisUser.role;
+        token.tenantId = sisUser.tenantId;
+        token.accessToken = sisUser.accessToken;
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
-        (session.user as unknown as Record<string, unknown>).role = token.role;
-        (session.user as unknown as Record<string, unknown>).tenantId = token.tenantId;
-        (session.user as unknown as Record<string, unknown>).accessToken =
-          token.accessToken;
+        const extUser = session.user as unknown as SISUser;
+        extUser.role = token.role as string;
+        extUser.tenantId = token.tenantId as string;
+        extUser.accessToken = token.accessToken as string;
       }
       return session;
     },
