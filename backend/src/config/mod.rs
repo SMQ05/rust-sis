@@ -1,5 +1,4 @@
 use serde::{Deserialize, Serialize};
-use sqlx::prelude::FromRow;
 
 /// JWT claims for authentication tokens.
 #[derive(Debug, Serialize, Deserialize, Clone)]

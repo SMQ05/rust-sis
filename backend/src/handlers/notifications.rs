@@ -8,7 +8,6 @@ use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use std::sync::Arc;
 use uuid::Uuid;
-use validator::Validate;
 
 use crate::AppState;
 use crate::middleware::auth::AuthUser;
@@ -35,7 +34,7 @@ pub struct NotificationQuery {
 pub async fn list_notifications(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
-    Query(query): Query<NotificationQuery>,
+    Query(_query): Query<NotificationQuery>,
 ) -> Result<Json<Vec<Notification>>, StatusCode> {
     let tenant_id: Uuid = auth
         .tenant_id

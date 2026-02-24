@@ -1,6 +1,6 @@
 use axum::{
     Extension, Json,
-    extract::{Path, Query, State},
+    extract::{Query, State},
     http::StatusCode,
 };
 use chrono::NaiveDateTime;
@@ -55,7 +55,7 @@ pub struct GradeQuery {
 pub async fn list_grades(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
-    Query(query): Query<GradeQuery>,
+    Query(_query): Query<GradeQuery>,
 ) -> Result<Json<Vec<Grade>>, StatusCode> {
     let tenant_id: Uuid = auth
         .tenant_id

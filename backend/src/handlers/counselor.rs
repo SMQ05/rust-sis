@@ -1,6 +1,6 @@
 use axum::{
     Extension, Json,
-    extract::{Path, Query, State},
+    extract::{Query, State},
     http::StatusCode,
 };
 use chrono::NaiveDateTime;
@@ -101,7 +101,7 @@ pub async fn at_risk_students(
         .parse()
         .map_err(|_| StatusCode::BAD_REQUEST)?;
 
-    let count: i64 = sqlx::query_scalar(
+    let count: i64 = sqlx::query_scalar::<_, Option<i64>>(
         "SELECT COUNT(DISTINCT student_id) FROM behavior_incidents WHERE tenant_id = $1 AND resolved = false",
     )
     .bind(tenant_id)
@@ -127,14 +127,14 @@ pub async fn counselor_stats(
         .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let sessions: i64 =
-        sqlx::query_scalar("SELECT COUNT(*) FROM counselor_notes WHERE tenant_id = $1")
+        sqlx::query_scalar::<_, Option<i64>>("SELECT COUNT(*) FROM counselor_notes WHERE tenant_id = $1")
             .bind(tenant_id)
             .fetch_one(&state.db)
             .await
             .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
             .unwrap_or(0);
 
-    let open_incidents: i64 = sqlx::query_scalar(
+    let open_incidents: i64 = sqlx::query_scalar::<_, Option<i64>>(
         "SELECT COUNT(*) FROM behavior_incidents WHERE tenant_id = $1 AND resolved = false",
     )
     .bind(tenant_id)

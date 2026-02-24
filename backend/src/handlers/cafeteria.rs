@@ -1,6 +1,6 @@
 use axum::{
     Extension, Json,
-    extract::{Query, State},
+    extract::State,
     http::StatusCode,
 };
 use chrono::NaiveDateTime;
@@ -121,7 +121,7 @@ pub async fn cafeteria_stats(
         .parse()
         .map_err(|_| StatusCode::BAD_REQUEST)?;
 
-    let today_orders: i64 = sqlx::query_scalar(
+    let today_orders: i64 = sqlx::query_scalar::<_, Option<i64>>(
         "SELECT COUNT(*) FROM cafeteria_orders WHERE tenant_id = $1 AND created_at::date = CURRENT_DATE",
     )
     .bind(tenant_id)
@@ -130,7 +130,7 @@ pub async fn cafeteria_stats(
     .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
     .unwrap_or(0);
 
-    let today_revenue: f64 = sqlx::query_scalar(
+    let today_revenue: f64 = sqlx::query_scalar::<_, Option<f64>>(
         "SELECT COALESCE(SUM(total), 0) FROM cafeteria_orders WHERE tenant_id = $1 AND created_at::date = CURRENT_DATE",
     )
     .bind(tenant_id)

@@ -1,6 +1,6 @@
 use axum::{
     Extension, Json,
-    extract::{Query, State},
+    extract::State,
     http::StatusCode,
 };
 use chrono::NaiveDateTime;
@@ -132,14 +132,14 @@ pub async fn graduation_tracking(
         .parse()
         .map_err(|_| StatusCode::BAD_REQUEST)?;
 
-    let total: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM transcripts WHERE tenant_id = $1")
+    let total: i64 = sqlx::query_scalar::<_, Option<i64>>("SELECT COUNT(*) FROM transcripts WHERE tenant_id = $1")
         .bind(tenant_id)
         .fetch_one(&state.db)
         .await
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
         .unwrap_or(0);
 
-    let on_track: i64 = sqlx::query_scalar(
+    let on_track: i64 = sqlx::query_scalar::<_, Option<i64>>(
         "SELECT COUNT(*) FROM transcripts WHERE tenant_id = $1 AND status = 'on-track'",
     )
     .bind(tenant_id)

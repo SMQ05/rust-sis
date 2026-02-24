@@ -102,7 +102,7 @@ pub async fn payroll_summary(
         .parse()
         .map_err(|_| StatusCode::BAD_REQUEST)?;
 
-    let total_salary: f64 = sqlx::query_scalar(
+    let total_salary: f64 = sqlx::query_scalar::<_, Option<f64>>(
         "SELECT COALESCE(SUM(salary), 0) FROM employees WHERE tenant_id = $1 AND status = 'active'",
     )
     .bind(tenant_id)
@@ -111,7 +111,7 @@ pub async fn payroll_summary(
     .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
     .unwrap_or(0.0);
 
-    let headcount: i64 = sqlx::query_scalar(
+    let headcount: i64 = sqlx::query_scalar::<_, Option<i64>>(
         "SELECT COUNT(*) FROM employees WHERE tenant_id = $1 AND status = 'active'",
     )
     .bind(tenant_id)
@@ -138,14 +138,14 @@ pub async fn hr_stats(
         .parse()
         .map_err(|_| StatusCode::BAD_REQUEST)?;
 
-    let total: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM employees WHERE tenant_id = $1")
+    let total: i64 = sqlx::query_scalar::<_, Option<i64>>("SELECT COUNT(*) FROM employees WHERE tenant_id = $1")
         .bind(tenant_id)
         .fetch_one(&state.db)
         .await
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
         .unwrap_or(0);
 
-    let active: i64 = sqlx::query_scalar(
+    let active: i64 = sqlx::query_scalar::<_, Option<i64>>(
         "SELECT COUNT(*) FROM employees WHERE tenant_id = $1 AND status = 'active'",
     )
     .bind(tenant_id)
