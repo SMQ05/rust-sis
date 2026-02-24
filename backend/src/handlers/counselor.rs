@@ -1,7 +1,7 @@
 use axum::{
+    Extension, Json,
     extract::{Path, Query, State},
     http::StatusCode,
-    Extension, Json,
 };
 use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
@@ -9,8 +9,8 @@ use sqlx::FromRow;
 use std::sync::Arc;
 use uuid::Uuid;
 
-use crate::middleware::auth::AuthUser;
 use crate::AppState;
+use crate::middleware::auth::AuthUser;
 
 #[derive(Debug, Serialize, Deserialize, FromRow)]
 pub struct CounselorNote {
@@ -54,7 +54,10 @@ pub async fn list_sessions(
     Extension(auth): Extension<AuthUser>,
     Query(_query): Query<CounselorQuery>,
 ) -> Result<Json<Vec<CounselorNote>>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let notes = sqlx::query_as::<_, CounselorNote>(
         "SELECT * FROM counselor_notes WHERE tenant_id = $1 ORDER BY session_date DESC LIMIT 100",
@@ -72,7 +75,10 @@ pub async fn list_incidents(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
 ) -> Result<Json<Vec<BehaviorIncident>>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let incidents = sqlx::query_as::<_, BehaviorIncident>(
         "SELECT * FROM behavior_incidents WHERE tenant_id = $1 ORDER BY incident_date DESC LIMIT 100",
@@ -90,7 +96,10 @@ pub async fn at_risk_students(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
 ) -> Result<Json<serde_json::Value>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let count: i64 = sqlx::query_scalar(
         "SELECT COUNT(DISTINCT student_id) FROM behavior_incidents WHERE tenant_id = $1 AND resolved = false",
@@ -112,13 +121,27 @@ pub async fn counselor_stats(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
 ) -> Result<Json<serde_json::Value>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
-    let sessions: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM counselor_notes WHERE tenant_id = $1")
-        .bind(tenant_id).fetch_one(&state.db).await.map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?.unwrap_or(0);
+    let sessions: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM counselor_notes WHERE tenant_id = $1")
+            .bind(tenant_id)
+            .fetch_one(&state.db)
+            .await
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+            .unwrap_or(0);
 
-    let open_incidents: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM behavior_incidents WHERE tenant_id = $1 AND resolved = false")
-        .bind(tenant_id).fetch_one(&state.db).await.map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?.unwrap_or(0);
+    let open_incidents: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM behavior_incidents WHERE tenant_id = $1 AND resolved = false",
+    )
+    .bind(tenant_id)
+    .fetch_one(&state.db)
+    .await
+    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+    .unwrap_or(0);
 
     Ok(Json(serde_json::json!({
         "total_sessions": sessions,

@@ -45,6 +45,8 @@ pub async fn set_flag(
         Some(tid) => format!("{flag}:{tid}"),
         None => flag.to_string(),
     };
-    let _: () = redis.set(&key, if enabled { "true" } else { "false" }).await?;
+    let _: () = redis
+        .set(&key, if enabled { "true" } else { "false" })
+        .await?;
     Ok(())
 }

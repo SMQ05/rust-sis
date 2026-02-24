@@ -1,13 +1,11 @@
-use axum::{extract::State, Json};
-use serde_json::{json, Value};
+use axum::{Json, extract::State};
+use serde_json::{Value, json};
 use std::sync::Arc;
 
 use crate::AppState;
 
 /// POST /api/v1/integrations/video/start - Start a video conference session.
-pub async fn start_session(
-    State(_state): State<Arc<AppState>>,
-) -> Json<Value> {
+pub async fn start_session(State(_state): State<Arc<AppState>>) -> Json<Value> {
     // Stub: In production, integrate with Zoom/Teams/Webex API
     Json(json!({
         "status": "created",

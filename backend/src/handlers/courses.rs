@@ -1,7 +1,7 @@
 use axum::{
+    Extension, Json,
     extract::{Path, Query, State},
     http::StatusCode,
-    Extension, Json,
 };
 use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
@@ -10,8 +10,8 @@ use std::sync::Arc;
 use uuid::Uuid;
 use validator::Validate;
 
-use crate::middleware::auth::AuthUser;
 use crate::AppState;
+use crate::middleware::auth::AuthUser;
 
 #[derive(Debug, Serialize, Deserialize, FromRow)]
 pub struct Course {
@@ -61,10 +61,13 @@ pub async fn list_courses(
     Extension(auth): Extension<AuthUser>,
     Query(_query): Query<CourseQuery>,
 ) -> Result<Json<Vec<Course>>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let courses = sqlx::query_as::<_, Course>(
-        "SELECT * FROM courses WHERE tenant_id = $1 AND is_active = true ORDER BY name"
+        "SELECT * FROM courses WHERE tenant_id = $1 AND is_active = true ORDER BY name",
     )
     .bind(tenant_id)
     .fetch_all(&state.db)
@@ -81,7 +84,10 @@ pub async fn create_course(
     Json(payload): Json<CreateCourseRequest>,
 ) -> Result<(StatusCode, Json<Course>), StatusCode> {
     payload.validate().map_err(|_| StatusCode::BAD_REQUEST)?;
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
     let teacher_id: Option<Uuid> = payload
         .teacher_id
         .as_deref()
@@ -118,17 +124,19 @@ pub async fn get_course(
     Extension(auth): Extension<AuthUser>,
     Path(course_id): Path<Uuid>,
 ) -> Result<Json<Course>, StatusCode> {
-    let tenant_id: Uuid = auth.tenant_id.parse().map_err(|_| StatusCode::BAD_REQUEST)?;
+    let tenant_id: Uuid = auth
+        .tenant_id
+        .parse()
+        .map_err(|_| StatusCode::BAD_REQUEST)?;
 
-    let course = sqlx::query_as::<_, Course>(
-        "SELECT * FROM courses WHERE id = $1 AND tenant_id = $2"
-    )
-    .bind(course_id)
-    .bind(tenant_id)
-    .fetch_optional(&state.db)
-    .await
-    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
-    .ok_or(StatusCode::NOT_FOUND)?;
+    let course =
+        sqlx::query_as::<_, Course>("SELECT * FROM courses WHERE id = $1 AND tenant_id = $2")
+            .bind(course_id)
+            .bind(tenant_id)
+            .fetch_optional(&state.db)
+            .await
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+            .ok_or(StatusCode::NOT_FOUND)?;
 
     Ok(Json(course))
 }

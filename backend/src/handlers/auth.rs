@@ -1,13 +1,13 @@
-use axum::{extract::State, http::StatusCode, Json};
+use axum::{Json, extract::State, http::StatusCode};
 use chrono::Utc;
-use jsonwebtoken::{encode, EncodingKey, Header};
+use jsonwebtoken::{EncodingKey, Header, encode};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use validator::Validate;
 
+use crate::AppState;
 use crate::config::{Claims, JWT_EXPIRY_HOURS};
 use crate::middleware::auth::AuthUser;
-use crate::AppState;
 
 #[derive(Debug, Deserialize, Validate)]
 pub struct LoginRequest {
@@ -111,7 +111,8 @@ pub async fn register(
     payload.validate().map_err(|_| StatusCode::BAD_REQUEST)?;
 
     // Hash password with Argon2
-    let salt = argon2::password_hash::SaltString::generate(&mut argon2::password_hash::rand_core::OsRng);
+    let salt =
+        argon2::password_hash::SaltString::generate(&mut argon2::password_hash::rand_core::OsRng);
     let password_hash = argon2::password_hash::PasswordHasher::hash_password(
         &argon2::Argon2::default(),
         payload.password.as_bytes(),

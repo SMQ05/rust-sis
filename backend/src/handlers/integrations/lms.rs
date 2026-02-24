@@ -1,13 +1,11 @@
-use axum::{extract::State, Json};
-use serde_json::{json, Value};
+use axum::{Json, extract::State};
+use serde_json::{Value, json};
 use std::sync::Arc;
 
 use crate::AppState;
 
 /// GET /api/v1/integrations/lms - Get LMS integration status.
-pub async fn status(
-    State(_state): State<Arc<AppState>>,
-) -> Json<Value> {
+pub async fn status(State(_state): State<Arc<AppState>>) -> Json<Value> {
     // Stub: In production, integrate with Canvas, Moodle, Blackboard, Google Classroom
     Json(json!({
         "integrations": [
@@ -21,9 +19,7 @@ pub async fn status(
 }
 
 /// POST /api/v1/integrations/lms/sync - Trigger LMS sync.
-pub async fn sync(
-    State(_state): State<Arc<AppState>>,
-) -> Json<Value> {
+pub async fn sync(State(_state): State<Arc<AppState>>) -> Json<Value> {
     Json(json!({
         "status": "queued",
         "job_id": format!("lms-sync-{}", uuid::Uuid::new_v4()),

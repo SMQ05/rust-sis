@@ -1,15 +1,15 @@
 use axum::{
+    Extension, Json,
     extract::{Path, State},
     http::StatusCode,
-    Extension, Json,
 };
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use std::sync::Arc;
 use uuid::Uuid;
 
-use crate::middleware::auth::AuthUser;
 use crate::AppState;
+use crate::middleware::auth::AuthUser;
 
 /// GET /api/v1/tenants - List tenants (super_admin only).
 pub async fn list_tenants(
@@ -20,12 +20,10 @@ pub async fn list_tenants(
         return Err(StatusCode::FORBIDDEN);
     }
 
-    let tenants = sqlx::query_as::<_, crate::models::Tenant>(
-        "SELECT * FROM tenants ORDER BY name",
-    )
-    .fetch_all(&state.db)
-    .await
-    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    let tenants = sqlx::query_as::<_, crate::models::Tenant>("SELECT * FROM tenants ORDER BY name")
+        .fetch_all(&state.db)
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
     Ok(Json(tenants))
 }
@@ -36,14 +34,12 @@ pub async fn get_tenant(
     Extension(auth): Extension<AuthUser>,
     Path(tenant_id): Path<Uuid>,
 ) -> Result<Json<crate::models::Tenant>, StatusCode> {
-    let tenant = sqlx::query_as::<_, crate::models::Tenant>(
-        "SELECT * FROM tenants WHERE id = $1",
-    )
-    .bind(tenant_id)
-    .fetch_optional(&state.db)
-    .await
-    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
-    .ok_or(StatusCode::NOT_FOUND)?;
+    let tenant = sqlx::query_as::<_, crate::models::Tenant>("SELECT * FROM tenants WHERE id = $1")
+        .bind(tenant_id)
+        .fetch_optional(&state.db)
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+        .ok_or(StatusCode::NOT_FOUND)?;
 
     Ok(Json(tenant))
 }
