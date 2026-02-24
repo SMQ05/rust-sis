@@ -15,6 +15,12 @@ import {
   LogOut,
   Menu,
   X,
+  Bus,
+  Brain,
+  Briefcase,
+  UtensilsCrossed,
+  FileText,
+  Shield,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -24,11 +30,17 @@ const navItems = [
   { href: "/dashboard/teacher", label: "Teacher Dashboard", icon: GraduationCap, roles: ["teacher", "admin", "super_admin"] },
   { href: "/dashboard/student", label: "Student Dashboard", icon: Users, roles: ["student", "admin", "super_admin"] },
   { href: "/dashboard/parent", label: "Parent Dashboard", icon: Users, roles: ["parent", "admin", "super_admin"] },
+  { href: "/dashboard/registrar", label: "Registrar Dashboard", icon: FileText, roles: ["registrar", "admin", "super_admin"] },
+  { href: "/dashboard/bursar", label: "Bursar Dashboard", icon: DollarSign, roles: ["bursar", "admin", "super_admin"] },
+  { href: "/dashboard/nurse", label: "Clinic Dashboard", icon: Heart, roles: ["nurse", "admin", "super_admin"] },
+  { href: "/dashboard/counselor", label: "Counselor Dashboard", icon: Brain, roles: ["counselor", "admin", "super_admin"] },
+  { href: "/dashboard/transport", label: "Transport Dashboard", icon: Bus, roles: ["transport_manager", "admin", "super_admin"] },
+  { href: "/dashboard/hr", label: "HR Dashboard", icon: Briefcase, roles: ["hr_manager", "admin", "super_admin"] },
+  { href: "/dashboard/attendance-clerk", label: "Attendance Dashboard", icon: ClipboardCheck, roles: ["attendance_clerk", "admin", "super_admin"] },
+  { href: "/dashboard/librarian", label: "Library Dashboard", icon: Library, roles: ["librarian", "admin", "super_admin"] },
+  { href: "/dashboard/cafeteria", label: "Cafeteria Dashboard", icon: UtensilsCrossed, roles: ["cafeteria_manager", "admin", "super_admin"] },
   { href: "/dashboard/teacher", label: "Courses", icon: BookOpen, roles: ["teacher", "admin"] },
-  { href: "/dashboard/teacher", label: "Attendance", icon: ClipboardCheck, roles: ["teacher", "attendance_clerk", "admin"] },
-  { href: "/dashboard/admin", label: "Finance", icon: DollarSign, roles: ["bursar", "admin"] },
-  { href: "/dashboard/admin", label: "Health", icon: Heart, roles: ["nurse", "admin"] },
-  { href: "/dashboard/admin", label: "Library", icon: Library, roles: ["librarian", "admin"] },
+  { href: "/dashboard/admin", label: "Settings", icon: Shield, roles: ["admin", "super_admin"] },
 ];
 
 export function Sidebar() {

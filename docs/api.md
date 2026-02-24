@@ -150,3 +150,132 @@ Requires authentication via query parameter or initial message.
 
 ### GET /health
 Returns `OK` when the server is healthy.
+
+---
+
+## Admissions
+
+### GET /admissions/applications
+List admission applications. Query params: `stage`, `page`, `per_page`.
+
+### POST /admissions/applications
+Create a new admission application.
+
+### PUT /admissions/applications/:id/stage
+Update application stage (submitted → review → interview → accepted/rejected).
+
+### GET /admissions/stats
+Get admissions pipeline statistics.
+
+---
+
+## Registrar
+
+### GET /registrar/schedule
+Get the master class schedule with conflict detection.
+
+### GET /registrar/transcripts
+Get student transcripts with GPA, credits, and honors.
+
+### POST /registrar/grade-overrides
+Override a grade with mandatory reason (audited).
+
+### GET /registrar/graduation-tracking
+Track graduation progress for all seniors.
+
+### GET /registrar/edfi-export
+Trigger Ed-Fi compliance data export.
+
+---
+
+## Transport
+
+### GET /transport/routes
+List all transport routes with vehicle and driver info.
+
+### GET /transport/routes/:id/stops
+List stops for a specific route.
+
+### GET /transport/maintenance
+List vehicle maintenance records.
+
+### GET /transport/stats
+Get transport dashboard statistics.
+
+---
+
+## Counselor
+
+### GET /counselor/sessions
+List counseling sessions. Query params: `student_id`, `status`.
+
+### GET /counselor/incidents
+List behavior incidents.
+
+### GET /counselor/at-risk
+Get at-risk students list.
+
+### GET /counselor/stats
+Get counselor dashboard statistics.
+
+---
+
+## HR
+
+### GET /hr/employees
+List all employees. Query params: `department`, `status`.
+
+### GET /hr/leave-requests
+List leave requests.
+
+### GET /hr/payroll
+Get payroll summary.
+
+### GET /hr/stats
+Get HR dashboard statistics.
+
+---
+
+## Cafeteria
+
+### GET /cafeteria/menu
+List menu items.
+
+### GET /cafeteria/orders
+List cafeteria orders.
+
+### GET /cafeteria/meal-plans
+List meal plans.
+
+### GET /cafeteria/stats
+Get cafeteria dashboard statistics.
+
+---
+
+## Audit
+
+### GET /audit/logs
+List audit logs. Query params: `user_id`, `action`, `resource_type`, `page`, `per_page`.
+
+---
+
+## Tenants
+
+### GET /tenants
+List tenants (super_admin only).
+
+### POST /tenants
+Create a new tenant (super_admin only).
+
+### GET /tenants/:id
+Get a specific tenant.
+
+---
+
+## Roles
+
+### GET /roles
+List all available roles.
+
+### GET /roles/permissions
+Get the full RBAC permission matrix.
