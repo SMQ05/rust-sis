@@ -25,6 +25,27 @@ pub fn api_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
             "/notifications",
             get(handlers::notifications::list_notifications),
         )
+        .route(
+            "/notifications/unread-count",
+            get(handlers::notifications::get_unread_count),
+        )
+        .route(
+            "/notifications/{id}/read",
+            put(handlers::notifications::mark_read),
+        )
+        .route(
+            "/notifications/read-all",
+            put(handlers::notifications::mark_all_read),
+        )
+        .route(
+            "/notifications/send",
+            post(handlers::notifications::send_manual_notification),
+        )
+        .route(
+            "/notifications/preferences",
+            get(handlers::notifications::get_preferences)
+                .put(handlers::notifications::update_preferences),
+        )
         // Roles
         .route("/roles", get(handlers::roles::list_roles))
         .route(
