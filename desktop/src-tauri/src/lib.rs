@@ -1,6 +1,9 @@
 use serde::{Deserialize, Serialize};
 
+mod notifications;
 mod offline;
+
+use notifications::{DeviceToken, SisNotification};
 
 /// Tauri command: Get the current sync status.
 #[tauri::command]
@@ -38,6 +41,36 @@ async fn mark_attendance_offline(
     ))
 }
 
+/// Tauri command: Show a native desktop notification.
+#[tauri::command]
+fn show_notification(notification: SisNotification) -> Result<(), String> {
+    notifications::show_native_notification(&notification);
+    Ok(())
+}
+
+/// Tauri command: Register push token for this device.
+#[tauri::command]
+fn register_push_token(token: String, user_id: String) -> Result<(), String> {
+    let device_token = DeviceToken {
+        token,
+        registered_at: chrono::Utc::now().to_rfc3339(),
+        user_id,
+    };
+    notifications::store_push_token(&device_token)
+}
+
+/// Tauri command: Navigate to a deep link route.
+#[tauri::command]
+fn handle_deep_link(url: String) -> String {
+    notifications::parse_deep_link(&url)
+}
+
+/// Tauri command: Get the stored push token.
+#[tauri::command]
+fn get_push_token() -> Option<DeviceToken> {
+    notifications::get_stored_token()
+}
+
 #[derive(Debug, Serialize, Deserialize)]
 pub struct SyncStatus {
     pub is_online: bool,
@@ -61,6 +94,10 @@ pub fn run() {
             sync_data,
             get_cached_students,
             mark_attendance_offline,
+            show_notification,
+            register_push_token,
+            handle_deep_link,
+            get_push_token,
         ])
         .run(tauri::generate_context!())
         .expect("error while running SIS Desktop");
