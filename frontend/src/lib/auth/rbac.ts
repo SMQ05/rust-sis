@@ -5,10 +5,12 @@ import type { UserRole } from "@/types";
  */
 export const roleDashboardMap: Record<UserRole, string> = {
   super_admin: "/super-admin",
+  tenant_admin: "/tenant-admin",
+  institute_owner: "/institute-owner",
   admin: "/dashboard/admin",
-  teacher: "/dashboard/teacher",
-  student: "/dashboard/student",
-  parent: "/dashboard/parent",
+  teacher: "/teacher",
+  student: "/student",
+  parent: "/parent",
   registrar: "/dashboard/registrar",
   bursar: "/dashboard/bursar",
   nurse: "/dashboard/nurse",
@@ -22,13 +24,15 @@ export const roleDashboardMap: Record<UserRole, string> = {
 
 /**
  * Maps each dashboard route prefix to the roles that may access it.
- * super_admin and admin can access their own dashboard only (admin).
  */
 const dashboardAllowedRoles: Record<string, UserRole[]> = {
-  "/dashboard/admin": ["admin", "super_admin"],
-  "/dashboard/teacher": ["teacher"],
-  "/dashboard/student": ["student"],
-  "/dashboard/parent": ["parent"],
+  "/super-admin": ["super_admin"],
+  "/tenant-admin": ["tenant_admin"],
+  "/institute-owner": ["institute_owner"],
+  "/dashboard/admin": ["admin"],
+  "/teacher": ["teacher"],
+  "/student": ["student"],
+  "/parent": ["parent"],
   "/dashboard/registrar": ["registrar"],
   "/dashboard/bursar": ["bursar"],
   "/dashboard/nurse": ["nurse"],

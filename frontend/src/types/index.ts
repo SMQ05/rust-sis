@@ -9,6 +9,8 @@ export interface User {
 
 export type UserRole =
   | "super_admin"
+  | "tenant_admin"
+  | "institute_owner"
   | "admin"
   | "teacher"
   | "student"
