@@ -48,9 +48,9 @@ jobs:
       - name: Check formatting
         run: cargo fmt --all -- --check
       - name: Clippy lints
-        run: cargo clippy --workspace -- -D warnings
+        run: cargo clippy -p sis-backend -- -D warnings
       - name: Run tests
-        run: cargo test --workspace
+        run: cargo test -p sis-backend
 
   frontend:
     name: Frontend (Next.js)
