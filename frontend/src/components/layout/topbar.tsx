@@ -1,8 +1,9 @@
 "use client";
 
-import { Bell, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useAuthStore } from "@/stores/auth";
 import { Input } from "@/components/ui/input";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 
 export function TopBar() {
   const user = useAuthStore((s) => s.user);
@@ -17,10 +18,7 @@ export function TopBar() {
       </div>
 
       <div className="flex items-center gap-4">
-        <button className="relative p-2 rounded-full hover:bg-slate-100">
-          <Bell size={20} />
-          <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
-        </button>
+        <NotificationBell />
 
         {user && (
           <div className="flex items-center gap-2">
