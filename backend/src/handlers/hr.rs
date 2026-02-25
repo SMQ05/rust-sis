@@ -138,12 +138,13 @@ pub async fn hr_stats(
         .parse()
         .map_err(|_| StatusCode::BAD_REQUEST)?;
 
-    let total: i64 = sqlx::query_scalar::<_, Option<i64>>("SELECT COUNT(*) FROM employees WHERE tenant_id = $1")
-        .bind(tenant_id)
-        .fetch_one(&state.db)
-        .await
-        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
-        .unwrap_or(0);
+    let total: i64 =
+        sqlx::query_scalar::<_, Option<i64>>("SELECT COUNT(*) FROM employees WHERE tenant_id = $1")
+            .bind(tenant_id)
+            .fetch_one(&state.db)
+            .await
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+            .unwrap_or(0);
 
     let active: i64 = sqlx::query_scalar::<_, Option<i64>>(
         "SELECT COUNT(*) FROM employees WHERE tenant_id = $1 AND status = 'active'",

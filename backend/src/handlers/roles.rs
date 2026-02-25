@@ -1,7 +1,4 @@
-use axum::{
-    Extension, Json,
-    http::StatusCode,
-};
+use axum::{Extension, Json, http::StatusCode};
 
 use crate::middleware::auth::AuthUser;
 

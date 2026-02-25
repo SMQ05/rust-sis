@@ -126,13 +126,14 @@ pub async fn counselor_stats(
         .parse()
         .map_err(|_| StatusCode::BAD_REQUEST)?;
 
-    let sessions: i64 =
-        sqlx::query_scalar::<_, Option<i64>>("SELECT COUNT(*) FROM counselor_notes WHERE tenant_id = $1")
-            .bind(tenant_id)
-            .fetch_one(&state.db)
-            .await
-            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
-            .unwrap_or(0);
+    let sessions: i64 = sqlx::query_scalar::<_, Option<i64>>(
+        "SELECT COUNT(*) FROM counselor_notes WHERE tenant_id = $1",
+    )
+    .bind(tenant_id)
+    .fetch_one(&state.db)
+    .await
+    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+    .unwrap_or(0);
 
     let open_incidents: i64 = sqlx::query_scalar::<_, Option<i64>>(
         "SELECT COUNT(*) FROM behavior_incidents WHERE tenant_id = $1 AND resolved = false",

@@ -1,8 +1,4 @@
-use axum::{
-    Extension, Json,
-    extract::State,
-    http::StatusCode,
-};
+use axum::{Extension, Json, extract::State, http::StatusCode};
 use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
@@ -126,13 +122,14 @@ pub async fn transport_stats(
         .parse()
         .map_err(|_| StatusCode::BAD_REQUEST)?;
 
-    let total_routes: i64 =
-        sqlx::query_scalar::<_, Option<i64>>("SELECT COUNT(*) FROM transport_routes WHERE tenant_id = $1")
-            .bind(tenant_id)
-            .fetch_one(&state.db)
-            .await
-            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
-            .unwrap_or(0);
+    let total_routes: i64 = sqlx::query_scalar::<_, Option<i64>>(
+        "SELECT COUNT(*) FROM transport_routes WHERE tenant_id = $1",
+    )
+    .bind(tenant_id)
+    .fetch_one(&state.db)
+    .await
+    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+    .unwrap_or(0);
 
     let total_riders: i64 = sqlx::query_scalar::<_, Option<i64>>(
         "SELECT COALESCE(SUM(current_riders), 0) FROM transport_routes WHERE tenant_id = $1",
