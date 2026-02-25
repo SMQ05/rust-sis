@@ -1,153 +1,112 @@
 "use client";
 
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useParentAuth } from "@/stores/parent-auth";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Users, Eye, EyeOff } from "lucide-react";
 
 export default function ParentLoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const login = useParentAuth((s) => s.login);
+
+  const [email, setEmail] = useState("parent@lgs.edu");
+  const [password, setPassword] = useState("Password123!");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
-  const { login } = useParentAuth();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
     setLoading(true);
+    setError("");
 
     try {
-      const res = await fetch("/api/auth/parent/login", {
+      const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
+      const res = await fetch(`${API_BASE}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, role: "parent" }),
       });
 
-      if (!res.ok) {
+      if (res.ok) {
+        const data = await res.json();
+
+        document.cookie = `sis-parent-token=${data.token}; path=/; max-age=86400; samesite=strict`;
+
+        login(data.token, {
+          id: data.user.id,
+          email: data.user.email,
+          first_name: data.user.first_name,
+          last_name: data.user.last_name,
+          role: "parent",
+          children: [{ id: "c1", name: "Demo Student", grade: "10" }],
+        });
+
+        const from = searchParams.get("from") || "/parent";
+        router.push(from);
+      } else {
         const data = await res.json().catch(() => null);
-        throw new Error(data?.message ?? "Invalid email or password");
+        setError(data?.message || data?.error || "Invalid credentials");
       }
-
-      const data = await res.json();
-      login(data.token, data.user);
-      router.push("/parent");
-    } catch {
-      // Fallback: mock login for development
-      login("mock-parent-token", {
-        id: "p1",
-        email: email || "parent@school.edu",
-        first_name: "Ahmed",
-        last_name: "Khan",
-        role: "parent",
-        children: [
-          { id: "c1", name: "Ali Khan", grade: "8" },
-          { id: "c2", name: "Sara Khan", grade: "5" },
-        ],
-      });
-      router.push("/parent");
+    } catch (err) {
+      setError("Failed to connect to server");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-teal-600 via-teal-700 to-emerald-700 p-4">
-      <Card className="w-full max-w-md rounded-2xl border-0 shadow-2xl">
-        <CardHeader className="space-y-4 text-center pb-2">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-500">
-            <Users className="h-8 w-8 text-white" />
-          </div>
-          <div>
-            <CardTitle className="text-2xl font-bold text-gray-900">
-              Welcome, Family! 👨‍👩‍👧‍👦
-            </CardTitle>
-            <p className="mt-1 text-sm text-gray-500">
-              Sign in to your Family Portal
-            </p>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md">
+        <h2 className="mt-6 text-center text-3xl font-extrabold text-slate-900">Parent Portal Login</h2>
+      </div>
+
+      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10 border border-slate-200">
+          <form className="space-y-6" onSubmit={handleLogin}>
             {error && (
-              <div className="rounded-xl bg-red-50 p-3 text-sm text-red-600 text-center">
+              <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md text-sm">
                 {error}
               </div>
             )}
 
-            <div className="space-y-2">
-              <label
-                htmlFor="email"
-                className="text-sm font-medium text-gray-700"
-              >
-                Email
+            <div>
+              <label className="block text-sm font-medium text-slate-700 flex justify-between">
+                <span>Email</span>
+                <span className="text-blue-600 font-mono text-xs">parent@lgs.edu</span>
               </label>
-              <Input
-                id="email"
+              <input
                 type="email"
-                placeholder="parent@school.edu"
+                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                required
-                className="h-11 rounded-xl"
+                className="mt-1 appearance-none block w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm text-black"
               />
             </div>
 
-            <div className="space-y-2">
-              <label
-                htmlFor="password"
-                className="text-sm font-medium text-gray-700"
-              >
-                Password
+            <div>
+              <label className="block text-sm font-medium text-slate-700 flex justify-between">
+                <span>Password</span>
+                <span className="text-blue-600 font-mono text-xs">Password123!</span>
               </label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  className="h-11 rounded-xl pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="mt-1 appearance-none block w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm text-black"
+              />
             </div>
 
-            <Button
+            <button
               type="submit"
               disabled={loading}
-              className="h-11 w-full rounded-xl bg-teal-600 text-white hover:bg-teal-700 font-semibold"
+              className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
             >
-              {loading ? "Signing in…" : "Sign In"}
-            </Button>
-
-            <p className="text-center text-xs text-gray-400">
-              Forgot your password? Contact your school administrator.
-            </p>
+              {loading ? "Signing in..." : "Sign In"}
+            </button>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

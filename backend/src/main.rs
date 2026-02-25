@@ -6,14 +6,19 @@ use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 #[tokio::main]
 async fn main() -> Result<()> {
     // Initialize Sentry for error monitoring
-    let _sentry_guard = sentry::init((
-        std::env::var("SENTRY_DSN").unwrap_or_default(),
-        sentry::ClientOptions {
-            release: sentry::release_name!(),
-            traces_sample_rate: 0.2,
-            ..Default::default()
-        },
-    ));
+    let dsn = std::env::var("SENTRY_DSN").unwrap_or_default();
+    let _sentry_guard = if dsn.is_empty() {
+        None
+    } else {
+        Some(sentry::init((
+            dsn,
+            sentry::ClientOptions {
+                release: sentry::release_name!(),
+                traces_sample_rate: 0.2,
+                ..Default::default()
+            },
+        )))
+    };
 
     // Initialize structured logging
     tracing_subscriber::registry()

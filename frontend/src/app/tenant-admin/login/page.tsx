@@ -45,7 +45,7 @@ function TenantAdminLoginForm() {
 
       const data = await res.json();
 
-      if (data.user?.role !== "tenant_admin") {
+      if (data.user?.role !== "super_admin") {
         throw new Error("Access denied. Tenant admin role required.");
       }
 

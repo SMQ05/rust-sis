@@ -45,7 +45,7 @@ function InstituteOwnerLoginForm() {
 
       const data = await res.json();
 
-      if (data.user?.role !== "institute_owner") {
+      if (data.user?.role !== "admin") {
         throw new Error("Access denied. Institute owner role required.");
       }
 
