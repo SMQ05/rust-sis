@@ -176,14 +176,16 @@ pub async fn send_manual_notification(
     let results = notifications::send_manual(
         &state.db,
         &mut redis,
-        tenant_id,
-        sender_id,
-        &req.recipient_ids,
-        &req.title,
-        &req.body,
-        category,
-        priority,
-        req.deep_link,
+        notifications::ManualNotificationParams {
+            tenant_id,
+            sender_id,
+            recipient_user_ids: req.recipient_ids,
+            title: req.title,
+            body: req.body,
+            category,
+            priority,
+            deep_link: req.deep_link,
+        },
     )
     .await
     .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;

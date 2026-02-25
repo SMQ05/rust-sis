@@ -9,6 +9,50 @@ use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
 
+/// Parameters for triggering an attendance-missing notification.
+pub struct AttendanceMissingParams {
+    pub tenant_id: Uuid,
+    pub student_user_id: Uuid,
+    pub parent_user_id: Option<Uuid>,
+    pub student_name: String,
+    pub date: String,
+    pub course_name: String,
+}
+
+/// Parameters for triggering an assignment-due notification.
+pub struct AssignmentDueParams {
+    pub tenant_id: Uuid,
+    pub student_user_id: Uuid,
+    pub parent_user_id: Option<Uuid>,
+    pub student_name: String,
+    pub assignment_name: String,
+    pub assignment_id: Uuid,
+    pub is_overdue: bool,
+}
+
+/// Parameters for triggering a fee-due notification.
+pub struct FeeDueParams {
+    pub tenant_id: Uuid,
+    pub parent_user_id: Uuid,
+    pub student_name: String,
+    pub invoice_id: Uuid,
+    pub amount: f64,
+    pub due_date: String,
+    pub is_overdue: bool,
+}
+
+/// Parameters for sending a manual notification.
+pub struct ManualNotificationParams {
+    pub tenant_id: Uuid,
+    pub sender_id: Uuid,
+    pub recipient_user_ids: Vec<Uuid>,
+    pub title: String,
+    pub body: String,
+    pub category: NotificationCategory,
+    pub priority: NotificationPriority,
+    pub deep_link: Option<String>,
+}
+
 /// Notification channels with fallback order:
 /// Push (Web/Desktop) → WhatsApp → SMS → Email
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -122,22 +166,20 @@ pub async fn unread_count(db: &PgPool, user_id: Uuid, tenant_id: Uuid) -> anyhow
 pub async fn trigger_attendance_missing(
     db: &PgPool,
     redis: &mut redis::aio::ConnectionManager,
-    tenant_id: Uuid,
-    student_user_id: Uuid,
-    parent_user_id: Option<Uuid>,
-    student_name: &str,
-    date: &str,
-    course_name: &str,
+    params: AttendanceMissingParams,
 ) -> anyhow::Result<()> {
     // Notify student
     create_and_send(
         db,
         redis,
         CreateNotification {
-            tenant_id,
-            user_id: student_user_id,
+            tenant_id: params.tenant_id,
+            user_id: params.student_user_id,
             title: "Attendance Alert".to_string(),
-            body: format!("You were marked absent in {} on {}.", course_name, date),
+            body: format!(
+                "You were marked absent in {} on {}.",
+                params.course_name, params.date
+            ),
             category: NotificationCategory::Attendance,
             priority: NotificationPriority::Urgent,
             deep_link: Some("/student/attendance".to_string()),
@@ -149,17 +191,17 @@ pub async fn trigger_attendance_missing(
     .await?;
 
     // Notify parent if available
-    if let Some(parent_id) = parent_user_id {
+    if let Some(parent_id) = params.parent_user_id {
         create_and_send(
             db,
             redis,
             CreateNotification {
-                tenant_id,
+                tenant_id: params.tenant_id,
                 user_id: parent_id,
                 title: "Child Absence Alert".to_string(),
                 body: format!(
                     "{} was marked absent in {} on {}.",
-                    student_name, course_name, date
+                    params.student_name, params.course_name, params.date
                 ),
                 category: NotificationCategory::Attendance,
                 priority: NotificationPriority::Urgent,
@@ -178,20 +220,14 @@ pub async fn trigger_attendance_missing(
 pub async fn trigger_assignment_due(
     db: &PgPool,
     redis: &mut redis::aio::ConnectionManager,
-    tenant_id: Uuid,
-    student_user_id: Uuid,
-    parent_user_id: Option<Uuid>,
-    student_name: &str,
-    assignment_name: &str,
-    assignment_id: Uuid,
-    is_overdue: bool,
+    params: AssignmentDueParams,
 ) -> anyhow::Result<()> {
-    let (title, body) = if is_overdue {
+    let (title, body) = if params.is_overdue {
         (
             "Assignment Overdue".to_string(),
             format!(
                 "'{}' is past due. Please submit as soon as possible.",
-                assignment_name
+                params.assignment_name
             ),
         )
     } else {
@@ -199,12 +235,12 @@ pub async fn trigger_assignment_due(
             "Assignment Due Soon".to_string(),
             format!(
                 "'{}' is due tomorrow. Don't forget to submit!",
-                assignment_name
+                params.assignment_name
             ),
         )
     };
 
-    let priority = if is_overdue {
+    let priority = if params.is_overdue {
         NotificationPriority::Urgent
     } else {
         NotificationPriority::Normal
@@ -214,44 +250,44 @@ pub async fn trigger_assignment_due(
         db,
         redis,
         CreateNotification {
-            tenant_id,
-            user_id: student_user_id,
+            tenant_id: params.tenant_id,
+            user_id: params.student_user_id,
             title: title.clone(),
             body: body.clone(),
             category: NotificationCategory::Assignment,
             priority: priority.clone(),
-            deep_link: Some(format!("/student/assignments/{}", assignment_id)),
-            related_id: Some(assignment_id),
+            deep_link: Some(format!("/student/assignments/{}", params.assignment_id)),
+            related_id: Some(params.assignment_id),
             source: NotificationSource::System,
             created_by: None,
         },
     )
     .await?;
 
-    if let Some(parent_id) = parent_user_id {
-        let parent_body = if is_overdue {
+    if let Some(parent_id) = params.parent_user_id {
+        let parent_body = if params.is_overdue {
             format!(
                 "{}'s assignment '{}' is overdue.",
-                student_name, assignment_name
+                params.student_name, params.assignment_name
             )
         } else {
             format!(
                 "{}'s assignment '{}' is due tomorrow.",
-                student_name, assignment_name
+                params.student_name, params.assignment_name
             )
         };
         create_and_send(
             db,
             redis,
             CreateNotification {
-                tenant_id,
+                tenant_id: params.tenant_id,
                 user_id: parent_id,
                 title: title.clone(),
                 body: parent_body,
                 category: NotificationCategory::Assignment,
                 priority,
                 deep_link: Some("/parent/assignments".to_string()),
-                related_id: Some(assignment_id),
+                related_id: Some(params.assignment_id),
                 source: NotificationSource::System,
                 created_by: None,
             },
@@ -265,20 +301,14 @@ pub async fn trigger_assignment_due(
 pub async fn trigger_fee_due(
     db: &PgPool,
     redis: &mut redis::aio::ConnectionManager,
-    tenant_id: Uuid,
-    parent_user_id: Uuid,
-    student_name: &str,
-    invoice_id: Uuid,
-    amount: f64,
-    due_date: &str,
-    is_overdue: bool,
+    params: FeeDueParams,
 ) -> anyhow::Result<()> {
-    let (title, body, priority) = if is_overdue {
+    let (title, body, priority) = if params.is_overdue {
         (
             "Fee Payment Overdue".to_string(),
             format!(
                 "Payment of ${:.2} for {} was due on {}. Please pay immediately to avoid late fees.",
-                amount, student_name, due_date
+                params.amount, params.student_name, params.due_date
             ),
             NotificationPriority::Urgent,
         )
@@ -287,7 +317,7 @@ pub async fn trigger_fee_due(
             "Fee Payment Reminder".to_string(),
             format!(
                 "Payment of ${:.2} for {} is due on {}.",
-                amount, student_name, due_date
+                params.amount, params.student_name, params.due_date
             ),
             NotificationPriority::Normal,
         )
@@ -297,14 +327,14 @@ pub async fn trigger_fee_due(
         db,
         redis,
         CreateNotification {
-            tenant_id,
-            user_id: parent_user_id,
+            tenant_id: params.tenant_id,
+            user_id: params.parent_user_id,
             title,
             body,
             category: NotificationCategory::Fee,
             priority,
-            deep_link: Some(format!("/parent/payments/{}", invoice_id)),
-            related_id: Some(invoice_id),
+            deep_link: Some(format!("/parent/payments/{}", params.invoice_id)),
+            related_id: Some(params.invoice_id),
             source: NotificationSource::System,
             created_by: None,
         },
@@ -349,31 +379,24 @@ pub async fn trigger_event(
 pub async fn send_manual(
     db: &PgPool,
     redis: &mut redis::aio::ConnectionManager,
-    tenant_id: Uuid,
-    sender_id: Uuid,
-    recipient_user_ids: &[Uuid],
-    title: &str,
-    body: &str,
-    category: NotificationCategory,
-    priority: NotificationPriority,
-    deep_link: Option<String>,
+    params: ManualNotificationParams,
 ) -> anyhow::Result<Vec<Notification>> {
     let mut results = Vec::new();
-    for &user_id in recipient_user_ids {
+    for &user_id in &params.recipient_user_ids {
         let notification = create_and_send(
             db,
             redis,
             CreateNotification {
-                tenant_id,
+                tenant_id: params.tenant_id,
                 user_id,
-                title: title.to_string(),
-                body: body.to_string(),
-                category: category.clone(),
-                priority: priority.clone(),
-                deep_link: deep_link.clone(),
+                title: params.title.clone(),
+                body: params.body.clone(),
+                category: params.category.clone(),
+                priority: params.priority.clone(),
+                deep_link: params.deep_link.clone(),
                 related_id: None,
                 source: NotificationSource::Manual,
-                created_by: Some(sender_id),
+                created_by: Some(params.sender_id),
             },
         )
         .await?;
@@ -453,13 +476,15 @@ async fn check_overdue_fees(state: &Arc<AppState>) -> anyhow::Result<()> {
             if let Err(e) = trigger_fee_due(
                 &state.db,
                 &mut redis,
-                tenant_id,
-                parent_user_id,
-                &student_name,
-                invoice_id,
-                amount,
-                &due_date.to_string(),
-                is_overdue,
+                FeeDueParams {
+                    tenant_id,
+                    parent_user_id,
+                    student_name,
+                    invoice_id,
+                    amount,
+                    due_date: due_date.to_string(),
+                    is_overdue,
+                },
             )
             .await
             {
