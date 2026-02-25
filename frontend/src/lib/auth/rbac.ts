@@ -4,7 +4,7 @@ import type { UserRole } from "@/types";
  * Maps each role to its primary dashboard route.
  */
 export const roleDashboardMap: Record<UserRole, string> = {
-  super_admin: "/dashboard/admin",
+  super_admin: "/super-admin",
   admin: "/dashboard/admin",
   teacher: "/dashboard/teacher",
   student: "/dashboard/student",
