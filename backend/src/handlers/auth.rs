@@ -40,11 +40,10 @@ pub async fn login(
 ) -> Result<Json<LoginResponse>, StatusCode> {
     payload.validate().map_err(|_| StatusCode::BAD_REQUEST)?;
 
-    let user = sqlx::query_as!(
-        crate::models::User,
+    let user = sqlx::query_as::<_, crate::models::User>(
         "SELECT * FROM users WHERE email = $1 AND is_active = true",
-        payload.email
     )
+    .bind(&payload.email)
     .fetch_optional(&state.db)
     .await
     .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
@@ -127,17 +126,17 @@ pub async fn register(
         .map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let user_id = uuid::Uuid::new_v4();
-    sqlx::query!(
+    sqlx::query(
         r#"INSERT INTO users (id, tenant_id, email, password_hash, first_name, last_name, role, is_active, mfa_enabled)
            VALUES ($1, $2, $3, $4, $5, $6, $7, true, false)"#,
-        user_id,
-        tenant_id,
-        payload.email,
-        password_hash,
-        payload.first_name,
-        payload.last_name,
-        payload.role,
     )
+    .bind(user_id)
+    .bind(tenant_id)
+    .bind(&payload.email)
+    .bind(&password_hash)
+    .bind(&payload.first_name)
+    .bind(&payload.last_name)
+    .bind(&payload.role)
     .execute(&state.db)
     .await
     .map_err(|_| StatusCode::CONFLICT)?;

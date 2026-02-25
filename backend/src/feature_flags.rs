@@ -31,7 +31,7 @@ pub async fn is_enabled(
 
     // Fall back to global flag
     let global: Option<String> = redis.get(flag).await.ok().flatten();
-    Ok(global.map_or(false, |v| v == "true" || v == "1"))
+    Ok(global.is_some_and(|v| v == "true" || v == "1"))
 }
 
 /// Enable a feature flag globally or for a specific tenant.

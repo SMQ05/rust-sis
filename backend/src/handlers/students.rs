@@ -90,12 +90,13 @@ pub async fn list_students(
         .await
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
-    let total: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM students WHERE tenant_id = $1")
-        .bind(tenant_id)
-        .fetch_one(&state.db)
-        .await
-        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
-        .unwrap_or(0);
+    let total: i64 =
+        sqlx::query_scalar::<_, Option<i64>>("SELECT COUNT(*) FROM students WHERE tenant_id = $1")
+            .bind(tenant_id)
+            .fetch_one(&state.db)
+            .await
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+            .unwrap_or(0);
 
     let students = sqlx::query_as::<_, Student>(
         "SELECT * FROM students WHERE tenant_id = $1 ORDER BY last_name, first_name LIMIT $2 OFFSET $3"

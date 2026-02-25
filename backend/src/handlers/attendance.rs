@@ -1,6 +1,6 @@
 use axum::{
     Extension, Json,
-    extract::{Path, Query, State},
+    extract::{Query, State},
     http::StatusCode,
 };
 use chrono::{NaiveDate, NaiveDateTime};
@@ -180,7 +180,7 @@ pub async fn bulk_mark_attendance(
 pub async fn list_attendance(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
-    Query(query): Query<AttendanceQuery>,
+    Query(_query): Query<AttendanceQuery>,
 ) -> Result<Json<Vec<AttendanceRecord>>, StatusCode> {
     let tenant_id: Uuid = auth
         .tenant_id
@@ -216,7 +216,7 @@ pub async fn attendance_summary(
         .map_err(|_| StatusCode::BAD_REQUEST)?
         .unwrap_or_else(|| chrono::Utc::now().date_naive());
 
-    let total: i64 = sqlx::query_scalar(
+    let total: i64 = sqlx::query_scalar::<_, Option<i64>>(
         "SELECT COUNT(DISTINCT student_id) FROM attendance WHERE tenant_id = $1 AND date = $2",
     )
     .bind(tenant_id)
@@ -226,7 +226,7 @@ pub async fn attendance_summary(
     .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
     .unwrap_or(0);
 
-    let present: i64 = sqlx::query_scalar(
+    let present: i64 = sqlx::query_scalar::<_, Option<i64>>(
         "SELECT COUNT(*) FROM attendance WHERE tenant_id = $1 AND date = $2 AND status = 'present'",
     )
     .bind(tenant_id)
@@ -236,7 +236,7 @@ pub async fn attendance_summary(
     .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
     .unwrap_or(0);
 
-    let absent: i64 = sqlx::query_scalar(
+    let absent: i64 = sqlx::query_scalar::<_, Option<i64>>(
         "SELECT COUNT(*) FROM attendance WHERE tenant_id = $1 AND date = $2 AND status = 'absent'",
     )
     .bind(tenant_id)
@@ -246,7 +246,7 @@ pub async fn attendance_summary(
     .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
     .unwrap_or(0);
 
-    let late: i64 = sqlx::query_scalar(
+    let late: i64 = sqlx::query_scalar::<_, Option<i64>>(
         "SELECT COUNT(*) FROM attendance WHERE tenant_id = $1 AND date = $2 AND status = 'late'",
     )
     .bind(tenant_id)
@@ -256,7 +256,7 @@ pub async fn attendance_summary(
     .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
     .unwrap_or(0);
 
-    let excused: i64 = sqlx::query_scalar(
+    let excused: i64 = sqlx::query_scalar::<_, Option<i64>>(
         "SELECT COUNT(*) FROM attendance WHERE tenant_id = $1 AND date = $2 AND status = 'excused'",
     )
     .bind(tenant_id)

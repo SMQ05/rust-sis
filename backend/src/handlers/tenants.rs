@@ -3,8 +3,7 @@ use axum::{
     extract::{Path, State},
     http::StatusCode,
 };
-use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
+use serde::Deserialize;
 use std::sync::Arc;
 use uuid::Uuid;
 
@@ -31,7 +30,7 @@ pub async fn list_tenants(
 /// GET /api/v1/tenants/:id - Get a tenant.
 pub async fn get_tenant(
     State(state): State<Arc<AppState>>,
-    Extension(auth): Extension<AuthUser>,
+    Extension(_auth): Extension<AuthUser>,
     Path(tenant_id): Path<Uuid>,
 ) -> Result<Json<crate::models::Tenant>, StatusCode> {
     let tenant = sqlx::query_as::<_, crate::models::Tenant>("SELECT * FROM tenants WHERE id = $1")

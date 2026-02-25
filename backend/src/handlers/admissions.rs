@@ -163,12 +163,14 @@ pub async fn admissions_stats(
         .parse()
         .map_err(|_| StatusCode::BAD_REQUEST)?;
 
-    let total: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM applications WHERE tenant_id = $1")
-        .bind(tenant_id)
-        .fetch_one(&state.db)
-        .await
-        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
-        .unwrap_or(0);
+    let total: i64 = sqlx::query_scalar::<_, Option<i64>>(
+        "SELECT COUNT(*) FROM applications WHERE tenant_id = $1",
+    )
+    .bind(tenant_id)
+    .fetch_one(&state.db)
+    .await
+    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+    .unwrap_or(0);
 
     let by_stage: Vec<(String, i64)> = sqlx::query_as(
         "SELECT stage, COUNT(*) as cnt FROM applications WHERE tenant_id = $1 GROUP BY stage",

@@ -1,7 +1,4 @@
 use axum::{extract::Request, http::StatusCode, middleware::Next, response::Response};
-use sqlx::PgPool;
-
-use super::auth::AuthUser;
 
 /// Tower middleware that sets PostgreSQL RLS context for the current tenant.
 /// This ensures all queries are automatically scoped to the tenant.

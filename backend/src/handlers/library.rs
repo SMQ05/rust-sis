@@ -1,6 +1,6 @@
 use axum::{
     Extension, Json,
-    extract::{Path, Query, State},
+    extract::{Query, State},
     http::StatusCode,
 };
 use chrono::NaiveDateTime;
@@ -8,7 +8,6 @@ use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use std::sync::Arc;
 use uuid::Uuid;
-use validator::Validate;
 
 use crate::AppState;
 use crate::middleware::auth::AuthUser;

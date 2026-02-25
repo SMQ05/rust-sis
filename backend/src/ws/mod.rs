@@ -13,7 +13,7 @@ use std::sync::Arc;
 use crate::AppState;
 
 /// WebSocket routes for real-time updates.
-pub fn ws_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
+pub fn ws_routes(_state: Arc<AppState>) -> Router<Arc<AppState>> {
     Router::new().route("/live", get(ws_handler))
 }
 

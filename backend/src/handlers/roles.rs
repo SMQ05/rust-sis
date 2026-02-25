@@ -1,13 +1,5 @@
-use axum::{
-    Extension, Json,
-    extract::{Query, State},
-    http::StatusCode,
-};
-use serde::{Deserialize, Serialize};
-use std::sync::Arc;
-use uuid::Uuid;
+use axum::{Extension, Json, http::StatusCode};
 
-use crate::AppState;
 use crate::middleware::auth::AuthUser;
 
 /// GET /api/v1/roles - List available roles.
