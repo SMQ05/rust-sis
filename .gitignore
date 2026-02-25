@@ -45,3 +45,6 @@ tmp/
 uploads/
 .DS_Store
 Thumbs.db
+node_modules/
+.next/
+target/
