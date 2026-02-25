@@ -4,10 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth";
 import { apiFetch } from "@/lib/api";
+import { roleDashboardMap } from "@/lib/auth/rbac";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import type { User } from "@/types";
+import type { User, UserRole } from "@/types";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -30,15 +31,8 @@ export default function LoginPage() {
 
       login(res.token, res.user);
 
-      // Redirect based on role
-      const roleRoutes: Record<string, string> = {
-        admin: "/dashboard/admin",
-        super_admin: "/dashboard/admin",
-        teacher: "/dashboard/teacher",
-        student: "/dashboard/student",
-        parent: "/dashboard/parent",
-      };
-      router.push(roleRoutes[res.user.role] || "/dashboard/admin");
+      // Redirect to role-specific dashboard
+      router.push(roleDashboardMap[res.user.role as UserRole] || "/dashboard/admin");
     } catch {
       setError("Invalid email or password");
     } finally {

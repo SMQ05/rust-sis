@@ -30,6 +30,14 @@ pub async fn build_app(state: Arc<AppState>) -> Router {
         .allow_methods(Any)
         .allow_headers(Any);
 
+    // Spawn background notification worker
+    {
+        let worker_state = state.clone();
+        tokio::spawn(async move {
+            notifications::notification_worker(worker_state).await;
+        });
+    }
+
     Router::new()
         .nest("/api/v1", routes::api_routes(state.clone()))
         .nest("/ws", ws::ws_routes(state.clone()))
