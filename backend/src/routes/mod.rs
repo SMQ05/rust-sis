@@ -61,7 +61,13 @@ pub fn api_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
             get(handlers::grades::list_grades).post(handlers::grades::create_grade),
         )
         .layer(middleware::from_fn(require_role(&[
-            "super_admin", "admin", "teacher", "registrar", "attendance_clerk", "student", "parent",
+            "super_admin",
+            "admin",
+            "teacher",
+            "registrar",
+            "attendance_clerk",
+            "student",
+            "parent",
         ])));
 
     // Finance routes – Bursar, Admin
@@ -72,7 +78,10 @@ pub fn api_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
         )
         .route("/payments", get(handlers::finance::list_payments))
         .layer(middleware::from_fn(require_role(&[
-            "super_admin", "admin", "bursar", "parent",
+            "super_admin",
+            "admin",
+            "bursar",
+            "parent",
         ])));
 
     // Health routes – Nurse, Counselor, Admin
@@ -82,7 +91,10 @@ pub fn api_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
             get(handlers::health::list_health_records),
         )
         .layer(middleware::from_fn(require_role(&[
-            "super_admin", "admin", "nurse", "counselor",
+            "super_admin",
+            "admin",
+            "nurse",
+            "counselor",
         ])));
 
     // Library routes
@@ -90,7 +102,12 @@ pub fn api_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
         .route("/library/books", get(handlers::library::list_books))
         .route("/library/checkouts", get(handlers::library::list_checkouts))
         .layer(middleware::from_fn(require_role(&[
-            "super_admin", "admin", "librarian", "teacher", "student", "parent",
+            "super_admin",
+            "admin",
+            "librarian",
+            "teacher",
+            "student",
+            "parent",
         ])));
 
     // Admissions routes – Admin, Registrar
@@ -109,7 +126,9 @@ pub fn api_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
             get(handlers::admissions::admissions_stats),
         )
         .layer(middleware::from_fn(require_role(&[
-            "super_admin", "admin", "registrar",
+            "super_admin",
+            "admin",
+            "registrar",
         ])));
 
     // Registrar routes
@@ -135,7 +154,9 @@ pub fn api_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
             get(handlers::registrar::edfi_export),
         )
         .layer(middleware::from_fn(require_role(&[
-            "super_admin", "admin", "registrar",
+            "super_admin",
+            "admin",
+            "registrar",
         ])));
 
     // Transport routes
@@ -154,7 +175,11 @@ pub fn api_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
             get(handlers::transport::transport_stats),
         )
         .layer(middleware::from_fn(require_role(&[
-            "super_admin", "admin", "transport_manager", "teacher", "parent",
+            "super_admin",
+            "admin",
+            "transport_manager",
+            "teacher",
+            "parent",
         ])));
 
     // Counselor routes
@@ -176,7 +201,9 @@ pub fn api_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
             get(handlers::counselor::counselor_stats),
         )
         .layer(middleware::from_fn(require_role(&[
-            "super_admin", "admin", "counselor",
+            "super_admin",
+            "admin",
+            "counselor",
         ])));
 
     // HR routes
@@ -186,7 +213,10 @@ pub fn api_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
         .route("/hr/payroll", get(handlers::hr::payroll_summary))
         .route("/hr/stats", get(handlers::hr::hr_stats))
         .layer(middleware::from_fn(require_role(&[
-            "super_admin", "admin", "hr_manager", "attendance_clerk",
+            "super_admin",
+            "admin",
+            "hr_manager",
+            "attendance_clerk",
         ])));
 
     // Cafeteria routes
@@ -202,15 +232,19 @@ pub fn api_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
             get(handlers::cafeteria::cafeteria_stats),
         )
         .layer(middleware::from_fn(require_role(&[
-            "super_admin", "admin", "cafeteria_manager", "bursar", "teacher", "parent", "student",
+            "super_admin",
+            "admin",
+            "cafeteria_manager",
+            "bursar",
+            "teacher",
+            "parent",
+            "student",
         ])));
 
     // Audit routes – Admin only
     let audit_routes = Router::new()
         .route("/audit/logs", get(handlers::audit::list_audit_logs))
-        .layer(middleware::from_fn(require_role(&[
-            "super_admin", "admin",
-        ])));
+        .layer(middleware::from_fn(require_role(&["super_admin", "admin"])));
 
     // Tenant routes – Super Admin, Admin
     let tenant_routes = Router::new()
@@ -219,9 +253,7 @@ pub fn api_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
             get(handlers::tenants::list_tenants).post(handlers::tenants::create_tenant),
         )
         .route("/tenants/{id}", get(handlers::tenants::get_tenant))
-        .layer(middleware::from_fn(require_role(&[
-            "super_admin", "admin",
-        ])));
+        .layer(middleware::from_fn(require_role(&["super_admin", "admin"])));
 
     // Integration routes – Admin, Teacher
     let integration_routes = Router::new()
@@ -250,7 +282,10 @@ pub fn api_routes(state: Arc<AppState>) -> Router<Arc<AppState>> {
             get(handlers::integrations::ocr::job_status),
         )
         .layer(middleware::from_fn(require_role(&[
-            "super_admin", "admin", "teacher", "registrar",
+            "super_admin",
+            "admin",
+            "teacher",
+            "registrar",
         ])));
 
     let protected_routes = Router::new()
