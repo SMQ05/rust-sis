@@ -1,9 +1,24 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { FeatureProvider } from "@/contexts/FeatureContext";
+
 export default function BursarLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
+    const pathname = usePathname();
+
+    // Don't show sidebar on login page
+    const isLoginPage = pathname?.includes("/login");
+
+    if (isLoginPage) {
+        return <>{children}</>;
+    }
+
     return (
+        <FeatureProvider>
         <div className="flex h-screen bg-gray-50 flex-col md:flex-row">
             <aside className="w-full md:w-64 bg-slate-900 text-white flex flex-col hidden md:flex">
                 <div className="p-6 border-b border-slate-800">
@@ -56,5 +71,6 @@ export default function BursarLayout({
                 </div>
             </main>
         </div>
+        </FeatureProvider>
     );
 }

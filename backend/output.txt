@@ -1,0 +1,607 @@
+   Compiling sis-backend v1.0.0 (/home/Kynex_Solutions/Pictures/SIS_Rust/backend)
+warning: unused import: `Utc`
+  --> backend/src/handlers/ai_ml.rs:18:40
+   |
+18 | use chrono::{NaiveDate, NaiveDateTime, Utc};
+   |                                        ^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `DateTime`
+  --> backend/src/handlers/analytics.rs:11:14
+   |
+11 | use chrono::{DateTime, NaiveDate, NaiveDateTime, Utc};
+   |              ^^^^^^^^
+
+warning: unused import: `SubjectType`
+  --> backend/src/handlers/classes.rs:14:34
+   |
+14 |         Class, Section, Subject, SubjectType, ClassRoutine, ClassRoutineDetail,
+   |                                  ^^^^^^^^^^^
+
+warning: unused import: `Query`
+ --> backend/src/handlers/cloud_storage.rs:2:28
+  |
+2 | use axum::{extract::{Path, Query, State}, http::StatusCode, Extension, Json};
+  |                            ^^^^^
+
+warning: unused import: `Deserialize`
+ --> backend/src/handlers/cloud_storage.rs:3:13
+  |
+3 | use serde::{Deserialize, Serialize};
+  |             ^^^^^^^^^^^
+
+warning: unused import: `IntoResponse`
+  --> backend/src/handlers/compliance_gdpr.rs:11:16
+   |
+11 |     response::{IntoResponse, Response},
+   |                ^^^^^^^^^^^^
+
+warning: unused imports: `NaiveDate` and `NaiveTime`
+ --> backend/src/handlers/exam_module.rs:3:14
+  |
+3 | use chrono::{NaiveDate, NaiveTime};
+  |              ^^^^^^^^^  ^^^^^^^^^
+
+warning: unused import: `Deserialize`
+ --> backend/src/handlers/exam_module.rs:4:13
+  |
+4 | use serde::{Deserialize, Serialize};
+  |             ^^^^^^^^^^^
+
+warning: unused imports: `Path` and `Query`
+ --> backend/src/handlers/exam_planning.rs:2:22
+  |
+2 | use axum::{extract::{Path, Query, State}, http::StatusCode, Extension, Json};
+  |                      ^^^^  ^^^^^
+
+warning: unused import: `Deserialize`
+ --> backend/src/handlers/exam_planning.rs:3:13
+  |
+3 | use serde::{Deserialize, Serialize};
+  |             ^^^^^^^^^^^
+
+warning: unused imports: `ExamSummary` and `SubjectStatistics`
+  --> backend/src/handlers/exams.rs:21:9
+   |
+21 |         ExamSummary, SubjectStatistics,
+   |         ^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Path` and `Query`
+ --> backend/src/handlers/fee_installments.rs:2:22
+  |
+2 | use axum::{extract::{Path, Query, State}, http::StatusCode, Extension, Json};
+  |                      ^^^^  ^^^^^
+
+warning: unused import: `Deserialize`
+ --> backend/src/handlers/fee_installments.rs:3:13
+  |
+3 | use serde::{Deserialize, Serialize};
+  |             ^^^^^^^^^^^
+
+warning: unused import: `Deserialize`
+ --> backend/src/handlers/finance_module.rs:3:13
+  |
+3 | use serde::{Deserialize, Serialize};
+  |             ^^^^^^^^^^^
+
+warning: unused import: `Utc`
+ --> backend/src/handlers/front_cms.rs:8:29
+  |
+8 | use chrono::{NaiveDateTime, Utc};
+  |                             ^^^
+
+warning: unused import: `NaiveDate`
+  --> backend/src/handlers/institute_owner/approvals.rs:11:24
+   |
+11 | use chrono::{DateTime, NaiveDate, Utc};
+   |                        ^^^^^^^^^
+
+warning: unused imports: `Path` and `Query`
+ --> backend/src/handlers/iot_biometrics.rs:2:22
+  |
+2 | use axum::{extract::{Path, Query, State}, http::StatusCode, Extension, Json};
+  |                      ^^^^  ^^^^^
+
+warning: unused import: `Deserialize`
+ --> backend/src/handlers/iot_biometrics.rs:3:13
+  |
+3 | use serde::{Deserialize, Serialize};
+  |             ^^^^^^^^^^^
+
+warning: unused imports: `DateTime`, `NaiveDate`, and `Utc`
+  --> backend/src/handlers/multi_campus.rs:11:14
+   |
+11 | use chrono::{DateTime, NaiveDate, Utc};
+   |              ^^^^^^^^  ^^^^^^^^^  ^^^
+
+warning: unused imports: `error`, `info`, and `warn`
+  --> backend/src/handlers/multi_campus.rs:14:15
+   |
+14 | use tracing::{error, info, warn};
+   |               ^^^^^  ^^^^  ^^^^
+
+warning: unused import: `NaiveDate`
+  --> backend/src/handlers/parent_documents.rs:10:24
+   |
+10 | use chrono::{DateTime, NaiveDate, Utc};
+   |                        ^^^^^^^^^
+
+warning: unused imports: `NaiveDateTime` and `Utc`
+  --> backend/src/handlers/parent_fees.rs:10:25
+   |
+10 | use chrono::{NaiveDate, NaiveDateTime, Utc};
+   |                         ^^^^^^^^^^^^^  ^^^
+
+warning: unused import: `DateTime`
+  --> backend/src/handlers/saas/analytics.rs:11:14
+   |
+11 | use chrono::{DateTime, Duration, Utc};
+   |              ^^^^^^^^
+
+warning: unused import: `uuid::Uuid`
+  --> backend/src/handlers/saas/analytics.rs:14:5
+   |
+14 | use uuid::Uuid;
+   |     ^^^^^^^^^^
+
+warning: unused import: `serde::Deserialize`
+  --> backend/src/handlers/saas/audit.rs:13:5
+   |
+13 | use serde::Deserialize;
+   |     ^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `SubscriptionStatus`
+  --> backend/src/handlers/saas/dashboard.rs:15:63
+   |
+15 |         SaasDashboardStats, RevenueChartData, SchoolResponse, SubscriptionStatus,
+   |                                                               ^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `sqlx::FromRow`
+ --> backend/src/handlers/saas/models.rs:7:5
+  |
+7 | use sqlx::FromRow;
+  |     ^^^^^^^^^^^^^
+
+warning: unused import: `Query`
+ --> backend/src/handlers/scheduling.rs:2:28
+  |
+2 | use axum::{extract::{Path, Query, State}, http::StatusCode, Extension, Json};
+  |                            ^^^^^
+
+warning: unused import: `Deserialize`
+ --> backend/src/handlers/scheduling.rs:3:13
+  |
+3 | use serde::{Deserialize, Serialize};
+  |             ^^^^^^^^^^^
+
+warning: unused import: `Query`
+  --> backend/src/handlers/syllabus_admin.rs:12:21
+   |
+12 |     extract::{Path, Query, State},
+   |                     ^^^^^
+
+warning: unused import: `Query`
+ --> backend/src/handlers/themes.rs:2:28
+  |
+2 | use axum::{extract::{Path, Query, State}, http::StatusCode, Extension, Json};
+  |                            ^^^^^
+
+warning: unused import: `Deserialize`
+ --> backend/src/handlers/themes.rs:3:13
+  |
+3 | use serde::{Deserialize, Serialize};
+  |             ^^^^^^^^^^^
+
+warning: ambiguous glob re-exports
+  --> backend/src/models/mod.rs:32:9
+   |
+32 | pub use academic_calendar::*;
+   |         ^^^^^^^^^^^^^^^^^^^^ the name `AcademicCalendarEvent` in the type namespace is first re-exported here
+...
+43 | pub use phase6::*;
+   |         --------- but the name `AcademicCalendarEvent` in the type namespace is also re-exported here
+   |
+   = note: `#[warn(ambiguous_glob_reexports)]` on by default
+
+warning: ambiguous glob re-exports
+  --> backend/src/models/mod.rs:32:9
+   |
+32 | pub use academic_calendar::*;
+   |         ^^^^^^^^^^^^^^^^^^^^ the name `LessonPlanTopic` in the type namespace is first re-exported here
+...
+45 | pub use phase8::*;
+   |         --------- but the name `LessonPlanTopic` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> backend/src/models/mod.rs:43:9
+   |
+43 | pub use phase6::*;
+   |         ^^^^^^^^^ the name `SystemSetting` in the type namespace is first re-exported here
+...
+46 | pub use saas::*;
+   |         ------- but the name `SystemSetting` in the type namespace is also re-exported here
+
+warning: unused import: `NaiveTime`
+ --> backend/src/models/subject_attendance.rs:4:40
+  |
+4 | use chrono::{NaiveDate, NaiveDateTime, NaiveTime};
+  |                                        ^^^^^^^^^
+
+warning: unused import: `NaiveDate`
+ --> backend/src/models/merit_lists.rs:4:14
+  |
+4 | use chrono::{NaiveDate, NaiveDateTime};
+  |              ^^^^^^^^^
+
+warning: unused import: `NaiveDate`
+ --> backend/src/models/fee_carry_forward.rs:4:14
+  |
+4 | use chrono::{NaiveDate, NaiveDateTime};
+  |              ^^^^^^^^^
+
+warning: unused import: `NaiveDate`
+ --> backend/src/models/base_setup.rs:4:14
+  |
+4 | use chrono::{NaiveDate, NaiveDateTime, NaiveTime};
+  |              ^^^^^^^^^
+
+warning: value assigned to `param_idx` is never read
+   --> backend/src/handlers/accounting.rs:556:9
+    |
+556 |         param_idx += 1;
+    |         ^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `account_type`
+   --> backend/src/handlers/accounting.rs:745:17
+    |
+745 |     if let Some(ref account_type) = query.account_type {
+    |                 ^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_account_type`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `is_active`
+   --> backend/src/handlers/accounting.rs:750:17
+    |
+750 |     if let Some(is_active) = query.is_active {
+    |                 ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_is_active`
+
+warning: value assigned to `param_idx` is never read
+   --> backend/src/handlers/accounting.rs:760:13
+    |
+760 |             param_idx += 1;
+    |             ^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: unused variable: `status`
+   --> backend/src/handlers/accounting.rs:961:17
+    |
+961 |     if let Some(ref status) = query.status {
+    |                 ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_status`
+
+warning: unused variable: `from_date`
+   --> backend/src/handlers/accounting.rs:966:17
+    |
+966 |     if let Some(ref from_date) = query.from_date {
+    |                 ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_from_date`
+
+warning: unused variable: `to_date`
+   --> backend/src/handlers/accounting.rs:971:17
+    |
+971 |     if let Some(ref to_date) = query.to_date {
+    |                 ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_to_date`
+
+warning: unused variable: `period_id`
+   --> backend/src/handlers/accounting.rs:976:17
+    |
+976 |     if let Some(ref period_id) = query.period_id {
+    |                 ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_period_id`
+
+warning: value assigned to `param_idx` is never read
+   --> backend/src/handlers/accounting.rs:978:9
+    |
+978 |         param_idx += 1;
+    |         ^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: unused variable: `from_date`
+    --> backend/src/handlers/accounting.rs:1431:17
+     |
+1431 |     if let Some(ref from_date) = query.from_date {
+     |                 ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_from_date`
+
+warning: unused variable: `to_date`
+    --> backend/src/handlers/accounting.rs:1436:17
+     |
+1436 |     if let Some(ref to_date) = query.to_date {
+     |                 ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_to_date`
+
+warning: unused variable: `cost_center_id`
+    --> backend/src/handlers/accounting.rs:1441:17
+     |
+1441 |     if let Some(ref cost_center_id) = query.cost_center_id {
+     |                 ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_cost_center_id`
+
+warning: value assigned to `param_idx` is never read
+    --> backend/src/handlers/accounting.rs:1443:9
+     |
+1443 |         param_idx += 1;
+     |         ^^^^^^^^^^^^^^
+     |
+     = help: maybe it is overwritten before being read?
+
+warning: unused variable: `account_id`
+    --> backend/src/handlers/accounting.rs:1585:17
+     |
+1585 |     if let Some(ref account_id) = query.account_id {
+     |                 ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_account_id`
+
+warning: unused variable: `status`
+    --> backend/src/handlers/accounting.rs:1590:17
+     |
+1590 |     if let Some(ref status) = query.status {
+     |                 ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_status`
+
+warning: value assigned to `param_idx` is never read
+    --> backend/src/handlers/accounting.rs:1592:9
+     |
+1592 |         param_idx += 1;
+     |         ^^^^^^^^^^^^^^
+     |
+     = help: maybe it is overwritten before being read?
+
+warning: unused variable: `reconciliation`
+    --> backend/src/handlers/accounting.rs:1723:9
+     |
+1723 |     let reconciliation: BankReconciliation = sqlx::query_as::<_, BankReconciliation>(r#"SELECT * FROM bank_...
+     |         ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_reconciliation`
+
+warning: unused variable: `year`
+    --> backend/src/handlers/accounting.rs:1829:17
+     |
+1829 |     if let Some(year) = query.fiscal_year {
+     |                 ^^^^ help: if this is intentional, prefix it with an underscore: `_year`
+
+warning: unused variable: `status`
+    --> backend/src/handlers/accounting.rs:1834:17
+     |
+1834 |     if let Some(ref status) = query.status {
+     |                 ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_status`
+
+warning: value assigned to `param_idx` is never read
+    --> backend/src/handlers/accounting.rs:1836:9
+     |
+1836 |         param_idx += 1;
+     |         ^^^^^^^^^^^^^^
+     |
+     = help: maybe it is overwritten before being read?
+
+warning: unused variable: `is_active`
+    --> backend/src/handlers/accounting.rs:2097:17
+     |
+2097 |     if let Some(is_active) = query.is_active {
+     |                 ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_is_active`
+
+warning: unused variable: `department_id`
+    --> backend/src/handlers/accounting.rs:2102:17
+     |
+2102 |     if let Some(ref department_id) = query.department_id {
+     |                 ^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_department_id`
+
+warning: value assigned to `param_idx` is never read
+    --> backend/src/handlers/accounting.rs:2104:9
+     |
+2104 |         param_idx += 1;
+     |         ^^^^^^^^^^^^^^
+     |
+     = help: maybe it is overwritten before being read?
+
+warning: unused variable: `from_date`
+    --> backend/src/handlers/accounting.rs:2264:17
+     |
+2264 |     if let Some(ref from_date) = query.from_date {
+     |                 ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_from_date`
+
+warning: unused variable: `to_date`
+    --> backend/src/handlers/accounting.rs:2269:17
+     |
+2269 |     if let Some(ref to_date) = query.to_date {
+     |                 ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_to_date`
+
+warning: unused variable: `account_id`
+    --> backend/src/handlers/accounting.rs:2274:17
+     |
+2274 |     if let Some(ref account_id) = query.account_id {
+     |                 ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_account_id`
+
+warning: value assigned to `param_idx` is never read
+    --> backend/src/handlers/accounting.rs:2276:9
+     |
+2276 |         param_idx += 1;
+     |         ^^^^^^^^^^^^^^
+     |
+     = help: maybe it is overwritten before being read?
+
+warning: unused variable: `state`
+    --> backend/src/handlers/admin_portal.rs:2154:11
+     |
+2154 |     State(state): State<Arc<AppState>>,
+     |           ^^^^^ help: if this is intentional, prefix it with an underscore: `_state`
+
+warning: unused variable: `auth`
+    --> backend/src/handlers/admin_portal.rs:2155:15
+     |
+2155 |     Extension(auth): Extension<AuthUser>,
+     |               ^^^^ help: if this is intentional, prefix it with an underscore: `_auth`
+
+warning: unused variable: `tenant_id`
+   --> backend/src/handlers/bank_payments.rs:174:9
+    |
+174 |     let tenant_id = Uuid::parse_str(&auth.tenant_id).map_err(|_| StatusCode::BAD_REQUEST)?;
+    |         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_tenant_id`
+
+warning: unused variable: `tenant_id`
+   --> backend/src/handlers/bank_payments.rs:368:9
+    |
+368 |     let tenant_id = Uuid::parse_str(&auth.tenant_id).map_err(|_| StatusCode::BAD_REQUEST)?;
+    |         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_tenant_id`
+
+warning: unused variable: `auth`
+   --> backend/src/handlers/front_cms.rs:717:15
+    |
+717 |     Extension(auth): Extension<AuthUser>,
+    |               ^^^^ help: if this is intentional, prefix it with an underscore: `_auth`
+
+warning: unused variable: `tenant_id`
+   --> backend/src/handlers/import_export.rs:550:9
+    |
+550 |     let tenant_id = parse_tenant_id(&auth)?;
+    |         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_tenant_id`
+
+warning: unused variable: `academic_year_id`
+   --> backend/src/handlers/institute_owner/analytics.rs:700:9
+    |
+700 |     let academic_year_id = query.academic_year_id;
+    |         ^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_academic_year_id`
+
+warning: unused variable: `query`
+    --> backend/src/handlers/institute_owner/analytics.rs:1034:11
+     |
+1034 |     Query(query): Query<AnalyticsQuery>,
+     |           ^^^^^ help: if this is intentional, prefix it with an underscore: `_query`
+
+warning: unused variable: `tenant_id`
+   --> backend/src/handlers/institute_owner/extended.rs:375:9
+    |
+375 |     let tenant_id = Uuid::parse_str(&auth.tenant_id)
+    |         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_tenant_id`
+
+warning: unused variable: `tenant_id`
+   --> backend/src/handlers/institute_owner/extended.rs:912:9
+    |
+912 |     let tenant_id = Uuid::parse_str(&auth.tenant_id)
+    |         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_tenant_id`
+
+warning: unused variable: `report_card_id`
+    --> backend/src/handlers/parent_portal.rs:2196:13
+     |
+2196 |         let report_card_id: Uuid = row.try_get("id").map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+     |             ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_report_card_id`
+
+warning: unused variable: `customer`
+   --> backend/src/handlers/payments.rs:123:9
+    |
+123 |     let customer: StripeCustomer = sqlx::query_as::<_, StripeCustomer>("SELECT * FROM stripe_customers WHERE...
+    |         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_customer`
+
+warning: unused variable: `state`
+   --> backend/src/handlers/payments.rs:233:11
+    |
+233 |     State(state): State<Arc<AppState>>,
+    |           ^^^^^ help: if this is intentional, prefix it with an underscore: `_state`
+
+warning: unused variable: `user_id`
+    --> backend/src/handlers/realtime_workflows.rs:2512:9
+     |
+2512 |     let user_id = parse_uuid(&auth.user_id)?;
+     |         ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_user_id`
+
+warning: unused variable: `filters`
+    --> backend/src/handlers/report_builder.rs:1778:9
+     |
+1778 |     let filters: Vec<ReportFilter> = serde_json::from_value(report.filters.clone())
+     |         ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_filters`
+
+warning: unused variable: `school_id`
+   --> backend/src/handlers/student_portal.rs:141:9
+    |
+141 |     let school_id: Uuid = student_row.try_get("school_id").map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    |         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_school_id`
+
+warning: unused variable: `student_id`
+    --> backend/src/handlers/student_portal.rs:1197:9
+     |
+1197 |     let student_id: Uuid = student_row.try_get("id").map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+     |         ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_student_id`
+
+warning: unused variable: `student_id`
+    --> backend/src/handlers/student_portal.rs:3021:9
+     |
+3021 |     let student_id: Uuid = student_row.try_get("id").map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+     |         ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_student_id`
+
+warning: unused variable: `params`
+    --> backend/src/handlers/student_portal.rs:3092:11
+     |
+3092 |     Query(params): Query<std::collections::HashMap<String, String>>,
+     |           ^^^^^^ help: if this is intentional, prefix it with an underscore: `_params`
+
+warning: unused variable: `cid`
+    --> backend/src/handlers/student_portal.rs:3580:68
+     |
+3580 |     let subject_wise: Vec<SubjectAttendanceSummary> = if let (Some(cid), Some(sid)) = (class_id, section_id) {
+     |                                                                    ^^^ help: if this is intentional, prefix it with an underscore: `_cid`
+
+warning: unused variable: `sid`
+    --> backend/src/handlers/student_portal.rs:3580:79
+     |
+3580 |     let subject_wise: Vec<SubjectAttendanceSummary> = if let (Some(cid), Some(sid)) = (class_id, section_id) {
+     |                                                                               ^^^ help: if this is intentional, prefix it with an underscore: `_sid`
+
+warning: unused variable: `student_id`
+    --> backend/src/handlers/student_portal.rs:4480:9
+     |
+4480 |     let student_id: Uuid = student_row.try_get("id").map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+     |         ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_student_id`
+
+warning: unused variable: `state`
+   --> backend/src/handlers/syllabus_monitoring.rs:768:11
+    |
+768 |     State(state): State<Arc<AppState>>,
+    |           ^^^^^ help: if this is intentional, prefix it with an underscore: `_state`
+
+warning: unused variable: `query`
+   --> backend/src/handlers/system_admin.rs:921:11
+    |
+921 |     Query(query): Query<SystemLogQuery>,
+    |           ^^^^^ help: if this is intentional, prefix it with an underscore: `_query`
+
+warning: unused variable: `query`
+    --> backend/src/handlers/system_admin.rs:1093:11
+     |
+1093 |     Query(query): Query<AuditTrailQuery>,
+     |           ^^^^^ help: if this is intentional, prefix it with an underscore: `_query`
+
+warning: function `get_class_id_from_schedule` is never used
+   --> backend/src/handlers/exams.rs:534:10
+    |
+534 | async fn get_class_id_from_schedule(
+    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `REDIS_PREFIX` is never used
+  --> backend/src/handlers/institute_owner/emergency.rs:49:7
+   |
+49 | const REDIS_PREFIX: &str = "emergency:";
+   |       ^^^^^^^^^^^^
+
+warning: function `generate_csv` is never used
+   --> backend/src/handlers/institute_owner/exports.rs:141:4
+    |
+141 | fn generate_csv<T: Serialize>(records: &[T]) -> Result<String, StatusCode> {
+    |    ^^^^^^^^^^^^
+
+warning: `sis-backend` (lib) generated 94 warnings (run `cargo fix --lib -p sis-backend` to apply 80 suggestions)
+    Finished `release` profile [optimized] target(s) in 1m 36s
+     Running `/home/Kynex_Solutions/Pictures/SIS_Rust/target/release/sis-server`
+[2m2026-03-16T00:18:55.832257Z[0m [32m INFO[0m [2msis_backend::notifications[0m[2m:[0m Notification worker started
+
+thread 'main' (64655) panicked at backend/src/routes/mod.rs:878:10:
+Path segments must not start with `:`. For capture groups, use `{capture}`. If you meant to literally match a segment starting with a colon, call `without_v07_checks` on the router.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

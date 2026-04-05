@@ -1,437 +1,519 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useStudentAuth } from "@/stores/student-auth";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { useRouter } from "next/navigation";
+import { api, endpoints } from "@/lib/api/client";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
-  Radar,
-  RadarChart,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  ResponsiveContainer,
-} from "recharts";
-import {
+  AlertTriangle,
   BookOpen,
-  ClipboardList,
-  BarChart3,
   Calendar,
-  MessageSquare,
-  Library,
-  Flame,
+  CheckCircle,
   Clock,
+  FileText,
+  GraduationCap,
+  MessageSquare,
+  Bell,
   ArrowRight,
-  CheckCircle2,
   TrendingUp,
-  Star,
+  Award,
 } from "lucide-react";
 
-function getGreeting(): { text: string; emoji: string } {
-  const h = new Date().getHours();
-  if (h < 12) return { text: "Good morning", emoji: "🌟" };
-  if (h < 17) return { text: "Good afternoon", emoji: "☀️" };
-  return { text: "Good evening", emoji: "🌙" };
+interface StudentInfo {
+  id: string;
+  name: string;
+  grade: string;
+  section: string;
+  rollNumber: string;
+  photoUrl?: string;
+  admissionNumber: string;
+  classTeacher: string;
 }
 
-const radarData = [
-  { subject: "Math", score: 88 },
-  { subject: "Science", score: 76 },
-  { subject: "English", score: 92 },
-  { subject: "History", score: 80 },
-  { subject: "Art", score: 95 },
-  { subject: "PE", score: 90 },
-];
-
-const upcomingAssignments = [
-  {
-    id: "1",
-    title: "Quadratic Equations Worksheet",
-    subject: "Mathematics",
-    color: "bg-blue-500",
-    due: "Today, 11:59 PM",
-    status: "In Progress",
-  },
-  {
-    id: "2",
-    title: "Lab Report: Photosynthesis",
-    subject: "Biology",
-    color: "bg-emerald-500",
-    due: "Tomorrow, 3:00 PM",
-    status: "Not Started",
-  },
-  {
-    id: "3",
-    title: "Essay: Romeo & Juliet",
-    subject: "English",
-    color: "bg-violet-500",
-    due: "Friday, 11:59 PM",
-    status: "Not Started",
-  },
-  {
-    id: "4",
-    title: "History Timeline Project",
-    subject: "History",
-    color: "bg-amber-500",
-    due: "Next Monday",
-    status: "In Progress",
-  },
-];
-
-const recentResults = [
-  { title: "Algebra Quiz #5", subject: "Math", score: 92, total: 100, color: "bg-blue-500" },
-  { title: "Vocab Test", subject: "English", score: 88, total: 100, color: "bg-violet-500" },
-  { title: "Lab Practical", subject: "Science", score: 45, total: 50, color: "bg-emerald-500" },
-  { title: "Art Portfolio", subject: "Art", score: 97, total: 100, color: "bg-pink-500" },
-  { title: "History Essay", subject: "History", score: 85, total: 100, color: "bg-amber-500" },
-];
-
-const todaySchedule = [
-  { time: "8:00 AM", subject: "Mathematics", teacher: "Mr. Johnson", room: "Room 204", current: true },
-  { time: "9:15 AM", subject: "English Literature", teacher: "Ms. Davis", room: "Room 112", current: false },
-  { time: "10:30 AM", subject: "Biology", teacher: "Dr. Smith", room: "Lab 3", current: false },
-  { time: "12:00 PM", subject: "Lunch Break", teacher: "", room: "Cafeteria", current: false },
-  { time: "1:00 PM", subject: "World History", teacher: "Mrs. Lee", room: "Room 308", current: false },
-  { time: "2:15 PM", subject: "Art Studio", teacher: "Ms. Chen", room: "Art Room", current: false },
-];
-
-const quickNavItems = [
-  { href: "/student/classes", label: "My Classes", icon: BookOpen, color: "bg-blue-50 text-blue-600" },
-  { href: "/student/assignments", label: "Assignments", icon: ClipboardList, color: "bg-violet-50 text-violet-600" },
-  { href: "/student/grades", label: "Grades", icon: BarChart3, color: "bg-emerald-50 text-emerald-600" },
-  { href: "/student/calendar", label: "Calendar", icon: Calendar, color: "bg-amber-50 text-amber-600" },
-  { href: "/student/messages", label: "Messages", icon: MessageSquare, color: "bg-pink-50 text-pink-600" },
-  { href: "/student/library", label: "Library", icon: Library, color: "bg-indigo-50 text-indigo-600" },
-];
-
-// SVG circular progress ring
-function ProgressRing({
-  percentage,
-  size = 140,
-  strokeWidth = 10,
-}: {
-  percentage: number;
-  size?: number;
-  strokeWidth?: number;
-}) {
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (percentage / 100) * circumference;
-
-  return (
-    <svg width={size} height={size} className="drop-shadow-sm">
-      <circle
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        fill="none"
-        stroke="#e0e7ff"
-        strokeWidth={strokeWidth}
-      />
-      <circle
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        fill="none"
-        stroke="url(#progressGradient)"
-        strokeWidth={strokeWidth}
-        strokeDasharray={circumference}
-        strokeDashoffset={offset}
-        strokeLinecap="round"
-        transform={`rotate(-90 ${size / 2} ${size / 2})`}
-        className="transition-all duration-1000"
-      />
-      <defs>
-        <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#6366f1" />
-          <stop offset="100%" stopColor="#8b5cf6" />
-        </linearGradient>
-      </defs>
-      <text
-        x="50%"
-        y="44%"
-        textAnchor="middle"
-        dominantBaseline="middle"
-        className="fill-gray-900 text-3xl font-bold"
-        fontSize={size * 0.22}
-      >
-        {percentage}%
-      </text>
-      <text
-        x="50%"
-        y="62%"
-        textAnchor="middle"
-        dominantBaseline="middle"
-        className="fill-gray-400 text-xs"
-        fontSize={size * 0.1}
-      >
-        Overall
-      </text>
-    </svg>
-  );
+interface ScheduleItem {
+  id: string;
+  subject: string;
+  teacher: string;
+  startTime: string;
+  endTime: string;
+  room: string;
+  isCurrent: boolean;
 }
 
-export default function StudentDashboard() {
-  const { user } = useStudentAuth();
-  const greeting = getGreeting();
-  const firstName = user?.first_name ?? "Student";
+interface GradeSummary {
+  subject: string;
+  score: number;
+  total: number;
+  grade: string;
+  trend: "up" | "down" | "stable";
+}
 
-  return (
-    <div className="space-y-8">
-      {/* Hero Greeting */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
-            {greeting.text}, {firstName}! {greeting.emoji}
-          </h1>
-          <p className="mt-1 text-gray-500">
-            Here&apos;s what&apos;s happening with your learning today.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Badge className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700 border-emerald-200">
-            <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> On Track
-          </Badge>
-          <Badge className="rounded-full bg-indigo-50 px-3 py-1 text-indigo-700 border-indigo-200">
-            <TrendingUp className="mr-1 h-3.5 w-3.5" /> All Submitted
-          </Badge>
-        </div>
+interface Assignment {
+  id: string;
+  title: string;
+  subject: string;
+  dueDate: string;
+  status: "pending" | "submitted" | "graded";
+  maxScore: number;
+  obtainedScore?: number;
+}
+
+interface AttendanceSummary {
+  thisMonth: number;
+  thisTerm: number;
+  daysPresent: number;
+  daysAbsent: number;
+  daysLate: number;
+}
+
+interface DashboardData {
+  student: StudentInfo;
+  todaySchedule: ScheduleItem[];
+  recentGrades: GradeSummary[];
+  attendance: AttendanceSummary;
+  upcomingAssignments: Assignment[];
+  announcements: Array<{
+    id: string;
+    title: string;
+    content: string;
+    date: string;
+  }>;
+  gpa: number;
+  rank: number;
+  totalStudents: number;
+}
+
+export default function StudentDashboardPage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [data, setData] = useState<DashboardData | null>(null);
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  const fetchDashboardData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      const dashboardData = await api.get<DashboardData>(endpoints.student.dashboard);
+      setData(dashboardData);
+    } catch (err) {
+      console.error("Failed to fetch dashboard:", err);
+      setError("Failed to load dashboard data. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return <DashboardSkeleton />;
+  }
+
+  if (error) {
+    return (
+      <div className="p-6">
+        <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+        <Button onClick={fetchDashboardData} className="mt-4">
+          Retry
+        </Button>
       </div>
+    );
+  }
 
-      {/* Progress + Streak */}
-      <div className="grid gap-6 md:grid-cols-3">
-        <Card className="rounded-2xl border-0 shadow-sm md:col-span-1">
-          <CardContent className="flex flex-col items-center justify-center py-8">
-            <ProgressRing percentage={87} />
-            <div className="mt-4 flex items-center gap-2 rounded-full bg-orange-50 px-4 py-1.5">
-              <Flame className="h-4 w-4 text-orange-500" />
-              <span className="text-sm font-semibold text-orange-700">
-                7-day streak 🔥
-              </span>
+  if (!data) {
+    return (
+      <div className="p-6">
+        <Alert>
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription>No data available</AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  const { student, todaySchedule, recentGrades, attendance, upcomingAssignments, announcements, gpa, rank, totalStudents } = data;
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b sticky top-0 z-30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Avatar className="w-12 h-12 border-2 border-indigo-200">
+                <AvatarImage src={student.photoUrl} alt={student.name} />
+                <AvatarFallback className="bg-indigo-100 text-indigo-700">
+                  {student.name.split(" ").map((n) => n[0]).join("")}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <h1 className="text-xl font-bold text-slate-900">{student.name}</h1>
+                <p className="text-sm text-slate-500">
+                  {student.grade} {student.section} • Roll: {student.rollNumber}
+                </p>
+              </div>
             </div>
-            <p className="mt-3 text-sm text-gray-500">
-              Keep it up — you&apos;re doing great!
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Subject Radar Chart */}
-        <Card className="rounded-2xl border-0 shadow-sm md:col-span-2">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg font-semibold text-gray-900">
-              Subject Performance
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <RadarChart data={radarData} outerRadius="70%">
-                <PolarGrid stroke="#e0e7ff" />
-                <PolarAngleAxis
-                  dataKey="subject"
-                  tick={{ fill: "#6b7280", fontSize: 12 }}
-                />
-                <PolarRadiusAxis
-                  angle={30}
-                  domain={[0, 100]}
-                  tick={{ fill: "#9ca3af", fontSize: 10 }}
-                />
-                <Radar
-                  name="Score"
-                  dataKey="score"
-                  stroke="#6366f1"
-                  fill="#6366f1"
-                  fillOpacity={0.2}
-                  strokeWidth={2}
-                />
-              </RadarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Upcoming Assignments */}
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900">
-            Upcoming &amp; Due Today
-          </h2>
-          <Link
-            href="/student/assignments"
-            className="flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-700"
-          >
-            View all <ArrowRight className="h-4 w-4" />
-          </Link>
+            <div className="flex items-center gap-3">
+              <Button variant="ghost" size="icon" className="relative">
+                <Bell className="w-5 h-5" />
+                <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
+                  3
+                </span>
+              </Button>
+              <Button variant="outline" onClick={() => router.push("/student/messages")}>
+                <MessageSquare className="w-4 h-4 mr-2" />
+                Messages
+              </Button>
+            </div>
+          </div>
         </div>
-        <div className="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0">
-          {upcomingAssignments.map((a) => (
-            <Card
-              key={a.id}
-              className="min-w-[260px] flex-shrink-0 rounded-2xl border-0 shadow-sm"
-            >
-              <CardContent className="p-5">
-                <div className="flex items-start gap-3">
-                  <div
-                    className={`mt-0.5 h-3 w-3 rounded-full ${a.color}`}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium text-gray-400">
-                      {a.subject}
-                    </p>
-                    <h3 className="mt-0.5 text-sm font-semibold text-gray-900 truncate">
-                      {a.title}
-                    </h3>
-                    <div className="mt-2 flex items-center gap-2">
-                      <Clock className="h-3.5 w-3.5 text-gray-400" />
-                      <span className="text-xs text-gray-500">{a.due}</span>
-                    </div>
-                    <div className="mt-3 flex items-center justify-between">
-                      <Badge
-                        className={`rounded-full text-xs ${
-                          a.status === "In Progress"
-                            ? "bg-amber-50 text-amber-700 border-amber-200"
-                            : "bg-gray-50 text-gray-600 border-gray-200"
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Stats Row */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <Card className="bg-gradient-to-br from-indigo-50 to-blue-50 border-indigo-200">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-indigo-700 font-medium">GPA</p>
+                  <p className="text-2xl font-bold text-indigo-900">{gpa.toFixed(2)}</p>
+                </div>
+                <GraduationCap className="w-8 h-8 text-indigo-600" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-green-200">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-green-700 font-medium">Class Rank</p>
+                  <p className="text-2xl font-bold text-green-900">#{rank}</p>
+                </div>
+                <p className="text-xs text-green-600">of {totalStudents}</p>
+              </div>
+              <Progress value={((totalStudents - rank) / totalStudents) * 100} className="h-1.5 mt-2" />
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-amber-50 to-orange-50 border-amber-200">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-amber-700 font-medium">Attendance</p>
+                  <p className="text-2xl font-bold text-amber-900">{attendance.thisMonth}%</p>
+                </div>
+                <CheckCircle className="w-8 h-8 text-amber-600" />
+              </div>
+              <p className="text-xs text-amber-600 mt-1">This month</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-purple-50 to-pink-50 border-purple-200">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-purple-700 font-medium">Assignments</p>
+                  <p className="text-2xl font-bold text-purple-900">
+                    {upcomingAssignments.filter((a) => a.status === "pending").length}
+                  </p>
+                </div>
+                <FileText className="w-8 h-8 text-purple-600" />
+              </div>
+              <p className="text-xs text-purple-600 mt-1">Pending</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left Column */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Today's Schedule */}
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center gap-2">
+                    <Calendar className="w-5 h-5" />
+                    Today's Schedule
+                  </CardTitle>
+                  <Link href="/student/schedule">
+                    <Button variant="ghost" size="sm">
+                      View Full <ArrowRight className="w-4 h-4 ml-1" />
+                    </Button>
+                  </Link>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {todaySchedule.length === 0 ? (
+                  <p className="text-slate-500 text-center py-8">No classes scheduled for today</p>
+                ) : (
+                  <div className="space-y-3">
+                    {todaySchedule.map((item) => (
+                      <div
+                        key={item.id}
+                        className={`flex items-center justify-between p-4 rounded-lg border ${
+                          item.isCurrent
+                            ? "bg-indigo-50 border-indigo-200"
+                            : "bg-white border-slate-200"
                         }`}
                       >
-                        {a.status}
-                      </Badge>
-                      <Button
-                        size="sm"
-                        className="h-7 rounded-lg bg-indigo-600 px-3 text-xs text-white hover:bg-indigo-700"
-                      >
-                        Start Now
-                      </Button>
-                    </div>
+                        <div className="flex items-center gap-4">
+                          <div className="text-center min-w-[60px]">
+                            <p className="text-sm font-semibold text-slate-900">{item.startTime}</p>
+                            <p className="text-xs text-slate-500">{item.endTime}</p>
+                          </div>
+                          <div>
+                            <p className="font-semibold text-slate-900">{item.subject}</p>
+                            <p className="text-sm text-slate-500">
+                              {item.teacher} • Room {item.room}
+                            </p>
+                          </div>
+                        </div>
+                        {item.isCurrent && (
+                          <Badge className="bg-indigo-100 text-indigo-800">Current</Badge>
+                        )}
+                      </div>
+                    ))}
                   </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Recent Grades */}
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center gap-2">
+                    <Award className="w-5 h-5" />
+                    Recent Grades
+                  </CardTitle>
+                  <Link href="/student/grades">
+                    <Button variant="ghost" size="sm">
+                      View All <ArrowRight className="w-4 h-4 ml-1" />
+                    </Button>
+                  </Link>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {recentGrades.map((grade, index) => (
+                    <div key={index} className="p-4 border rounded-lg">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-medium text-slate-900">{grade.subject}</span>
+                        <Badge
+                          variant={grade.score >= 80 ? "default" : grade.score >= 60 ? "secondary" : "destructive"}
+                        >
+                          {grade.grade}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Progress value={(grade.score / grade.total) * 100} className="flex-1" />
+                        <span className="text-sm font-semibold">{grade.score}/{grade.total}</span>
+                      </div>
+                      <div className="flex items-center gap-1 mt-2 text-xs">
+                        {grade.trend === "up" && <TrendingUp className="w-3 h-3 text-green-500" />}
+                        {grade.trend === "down" && <TrendingUp className="w-3 h-3 text-red-500 rotate-180" />}
+                        <span
+                          className={
+                            grade.trend === "up"
+                              ? "text-green-600"
+                              : grade.trend === "down"
+                              ? "text-red-600"
+                              : "text-slate-500"
+                          }
+                        >
+                          {grade.trend === "up" ? "Improving" : grade.trend === "down" ? "Declining" : "Stable"}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
-          ))}
+          </div>
+
+          {/* Right Column */}
+          <div className="space-y-6">
+            {/* Upcoming Assignments */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Clock className="w-5 h-5" />
+                  Upcoming Assignments
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {upcomingAssignments.length === 0 ? (
+                  <p className="text-slate-500 text-center py-4">No upcoming assignments</p>
+                ) : (
+                  <div className="space-y-3">
+                    {upcomingAssignments.slice(0, 5).map((assignment) => (
+                      <div key={assignment.id} className="p-3 border rounded-lg hover:bg-slate-50 transition-colors">
+                        <div className="flex items-start justify-between">
+                          <div>
+                            <p className="font-medium text-slate-900">{assignment.title}</p>
+                            <p className="text-sm text-slate-500">{assignment.subject}</p>
+                          </div>
+                          <Badge
+                            variant={
+                              assignment.status === "submitted"
+                                ? "secondary"
+                                : assignment.status === "graded"
+                                ? "default"
+                                : "outline"
+                            }
+                          >
+                            {assignment.status}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-slate-400 mt-2">
+                          Due: {new Date(assignment.dueDate).toLocaleDateString()}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Attendance Summary */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <CheckCircle className="w-5 h-5" />
+                  Attendance Summary
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-600">Present</span>
+                    <span className="font-semibold text-green-600">{attendance.daysPresent} days</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-600">Absent</span>
+                    <span className="font-semibold text-red-600">{attendance.daysAbsent} days</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-600">Late</span>
+                    <span className="font-semibold text-amber-600">{attendance.daysLate} days</span>
+                  </div>
+                  <Link href="/student/attendance">
+                    <Button variant="outline" className="w-full mt-2">
+                      View Details
+                    </Button>
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Announcements */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Bell className="w-5 h-5" />
+                  Announcements
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {announcements.length === 0 ? (
+                  <p className="text-slate-500 text-center py-4">No announcements</p>
+                ) : (
+                  <div className="space-y-3">
+                    {announcements.slice(0, 3).map((announcement) => (
+                      <div key={announcement.id} className="p-3 bg-slate-50 rounded-lg">
+                        <p className="font-medium text-slate-900 text-sm">{announcement.title}</p>
+                        <p className="text-xs text-slate-500 mt-1 line-clamp-2">{announcement.content}</p>
+                        <p className="text-xs text-slate-400 mt-1">
+                          {new Date(announcement.date).toLocaleDateString()}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </section>
 
-      {/* Recent Results + Today's Schedule */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Recent Results */}
-        <Card className="rounded-2xl border-0 shadow-sm">
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-lg font-semibold text-gray-900">
-              <Star className="h-5 w-5 text-amber-400" /> Recent Results
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {recentResults.map((r, i) => (
-              <div
-                key={i}
-                className="flex items-center justify-between rounded-xl bg-gray-50 px-4 py-3"
-              >
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`h-2.5 w-2.5 rounded-full ${r.color}`}
-                  />
-                  <div>
-                    <p className="text-sm font-medium text-gray-900">
-                      {r.title}
-                    </p>
-                    <p className="text-xs text-gray-400">{r.subject}</p>
-                  </div>
-                </div>
-                <span
-                  className={`text-sm font-bold ${
-                    r.score / r.total >= 0.9
-                      ? "text-emerald-600"
-                      : r.score / r.total >= 0.7
-                        ? "text-indigo-600"
-                        : "text-amber-600"
-                  }`}
-                >
-                  {r.score}/{r.total}
-                </span>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        {/* Today's Schedule */}
-        <Card className="rounded-2xl border-0 shadow-sm">
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-lg font-semibold text-gray-900">
-              <Calendar className="h-5 w-5 text-indigo-500" /> Today&apos;s
-              Schedule
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {todaySchedule.map((s, i) => (
-              <div
-                key={i}
-                className={`flex items-center gap-4 rounded-xl px-4 py-3 transition-colors ${
-                  s.current
-                    ? "bg-indigo-50 ring-1 ring-indigo-200"
-                    : "bg-gray-50"
-                }`}
-              >
-                <span
-                  className={`text-xs font-mono font-semibold ${
-                    s.current ? "text-indigo-600" : "text-gray-400"
-                  }`}
-                >
-                  {s.time}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <p
-                    className={`text-sm font-medium ${
-                      s.current ? "text-indigo-900" : "text-gray-900"
-                    }`}
-                  >
-                    {s.subject}
-                    {s.current && (
-                      <span className="ml-2 inline-block rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] text-white">
-                        NOW
-                      </span>
-                    )}
-                  </p>
-                  {s.teacher && (
-                    <p className="text-xs text-gray-400">
-                      {s.teacher} · {s.room}
-                    </p>
-                  )}
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Quick Navigation */}
-      <section>
-        <h2 className="mb-4 text-lg font-semibold text-gray-900">
-          Quick Access
-        </h2>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {quickNavItems.map((item) => (
-            <Link key={item.href} href={item.href}>
-              <Card className="group rounded-2xl border-0 shadow-sm transition-shadow hover:shadow-md cursor-pointer">
-                <CardContent className="flex flex-col items-center gap-3 py-6">
-                  <div
-                    className={`flex h-12 w-12 items-center justify-center rounded-xl ${item.color} transition-transform group-hover:scale-110`}
-                  >
-                    <item.icon className="h-6 w-6" />
-                  </div>
-                  <span className="text-sm font-medium text-gray-700">
-                    {item.label}
-                  </span>
-                </CardContent>
-              </Card>
+        {/* Quick Actions */}
+        <div className="mt-8">
+          <h2 className="text-lg font-semibold mb-4">Quick Actions</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Link href="/student/grades">
+              <Button variant="outline" className="w-full h-auto py-4 flex flex-col items-center gap-2">
+                <Award className="w-5 h-5" />
+                <span>View Grades</span>
+              </Button>
             </Link>
+            <Link href="/student/assignments">
+              <Button variant="outline" className="w-full h-auto py-4 flex flex-col items-center gap-2">
+                <FileText className="w-5 h-5" />
+                <span>Assignments</span>
+              </Button>
+            </Link>
+            <Link href="/student/attendance">
+              <Button variant="outline" className="w-full h-auto py-4 flex flex-col items-center gap-2">
+                <CheckCircle className="w-5 h-5" />
+                <span>Attendance</span>
+              </Button>
+            </Link>
+            <Link href="/student/library">
+              <Button variant="outline" className="w-full h-auto py-4 flex flex-col items-center gap-2">
+                <BookOpen className="w-5 h-5" />
+                <span>Library</span>
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex items-center gap-4 mb-8">
+          <Skeleton className="w-12 h-12 rounded-full" />
+          <div>
+            <Skeleton className="h-6 w-48 mb-2" />
+            <Skeleton className="h-4 w-32" />
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-32" />
           ))}
         </div>
-      </section>
+        
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            <Skeleton className="h-64" />
+            <Skeleton className="h-48" />
+          </div>
+          <div className="space-y-6">
+            <Skeleton className="h-48" />
+            <Skeleton className="h-32" />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

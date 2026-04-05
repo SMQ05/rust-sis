@@ -1,10 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useStudentAuth } from "@/stores/student-auth";
 
 export default function StudentLoginPage() {
+  return (
+    <Suspense>
+      <StudentLoginForm />
+    </Suspense>
+  );
+}
+
+function StudentLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const login = useStudentAuth((s) => s.login);

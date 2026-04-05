@@ -1,0 +1,58 @@
+# Kynex SIS - Full Stack Docker Compose
+# Usage: docker compose -f docker-compose.run.yml up -d
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: kynex-sis-postgres
+    environment:
+      POSTGRES_USER: sis_user
+      POSTGRES_PASSWORD: sis_password
+      POSTGRES_DB: sis_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sis_user -d sis_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: kynex-sis-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: kynex-sis-backend
+    environment:
+      DATABASE_URL: postgres://sis_user:sis_password@postgres:5432/sis_db
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-your-super-secret-jwt-key-change-in-production}
+      PORT: 8080
+      RUST_LOG: info,sis_backend=debug
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:

@@ -5,6 +5,9 @@ use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    // Load .env FIRST so all env vars are available
+    dotenvy::dotenv().ok();
+
     // Initialize Sentry for error monitoring
     let dsn = std::env::var("SENTRY_DSN").unwrap_or_default();
     let _sentry_guard = if dsn.is_empty() {
@@ -29,12 +32,15 @@ async fn main() -> Result<()> {
         .with(sentry::integrations::tracing::layer())
         .init();
 
-    dotenvy::dotenv().ok();
-
     let database_url = std::env::var("DATABASE_URL").expect("DATABASE_URL must be set");
     let redis_url = std::env::var("REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".into());
     let jwt_secret = std::env::var("JWT_SECRET").expect("JWT_SECRET must be set");
     let r2_bucket = std::env::var("R2_BUCKET").ok();
+
+    // Email configuration (Resend)
+    let resend_api_key = std::env::var("RESEND_API_KEY").ok();
+    let email_from = std::env::var("EMAIL_FROM")
+        .unwrap_or_else(|_| "no-reply@kynexsolutions.com".to_string());
 
     let db = init_db(&database_url).await?;
     let redis = init_redis(&redis_url).await?;
@@ -44,6 +50,8 @@ async fn main() -> Result<()> {
         redis,
         jwt_secret,
         r2_bucket,
+        resend_api_key,
+        email_from,
     });
 
     let app = build_app(state).await;

@@ -1,9 +1,19 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
+import { api, endpoints } from "@/lib/api/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableHeader,
@@ -12,28 +22,28 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
-import { Download, BookOpen } from "lucide-react";
+import { Download, BookOpen, Save, AlertTriangle } from "lucide-react";
 
-interface StudentRow {
+interface StudentGrade {
   id: string;
   name: string;
   scores: Record<string, number | null>;
 }
 
-const assignments = ["Assignment 1", "Assignment 2", "Quiz 1", "Midterm"];
+interface Assignment {
+  id: string;
+  name: string;
+  totalMarks: number;
+  weightage: number;
+}
 
-const initialStudents: StudentRow[] = [
-  { id: "s1", name: "Alice Johnson", scores: { "Assignment 1": 92, "Assignment 2": 88, "Quiz 1": 95, "Midterm": 90 } },
-  { id: "s2", name: "Bob Smith", scores: { "Assignment 1": 78, "Assignment 2": 82, "Quiz 1": 70, "Midterm": 75 } },
-  { id: "s3", name: "Carol Davis", scores: { "Assignment 1": 95, "Assignment 2": 97, "Quiz 1": 98, "Midterm": 96 } },
-  { id: "s4", name: "Dan Wilson", scores: { "Assignment 1": 65, "Assignment 2": 60, "Quiz 1": 58, "Midterm": 62 } },
-  { id: "s5", name: "Emma Brown", scores: { "Assignment 1": 88, "Assignment 2": 85, "Quiz 1": 90, "Midterm": 87 } },
-  { id: "s6", name: "Frank Lee", scores: { "Assignment 1": 72, "Assignment 2": 76, "Quiz 1": 80, "Midterm": 74 } },
-  { id: "s7", name: "Grace Kim", scores: { "Assignment 1": 98, "Assignment 2": 95, "Quiz 1": 100, "Midterm": 97 } },
-  { id: "s8", name: "Henry Chen", scores: { "Assignment 1": 84, "Assignment 2": 80, "Quiz 1": 82, "Midterm": 83 } },
-  { id: "s9", name: "Iris Patel", scores: { "Assignment 1": 90, "Assignment 2": 92, "Quiz 1": 88, "Midterm": 91 } },
-  { id: "s10", name: "Jack Taylor", scores: { "Assignment 1": 55, "Assignment 2": null, "Quiz 1": 62, "Midterm": 58 } },
-];
+interface Class {
+  id: string;
+  name: string;
+  grade: string;
+  section: string;
+  subject: string;
+}
 
 function getGrade(score: number): string {
   if (score >= 90) return "A";
@@ -57,9 +67,61 @@ function calcAverage(scores: Record<string, number | null>): number | null {
 }
 
 export default function GradebookPage() {
-  const [students, setStudents] = useState<StudentRow[]>(initialStudents);
+  const [classes, setClasses] = useState<Class[]>([]);
+  const [selectedClass, setSelectedClass] = useState<string>("");
+  const [students, setStudents] = useState<StudentGrade[]>([]);
+  const [assignments, setAssignments] = useState<Assignment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [editingCell, setEditingCell] = useState<{ studentId: string; assignment: string } | null>(null);
   const [editValue, setEditValue] = useState("");
+
+  useEffect(() => {
+    fetchClasses();
+  }, []);
+
+  useEffect(() => {
+    if (selectedClass) {
+      fetchGradebookData(selectedClass);
+    }
+  }, [selectedClass]);
+
+  const fetchClasses = async () => {
+    try {
+      const data = await api.get<Class[]>(endpoints.teacher.classes);
+      setClasses(data);
+      if (data.length > 0) {
+        setSelectedClass(data[0].id);
+      }
+    } catch (err) {
+      console.error("Failed to fetch classes:", err);
+      setError("Failed to load classes.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchGradebookData = async (classId: string) => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      // Fetch gradebook data for the selected class
+      const data = await api.get<{
+        students: StudentGrade[];
+        assignments: Assignment[];
+      }>(`/teacher/classes/${classId}/gradebook`);
+      
+      setStudents(data.students);
+      setAssignments(data.assignments);
+    } catch (err) {
+      console.error("Failed to fetch gradebook:", err);
+      setError("Failed to load gradebook data.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const startEdit = useCallback((studentId: string, assignment: string, current: number | null) => {
     setEditingCell({ studentId, assignment });
@@ -86,32 +148,58 @@ export default function GradebookPage() {
     [commitEdit]
   );
 
-  // Class averages per assignment
-  const classAverages: Record<string, number | null> = {};
-  for (const a of assignments) {
-    const vals = students.map((s) => s.scores[a]).filter((v): v is number => v !== null);
-    classAverages[a] = vals.length ? Math.round(vals.reduce((x, y) => x + y, 0) / vals.length) : null;
-  }
-  const overallClassAvg = (() => {
-    const avgs = students.map((s) => calcAverage(s.scores)).filter((v): v is number => v !== null);
-    return avgs.length ? Math.round(avgs.reduce((a, b) => a + b, 0) / avgs.length) : null;
-  })();
+  const handleSave = async () => {
+    if (!selectedClass) return;
+    
+    try {
+      setSaving(true);
+      await api.post(`/teacher/classes/${selectedClass}/grades`, {
+        students: students.map(s => ({
+          studentId: s.id,
+          scores: s.scores,
+        })),
+      });
+    } catch (err) {
+      console.error("Failed to save grades:", err);
+      setError("Failed to save grades. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleExport = () => {
-    const header = ["Student", ...assignments, "Average"].join(",");
+    const assignmentNames = assignments.map(a => a.name);
+    const header = ["Student", ...assignmentNames, "Average"].join(",");
     const rows = students.map((s) => {
       const avg = calcAverage(s.scores);
-      return [s.name, ...assignments.map((a) => s.scores[a] ?? ""), avg ?? ""].join(",");
+      return [s.name, ...assignmentNames.map((a) => s.scores[a] ?? ""), avg ?? ""].join(",");
     });
     const csv = [header, ...rows].join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "gradebook.csv";
+    a.download = `gradebook_${selectedClass}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
+
+  // Class averages per assignment
+  const classAverages: Record<string, number | null> = {};
+  for (const a of assignments) {
+    const vals = students.map((s) => s.scores[a.name]).filter((v): v is number => v !== null);
+    classAverages[a.name] = vals.length ? Math.round(vals.reduce((x, y) => x + y, 0) / vals.length) : null;
+  }
+  const overallClassAvg = (() => {
+    const avgs = students.map((s) => calcAverage(s.scores)).filter((v): v is number => v !== null);
+    return avgs.length ? Math.round(avgs.reduce((a, b) => a + b, 0) / avgs.length) : null;
+  })();
+
+  const selectedClassInfo = classes.find(c => c.id === selectedClass);
+
+  if (loading && classes.length === 0) {
+    return <GradebookSkeleton />;
+  }
 
   return (
     <div className="space-y-4">
@@ -122,103 +210,155 @@ export default function GradebookPage() {
             <BookOpen className="h-5 w-5 text-emerald-600" />
             <h1 className="text-xl font-bold text-gray-900">Gradebook</h1>
           </div>
-          <p className="text-sm text-gray-500">Grade 10-A Science • Click any cell to edit</p>
+          <p className="text-sm text-gray-500">
+            {selectedClassInfo ? `${selectedClassInfo.name} • ${selectedClassInfo.subject}` : "Select a class to view gradebook"}
+          </p>
         </div>
-        <Button onClick={handleExport} variant="outline" className="rounded-xl text-sm">
-          <Download className="mr-1.5 h-4 w-4" />
-          Export CSV
-        </Button>
+        <div className="flex items-center gap-2">
+          <Select value={selectedClass} onValueChange={setSelectedClass}>
+            <SelectTrigger className="w-[200px]">
+              <SelectValue placeholder="Select class" />
+            </SelectTrigger>
+            <SelectContent>
+              {classes.map((cls) => (
+                <SelectItem key={cls.id} value={cls.id}>
+                  {cls.name} - {cls.subject}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button onClick={handleSave} disabled={saving || !selectedClass} className="rounded-xl text-sm">
+            <Save className="mr-1.5 h-4 w-4" />
+            {saving ? "Saving..." : "Save"}
+          </Button>
+          <Button onClick={handleExport} variant="outline" className="rounded-xl text-sm" disabled={!selectedClass}>
+            <Download className="mr-1.5 h-4 w-4" />
+            Export CSV
+          </Button>
+        </div>
       </div>
 
-      {/* Gradebook Table */}
-      <Card className="border-0 shadow-sm">
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-gray-50">
-                <TableHead className="font-semibold text-gray-900 min-w-[160px]">Student</TableHead>
-                {assignments.map((a) => (
-                  <TableHead key={a} className="font-semibold text-gray-900 text-center min-w-[100px]">
-                    {a}
-                  </TableHead>
-                ))}
-                <TableHead className="font-semibold text-gray-900 text-center min-w-[90px]">Average</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {students.map((student) => {
-                const avg = calcAverage(student.scores);
-                return (
-                  <TableRow key={student.id} className="hover:bg-gray-50/50">
-                    <TableCell className="font-medium text-gray-900">{student.name}</TableCell>
-                    {assignments.map((a) => {
-                      const score = student.scores[a];
-                      const isEditing = editingCell?.studentId === student.id && editingCell?.assignment === a;
-                      return (
-                        <TableCell key={a} className="text-center p-1">
-                          {isEditing ? (
-                            <input
-                              type="number"
-                              min={0}
-                              max={100}
-                              value={editValue}
-                              onChange={(e) => setEditValue(e.target.value)}
-                              onBlur={commitEdit}
-                              onKeyDown={handleKeyDown}
-                              autoFocus
-                              className="w-16 rounded-lg border border-emerald-300 bg-white px-2 py-1 text-center text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                            />
-                          ) : (
-                            <button
-                              onClick={() => startEdit(student.id, a, score)}
-                              className={`inline-flex min-w-[48px] items-center justify-center rounded-lg px-2 py-1 text-sm font-medium transition-colors ${
-                                score !== null
-                                  ? getGradeColor(score)
-                                  : "bg-gray-100 text-gray-400"
-                              } hover:ring-2 hover:ring-emerald-300`}
-                            >
-                              {score !== null ? score : "—"}
-                            </button>
-                          )}
-                        </TableCell>
-                      );
-                    })}
-                    <TableCell className="text-center">
-                      {avg !== null ? (
-                        <Badge className={`${getGradeColor(avg)} border-0 font-bold`}>
-                          {avg} ({getGrade(avg)})
-                        </Badge>
-                      ) : (
-                        <span className="text-sm text-gray-400">—</span>
-                      )}
+      {error && (
+        <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+
+      {loading ? (
+        <GradebookSkeleton />
+      ) : !selectedClass ? (
+        <Card className="border-0 shadow-sm p-8 text-center">
+          <p className="text-gray-500">Please select a class to view the gradebook</p>
+        </Card>
+      ) : assignments.length === 0 ? (
+        <Card className="border-0 shadow-sm p-8 text-center">
+          <p className="text-gray-500">No assignments found for this class</p>
+        </Card>
+      ) : (
+        /* Gradebook Table */
+        <Card className="border-0 shadow-sm">
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-gray-50">
+                  <TableHead className="font-semibold text-gray-900 min-w-[160px]">Student</TableHead>
+                  {assignments.map((a) => (
+                    <TableHead key={a.id} className="font-semibold text-gray-900 text-center min-w-[100px]">
+                      {a.name}
+                      <span className="block text-xs font-normal text-gray-500">/{a.totalMarks}</span>
+                    </TableHead>
+                  ))}
+                  <TableHead className="font-semibold text-gray-900 text-center min-w-[90px]">Average</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {students.map((student) => {
+                  const avg = calcAverage(student.scores);
+                  return (
+                    <TableRow key={student.id} className="hover:bg-gray-50/50">
+                      <TableCell className="font-medium text-gray-900">{student.name}</TableCell>
+                      {assignments.map((a) => {
+                        const score = student.scores[a.name];
+                        const isEditing = editingCell?.studentId === student.id && editingCell?.assignment === a.name;
+                        return (
+                          <TableCell key={a.id} className="text-center p-1">
+                            {isEditing ? (
+                              <input
+                                type="number"
+                                min={0}
+                                max={a.totalMarks}
+                                value={editValue}
+                                onChange={(e) => setEditValue(e.target.value)}
+                                onBlur={commitEdit}
+                                onKeyDown={handleKeyDown}
+                                autoFocus
+                                className="w-16 rounded-lg border border-emerald-300 bg-white px-2 py-1 text-center text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                              />
+                            ) : (
+                              <button
+                                onClick={() => startEdit(student.id, a.name, score)}
+                                className={`inline-flex min-w-[48px] items-center justify-center rounded-lg px-2 py-1 text-sm font-medium transition-colors ${
+                                  score !== null
+                                    ? getGradeColor((score / a.totalMarks) * 100)
+                                    : "bg-gray-100 text-gray-400"
+                                } hover:ring-2 hover:ring-emerald-300`}
+                              >
+                                {score !== null ? score : "—"}
+                              </button>
+                            )}
+                          </TableCell>
+                        );
+                      })}
+                      <TableCell className="text-center">
+                        {avg !== null ? (
+                          <Badge className={`${getGradeColor(avg)} border-0 font-bold`}>
+                            {avg} ({getGrade(avg)})
+                          </Badge>
+                        ) : (
+                          <span className="text-sm text-gray-400">—</span>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+                {/* Class Average Row */}
+                <TableRow className="bg-emerald-50/50 border-t-2 border-emerald-200">
+                  <TableCell className="font-bold text-emerald-700">Class Average</TableCell>
+                  {assignments.map((a) => (
+                    <TableCell key={a.id} className="text-center">
+                      <span className="text-sm font-bold text-emerald-700">
+                        {classAverages[a.name] !== null ? classAverages[a.name] : "—"}
+                      </span>
                     </TableCell>
-                  </TableRow>
-                );
-              })}
-              {/* Class Average Row */}
-              <TableRow className="bg-emerald-50/50 border-t-2 border-emerald-200">
-                <TableCell className="font-bold text-emerald-700">Class Average</TableCell>
-                {assignments.map((a) => (
-                  <TableCell key={a} className="text-center">
-                    <span className="text-sm font-bold text-emerald-700">
-                      {classAverages[a] !== null ? classAverages[a] : "—"}
-                    </span>
+                  ))}
+                  <TableCell className="text-center">
+                    {overallClassAvg !== null ? (
+                      <Badge className="bg-emerald-100 text-emerald-700 border-0 font-bold">
+                        {overallClassAvg} ({getGrade(overallClassAvg)})
+                      </Badge>
+                    ) : (
+                      <span className="text-sm text-gray-400">—</span>
+                    )}
                   </TableCell>
-                ))}
-                <TableCell className="text-center">
-                  {overallClassAvg !== null ? (
-                    <Badge className="bg-emerald-100 text-emerald-700 border-0 font-bold">
-                      {overallClassAvg} ({getGrade(overallClassAvg)})
-                    </Badge>
-                  ) : (
-                    <span className="text-sm text-gray-400">—</span>
-                  )}
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+function GradebookSkeleton() {
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-10 w-32" />
+      </div>
+      <Skeleton className="h-96" />
     </div>
   );
 }

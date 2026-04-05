@@ -199,7 +199,7 @@ pub async fn list_attendance(
 }
 
 /// GET /api/v1/attendance/summary - Get attendance summary statistics.
-pub async fn attendance_summary(
+pub async fn get_attendance_summary(
     State(state): State<Arc<AppState>>,
     Extension(auth): Extension<AuthUser>,
     Query(query): Query<AttendanceQuery>,

@@ -1,9 +1,13 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { api, endpoints } from "@/lib/api/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   CheckCircle2,
   XCircle,
@@ -11,15 +15,26 @@ import {
   Shield,
   Users,
   Save,
+  ArrowLeft,
+  AlertTriangle,
 } from "lucide-react";
 
 type Status = "present" | "absent" | "late" | "excused";
 
-interface Seat {
+interface Student {
   id: string;
   name: string;
   initials: string;
   status: Status;
+}
+
+interface ClassDetails {
+  id: string;
+  name: string;
+  grade: string;
+  section: string;
+  subject: string;
+  students: Student[];
 }
 
 const statusConfig: Record<Status, { bg: string; text: string; border: string; icon: React.ElementType; label: string }> = {
@@ -31,52 +46,78 @@ const statusConfig: Record<Status, { bg: string; text: string; border: string; i
 
 const statusCycle: Status[] = ["present", "absent", "late", "excused"];
 
-const initialSeats: Seat[] = [
-  { id: "s1", name: "Alice Johnson", initials: "AJ", status: "present" },
-  { id: "s2", name: "Bob Smith", initials: "BS", status: "present" },
-  { id: "s3", name: "Carol Davis", initials: "CD", status: "present" },
-  { id: "s4", name: "Dan Wilson", initials: "DW", status: "absent" },
-  { id: "s5", name: "Emma Brown", initials: "EB", status: "present" },
-  { id: "s6", name: "Frank Lee", initials: "FL", status: "present" },
-  { id: "s7", name: "Grace Kim", initials: "GK", status: "late" },
-  { id: "s8", name: "Henry Chen", initials: "HC", status: "present" },
-  { id: "s9", name: "Iris Patel", initials: "IP", status: "present" },
-  { id: "s10", name: "Jack Taylor", initials: "JT", status: "present" },
-  { id: "s11", name: "Kate Miller", initials: "KM", status: "absent" },
-  { id: "s12", name: "Leo Garcia", initials: "LG", status: "present" },
-  { id: "s13", name: "Mia White", initials: "MW", status: "present" },
-  { id: "s14", name: "Noah Clark", initials: "NC", status: "present" },
-  { id: "s15", name: "Olivia Hall", initials: "OH", status: "excused" },
-  { id: "s16", name: "Paul Adams", initials: "PA", status: "present" },
-  { id: "s17", name: "Quinn Evans", initials: "QE", status: "present" },
-  { id: "s18", name: "Ruby Scott", initials: "RS", status: "present" },
-  { id: "s19", name: "Sam Turner", initials: "ST", status: "absent" },
-  { id: "s20", name: "Tina Moore", initials: "TM", status: "present" },
-  { id: "s21", name: "Uma Shah", initials: "US", status: "present" },
-  { id: "s22", name: "Vince Ross", initials: "VR", status: "present" },
-  { id: "s23", name: "Wendy Liu", initials: "WL", status: "late" },
-  { id: "s24", name: "Xavier Cruz", initials: "XC", status: "present" },
-];
-
 export default function AttendancePage() {
-  const [seats, setSeats] = useState<Seat[]>(initialSeats);
+  const params = useParams();
+  const router = useRouter();
+  const classId = params.id as string;
+  
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [students, setStudents] = useState<Student[]>([]);
+  const [classDetails, setClassDetails] = useState<ClassDetails | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
+  useEffect(() => {
+    fetchClassData();
+  }, [classId]);
+
+  const fetchClassData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      // Fetch class details with students
+      const response = await api.get<ClassDetails>(endpoints.teacher.students(classId));
+      setClassDetails(response);
+      
+      // Initialize students with 'present' status by default
+      if (response.students) {
+        setStudents(response.students.map(s => ({ ...s, status: "present" })));
+      }
+    } catch (err) {
+      console.error("Failed to fetch class data:", err);
+      setError("Failed to load class data. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const toggleStatus = useCallback((id: string) => {
-    setSeats((prev) =>
-      prev.map((seat) => {
-        if (seat.id !== id) return seat;
-        const idx = statusCycle.indexOf(seat.status);
-        return { ...seat, status: statusCycle[(idx + 1) % statusCycle.length] };
+    setStudents((prev) =>
+      prev.map((student) => {
+        if (student.id !== id) return student;
+        const idx = statusCycle.indexOf(student.status);
+        return { ...student, status: statusCycle[(idx + 1) % statusCycle.length] };
       })
     );
   }, []);
 
   const markAllPresent = useCallback(() => {
-    setSeats((prev) => prev.map((seat) => ({ ...seat, status: "present" as Status })));
+    setStudents((prev) => prev.map((student) => ({ ...student, status: "present" as Status })));
   }, []);
 
-  const counts = seats.reduce(
+  const handleSubmit = async () => {
+    try {
+      setSaving(true);
+      
+      const attendanceData = {
+        classId,
+        date: new Date().toISOString().split("T")[0],
+        students: students.map(s => ({ studentId: s.id, status: s.status })),
+      };
+      
+      await api.post("/teacher/attendance", attendanceData);
+      setSubmitted(true);
+    } catch (err) {
+      console.error("Failed to submit attendance:", err);
+      setError("Failed to submit attendance. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const counts = students.reduce(
     (acc, s) => {
       acc[s.status]++;
       return acc;
@@ -84,13 +125,38 @@ export default function AttendancePage() {
     { present: 0, absent: 0, late: 0, excused: 0 } as Record<Status, number>
   );
 
+  if (loading) {
+    return <AttendanceSkeleton />;
+  }
+
+  if (error) {
+    return (
+      <div className="p-6">
+        <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+        <Button onClick={fetchClassData} className="mt-4">
+          Retry
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-gray-900">Attendance</h1>
-          <p className="text-sm text-gray-500">Grade 10-A Science • {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</p>
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" onClick={() => router.push("/teacher")}>
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div>
+            <h1 className="text-xl font-bold text-gray-900">Attendance</h1>
+            <p className="text-sm text-gray-500">
+              {classDetails?.name || "Class"} • {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+            </p>
+          </div>
         </div>
         <div className="flex gap-2">
           <Button
@@ -102,12 +168,12 @@ export default function AttendancePage() {
             Mark All Present
           </Button>
           <Button
-            onClick={() => setSubmitted(true)}
-            disabled={submitted}
+            onClick={handleSubmit}
+            disabled={submitted || saving}
             className="rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-sm"
           >
             <Save className="mr-1.5 h-4 w-4" />
-            {submitted ? "Submitted ✓" : "Submit Attendance"}
+            {saving ? "Saving..." : submitted ? "Submitted ✓" : "Submit Attendance"}
           </Button>
         </div>
       </div>
@@ -137,23 +203,24 @@ export default function AttendancePage() {
           <div className="flex items-center gap-2">
             <Users className="h-4 w-4 text-emerald-600" />
             <CardTitle className="text-base font-semibold text-gray-900">Seating Chart</CardTitle>
+            <Badge variant="secondary">{students.length} students</Badge>
           </div>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-4 gap-3 sm:grid-cols-6">
-            {seats.map((seat) => {
-              const cfg = statusConfig[seat.status];
+            {students.map((student) => {
+              const cfg = statusConfig[student.status];
               return (
                 <button
-                  key={seat.id}
-                  onClick={() => toggleStatus(seat.id)}
+                  key={student.id}
+                  onClick={() => toggleStatus(student.id)}
                   className={`flex flex-col items-center gap-1 rounded-xl border-2 p-3 transition-all hover:shadow-md ${cfg.bg} ${cfg.border}`}
                 >
                   <div className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold ${cfg.bg} ${cfg.text}`}>
-                    {seat.initials}
+                    {student.initials}
                   </div>
                   <span className={`text-xs font-medium leading-tight text-center ${cfg.text}`}>
-                    {seat.name.split(" ")[0]}
+                    {student.name.split(" ")[0]}
                   </span>
                   <cfg.icon className={`h-3.5 w-3.5 ${cfg.text}`} />
                 </button>
@@ -177,6 +244,24 @@ export default function AttendancePage() {
           );
         })}
       </div>
+    </div>
+  );
+}
+
+function AttendanceSkeleton() {
+  return (
+    <div className="space-y-4 p-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <Skeleton className="h-8 w-48 mb-2" />
+          <Skeleton className="h-4 w-32" />
+        </div>
+        <div className="flex gap-2">
+          <Skeleton className="h-10 w-32" />
+          <Skeleton className="h-10 w-36" />
+        </div>
+      </div>
+      <Skeleton className="h-96" />
     </div>
   );
 }

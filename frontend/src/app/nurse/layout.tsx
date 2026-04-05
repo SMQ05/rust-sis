@@ -1,9 +1,24 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { FeatureProvider } from "@/contexts/FeatureContext";
+
 export default function NurseLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
+    const pathname = usePathname();
+
+    // Don't show sidebar on login page
+    const isLoginPage = pathname?.includes("/login");
+
+    if (isLoginPage) {
+        return <>{children}</>;
+    }
+
     return (
+        <FeatureProvider>
         <div className="flex h-screen bg-slate-50 flex-col md:flex-row text-slate-900 font-sans">
             {/* Sidebar Focus: Clean, Medical White with subtle borders */}
             <aside className="w-full md:w-64 bg-white border-r border-slate-200 flex flex-col hidden md:flex shadow-sm z-10">
@@ -73,5 +88,6 @@ export default function NurseLayout({
                 </div>
             </main>
         </div>
+        </FeatureProvider>
     );
 }

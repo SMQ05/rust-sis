@@ -1,0 +1,95 @@
+# SIS Full Stack - Backend + Frontend + Database
+# Usage: docker compose -f docker-compose.full.yml up -d --build
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sis-postgres
+    environment:
+      POSTGRES_USER: sis_user
+      POSTGRES_PASSWORD: sis_local_password
+      POSTGRES_DB: sis_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/seed_demo.sql:/docker-entrypoint-initdb.d/seed_demo.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sis_user -d sis_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: sis-redis
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: sis-backend
+    ports:
+      - "8080:8080"
+    environment:
+      - DATABASE_URL=postgres://sis_user:sis_local_password@postgres:5432/sis_db
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=your-super-secret-jwt-key-change-in-production
+      - RUST_LOG=info,sis_backend=debug
+      - PORT=8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend/config:/app/config:ro
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sis-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8080/api/v1
+      - NEXT_PUBLIC_WS_URL=ws://localhost:8080/ws/live
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  whatsapp-gateway:
+    build: ./whatsapp-gateway
+    container_name: sis-whatsapp-gateway
+    ports:
+      - "3002:3002"
+    environment:
+      - DATABASE_URL=postgres://sis_user:sis_local_password@postgres:5432/sis_db
+      - WHATSAPP_GATEWAY_API_KEY=${WHATSAPP_GATEWAY_API_KEY}
+      - PORT=3002
+    volumes:
+      - whatsapp_sessions:/app/sessions
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  whatsapp_sessions:

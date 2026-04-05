@@ -1,10 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTeacherAuth } from "@/stores/teacher-auth";
 
 export default function TeacherLoginPage() {
+  return (
+    <Suspense>
+      <TeacherLoginForm />
+    </Suspense>
+  );
+}
+
+function TeacherLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const login = useTeacherAuth((s) => s.login);

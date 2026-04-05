@@ -1,0 +1,1050 @@
+/**
+ * InfixEdu Theme for Kynex School Management System
+ * ================================================
+ * A comprehensive CSS theme based on InfixEdu design patterns
+ */
+
+/* ============================================
+   CSS VARIABLES
+   ============================================ */
+:root {
+  /* Core Colors */
+  --infix-body-bg: #f5f5f5;
+  --infix-card-bg: #ffffff;
+  --infix-border-color: #e5e5e5;
+  
+  /* Text Colors */
+  --infix-text-primary: #415094;
+  --infix-text-secondary: #828bb2;
+  --infix-text-muted: #a0a0a0;
+  --infix-text-white: #ffffff;
+  
+  /* Primary Gradient (Purple) */
+  --infix-primary-gradient: linear-gradient(135deg, #7c32ff 0%, #c738d8 100%);
+  --infix-primary-start: #7c32ff;
+  --infix-primary-end: #c738d8;
+  
+  /* Success Gradient (Green) */
+  --infix-success-gradient: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+  --infix-success-start: #4caf50;
+  --infix-success-end: #45a049;
+  
+  /* Danger/Error Gradient */
+  --infix-danger-gradient: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+  --infix-danger-start: #f44336;
+  --infix-danger-end: #d32f2f;
+  
+  /* Warning Gradient */
+  --infix-warning-gradient: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+  --infix-warning-start: #ff9800;
+  --infix-warning-end: #f57c00;
+  
+  /* Info Gradient */
+  --infix-info-gradient: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+  --infix-info-start: #2196f3;
+  --infix-info-end: #1976d2;
+  
+  /* Sidebar */
+  --infix-sidebar-width: 270px;
+  --infix-sidebar-collapsed-width: 80px;
+  --infix-sidebar-bg: #ffffff;
+  --infix-sidebar-active-bg: rgba(124, 50, 255, 0.08);
+  --infix-sidebar-active-border: #7c32ff;
+  
+  /* Shadows */
+  --infix-shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.04);
+  --infix-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --infix-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+  
+  /* Border Radius */
+  --infix-radius-sm: 4px;
+  --infix-radius-md: 6px;
+  --infix-radius-lg: 8px;
+  --infix-radius-xl: 12px;
+  
+  /* Transitions */
+  --infix-transition-fast: 150ms ease;
+  --infix-transition-normal: 250ms ease;
+  --infix-transition-slow: 350ms ease;
+}
+
+/* ============================================
+   BASE STYLES
+   ============================================ */
+.infix-body {
+  background-color: var(--infix-body-bg);
+  color: var(--infix-text-primary);
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ============================================
+   TYPOGRAPHY
+   ============================================ */
+.infix-title {
+  color: var(--infix-text-primary);
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.infix-subtitle {
+  color: var(--infix-text-secondary);
+  font-size: 13px;
+}
+
+.infix-text-primary {
+  color: var(--infix-text-primary);
+}
+
+.infix-text-secondary {
+  color: var(--infix-text-secondary);
+}
+
+/* ============================================
+   SIDEBAR STYLES
+   ============================================ */
+.infix-sidebar {
+  width: var(--infix-sidebar-width);
+  background: var(--infix-sidebar-bg);
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+  box-shadow: var(--infix-shadow-md);
+  display: flex;
+  flex-direction: column;
+  transition: width var(--infix-transition-normal);
+  overflow-x: hidden;
+}
+
+.infix-sidebar.collapsed {
+  width: var(--infix-sidebar-collapsed-width);
+}
+
+.infix-sidebar-logo {
+  padding: 20px;
+  border-bottom: 1px solid var(--infix-border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 70px;
+}
+
+.infix-sidebar-logo img {
+  max-width: 100%;
+  height: auto;
+}
+
+.infix-sidebar-menu {
+  flex: 1;
+  overflow-y: auto;
+  padding: 15px 0;
+}
+
+.infix-sidebar-menu::-webkit-scrollbar {
+  width: 4px;
+}
+
+.infix-sidebar-menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.infix-sidebar-menu::-webkit-scrollbar-thumb {
+  background: rgba(124, 50, 255, 0.2);
+  border-radius: 2px;
+}
+
+/* Sidebar Menu Item */
+.infix-menu-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  color: var(--infix-text-secondary);
+  text-decoration: none;
+  transition: all var(--infix-transition-fast);
+  position: relative;
+  cursor: pointer;
+  border: none;
+  background: none;
+  width: 100%;
+  font-size: 14px;
+  text-align: left;
+}
+
+.infix-menu-item:hover {
+  color: var(--infix-primary-start);
+  background: var(--infix-sidebar-active-bg);
+}
+
+.infix-menu-item.active {
+  color: var(--infix-primary-start);
+  background: var(--infix-sidebar-active-bg);
+}
+
+.infix-menu-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--infix-primary-gradient);
+  border-radius: 0 4px 4px 0;
+}
+
+.infix-menu-item .icon {
+  width: 24px;
+  height: 24px;
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.infix-menu-item .text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Submenu */
+.infix-submenu {
+  overflow: hidden;
+  transition: max-height var(--infix-transition-normal);
+}
+
+.infix-submenu.closed {
+  max-height: 0;
+}
+
+.infix-submenu.open {
+  max-height: 500px;
+}
+
+.infix-submenu .infix-menu-item {
+  padding-left: 56px;
+  font-size: 13px;
+}
+
+.infix-menu-arrow {
+  margin-left: auto;
+  transition: transform var(--infix-transition-fast);
+}
+
+.infix-menu-arrow.open {
+  transform: rotate(90deg);
+}
+
+/* ============================================
+   MAIN CONTENT
+   ============================================ */
+.infix-main {
+  margin-left: var(--infix-sidebar-width);
+  min-height: 100vh;
+  background: var(--infix-body-bg);
+  transition: margin-left var(--infix-transition-normal);
+}
+
+.infix-main.expanded {
+  margin-left: var(--infix-sidebar-collapsed-width);
+}
+
+/* ============================================
+   TOPBAR
+   ============================================ */
+.infix-topbar {
+  background: var(--infix-card-bg);
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 25px;
+  box-shadow: var(--infix-shadow-sm);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.infix-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.infix-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.infx-menu-toggle {
+  background: none;
+  border: none;
+  color: var(--infix-text-secondary);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: var(--infix-radius-sm);
+  transition: all var(--infix-transition-fast);
+}
+
+.infx-menu-toggle:hover {
+  background: var(--infix-body-bg);
+  color: var(--infix-primary-start);
+}
+
+/* Topbar Icons */
+.infix-topbar-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--infix-text-secondary);
+  cursor: pointer;
+  transition: all var(--infix-transition-fast);
+  position: relative;
+}
+
+.infix-topbar-icon:hover {
+  background: var(--infix-body-bg);
+  color: var(--infix-primary-start);
+}
+
+.infix-notification-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  background: var(--infix-danger-start);
+  border-radius: 50%;
+}
+
+/* User Profile */
+.infix-user-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: var(--infix-radius-md);
+  transition: all var(--infix-transition-fast);
+}
+
+.infix-user-profile:hover {
+  background: var(--infix-body-bg);
+}
+
+.infix-user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--infix-primary-gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.infix-user-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.infix-user-name {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--infix-text-primary);
+}
+
+.infix-user-role {
+  font-size: 11px;
+  color: var(--infix-text-secondary);
+}
+
+/* ============================================
+   BREADCRUMB
+   ============================================ */
+.infix-breadcrumb {
+  background: var(--infix-card-bg);
+  padding: 20px 25px;
+  margin-bottom: 25px;
+  border-radius: var(--infix-radius-lg);
+  box-shadow: var(--infix-shadow-sm);
+}
+
+.infix-breadcrumb-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--infix-text-primary);
+  margin-bottom: 8px;
+}
+
+.infix-breadcrumb-path {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.infix-breadcrumb-item {
+  color: var(--infix-text-secondary);
+  text-decoration: none;
+  transition: color var(--infix-transition-fast);
+}
+
+.infix-breadcrumb-item:hover {
+  color: var(--infix-primary-start);
+}
+
+.infix-breadcrumb-item.active {
+  color: var(--infix-primary-start);
+}
+
+.infix-breadcrumb-separator {
+  color: var(--infix-text-secondary);
+}
+
+/* ============================================
+   WHITE BOX / CARD
+   ============================================ */
+.infix-white-box {
+  background: var(--infix-card-bg);
+  border-radius: var(--infix-radius-lg);
+  box-shadow: var(--infix-shadow-sm);
+  overflow: hidden;
+}
+
+.infix-white-box-header {
+  padding: 20px 25px;
+  border-bottom: 1px solid var(--infix-border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.infix-white-box-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--infix-text-primary);
+}
+
+.infix-white-box-body {
+  padding: 25px;
+}
+
+.infix-white-box-footer {
+  padding: 20px 25px;
+  border-top: 1px solid var(--infix-border-color);
+  background: #fafafa;
+}
+
+/* ============================================
+   FORM INPUTS
+   ============================================ */
+.infix-input-group {
+  margin-bottom: 20px;
+}
+
+.infix-input-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--infix-text-primary);
+  margin-bottom: 8px;
+}
+
+.infix-input-label .required {
+  color: var(--infix-danger-start);
+  margin-left: 3px;
+}
+
+.infix-input {
+  width: 100%;
+  height: 46px;
+  border: 1px solid #e0e0e0;
+  border-radius: var(--infix-radius-sm);
+  padding: 10px 15px;
+  font-size: 13px;
+  color: var(--infix-text-primary);
+  background: var(--infix-card-bg);
+  transition: all var(--infix-transition-fast);
+  outline: none;
+}
+
+.infix-input:hover {
+  border-color: #c0c0c0;
+}
+
+.infix-input:focus {
+  border-color: var(--infix-primary-start);
+  box-shadow: 0 0 0 3px rgba(124, 50, 255, 0.1);
+}
+
+.infix-input:disabled {
+  background: #f5f5f5;
+  cursor: not-allowed;
+  color: var(--infix-text-muted);
+}
+
+.infix-input.error {
+  border-color: var(--infix-danger-start);
+}
+
+.infix-input.error:focus {
+  box-shadow: 0 0 0 3px rgba(244, 67, 54, 0.1);
+}
+
+.infix-input::placeholder {
+  color: var(--infix-text-muted);
+}
+
+.infix-input-hint {
+  font-size: 12px;
+  color: var(--infix-text-secondary);
+  margin-top: 5px;
+}
+
+.infix-input-error {
+  font-size: 12px;
+  color: var(--infix-danger-start);
+  margin-top: 5px;
+}
+
+/* Textarea */
+.infix-textarea {
+  width: 100%;
+  min-height: 120px;
+  border: 1px solid #e0e0e0;
+  border-radius: var(--infix-radius-sm);
+  padding: 12px 15px;
+  font-size: 13px;
+  color: var(--infix-text-primary);
+  background: var(--infix-card-bg);
+  transition: all var(--infix-transition-fast);
+  outline: none;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.infix-textarea:hover {
+  border-color: #c0c0c0;
+}
+
+.infix-textarea:focus {
+  border-color: var(--infix-primary-start);
+  box-shadow: 0 0 0 3px rgba(124, 50, 255, 0.1);
+}
+
+/* Select */
+.infix-select-wrapper {
+  position: relative;
+}
+
+.infix-select-wrapper::after {
+  content: '';
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid var(--infix-text-secondary);
+  pointer-events: none;
+}
+
+.infix-select {
+  width: 100%;
+  height: 46px;
+  border: 1px solid #e0e0e0;
+  border-radius: var(--infix-radius-sm);
+  padding: 10px 40px 10px 15px;
+  font-size: 13px;
+  color: var(--infix-text-primary);
+  background: var(--infix-card-bg);
+  transition: all var(--infix-transition-fast);
+  outline: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.infix-select:hover {
+  border-color: #c0c0c0;
+}
+
+.infix-select:focus {
+  border-color: var(--infix-primary-start);
+  box-shadow: 0 0 0 3px rgba(124, 50, 255, 0.1);
+}
+
+/* Checkbox & Radio */
+.infix-checkbox-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.infix-checkbox {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #e0e0e0;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--infix-transition-fast);
+}
+
+.infix-checkbox.checked {
+  background: var(--infix-primary-gradient);
+  border-color: transparent;
+}
+
+.infix-checkbox-label {
+  font-size: 13px;
+  color: var(--infix-text-primary);
+}
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+.infix-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 25px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: var(--infix-radius-sm);
+  border: none;
+  cursor: pointer;
+  transition: all var(--infix-transition-fast);
+  outline: none;
+  white-space: nowrap;
+}
+
+.infix-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Primary Button (Purple) */
+.infix-btn-primary {
+  background: var(--infix-primary-gradient);
+  color: white;
+}
+
+.infix-btn-primary:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgba(124, 50, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+/* Success Button (Green) */
+.infix-btn-success {
+  background: var(--infix-success-gradient);
+  color: white;
+}
+
+.infix-btn-success:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+  transform: translateY(-1px);
+}
+
+/* Danger Button */
+.infix-btn-danger {
+  background: var(--infix-danger-gradient);
+  color: white;
+}
+
+.infix-btn-danger:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+  transform: translateY(-1px);
+}
+
+/* Secondary Button */
+.infix-btn-secondary {
+  background: #f5f5f5;
+  color: var(--infix-text-primary);
+  border: 1px solid #e0e0e0;
+}
+
+.infix-btn-secondary:hover:not(:disabled) {
+  background: #ebebeb;
+  border-color: #d0d0d0;
+}
+
+/* Outline Button */
+.infix-btn-outline {
+  background: transparent;
+  color: var(--infix-primary-start);
+  border: 1px solid var(--infix-primary-start);
+}
+
+.infix-btn-outline:hover:not(:disabled) {
+  background: var(--infix-primary-start);
+  color: white;
+}
+
+/* Small Button */
+.infix-btn-sm {
+  height: 36px;
+  padding: 0 15px;
+  font-size: 12px;
+}
+
+/* Large Button */
+.infix-btn-lg {
+  height: 54px;
+  padding: 0 35px;
+  font-size: 14px;
+}
+
+/* Icon Button */
+.infix-btn-icon {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+}
+
+/* Loading Button */
+.infix-btn-loading {
+  position: relative;
+  color: transparent !important;
+}
+
+.infix-btn-loading::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: infix-spin 0.8s linear infinite;
+}
+
+@keyframes infix-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================
+   TABS
+   ============================================ */
+.infix-tabs {
+  border-bottom: 1px solid var(--infix-border-color);
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.infix-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.infix-tab {
+  padding: 15px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--infix-text-secondary);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: all var(--infix-transition-fast);
+  white-space: nowrap;
+}
+
+.infix-tab:hover {
+  color: var(--infix-primary-start);
+}
+
+.infix-tab.active {
+  color: var(--infix-primary-start);
+  border-bottom-color: var(--infix-primary-start);
+}
+
+.infix-tab-content {
+  padding: 25px 0;
+}
+
+/* ============================================
+   DATA TABLE
+   ============================================ */
+.infix-table-wrapper {
+  overflow-x: auto;
+}
+
+.infix-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.infix-table thead {
+  background: #f8f9fa;
+}
+
+.infix-table th {
+  padding: 15px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--infix-text-primary);
+  border-bottom: 1px solid var(--infix-border-color);
+  white-space: nowrap;
+}
+
+.infix-table td {
+  padding: 15px;
+  border-bottom: 1px solid var(--infix-border-color);
+  color: var(--infix-text-primary);
+}
+
+.infix-table tbody tr:hover {
+  background: rgba(124, 50, 255, 0.02);
+}
+
+.infix-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Table Actions */
+.infix-table-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.infix-table-action {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--infix-radius-sm);
+  color: var(--infix-text-secondary);
+  cursor: pointer;
+  transition: all var(--infix-transition-fast);
+  border: none;
+  background: none;
+}
+
+.infix-table-action:hover {
+  background: var(--infix-body-bg);
+  color: var(--infix-primary-start);
+}
+
+.infix-table-action.delete:hover {
+  color: var(--infix-danger-start);
+}
+
+/* ============================================
+   GRID SYSTEM
+   ============================================ */
+.infix-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -10px;
+}
+
+.infix-col {
+  padding: 0 10px;
+  flex: 1;
+}
+
+.infix-col-1 { flex: 0 0 8.333333%; max-width: 8.333333%; }
+.infix-col-2 { flex: 0 0 16.666667%; max-width: 16.666667%; }
+.infix-col-3 { flex: 0 0 25%; max-width: 25%; }
+.infix-col-4 { flex: 0 0 33.333333%; max-width: 33.333333%; }
+.infix-col-5 { flex: 0 0 41.666667%; max-width: 41.666667%; }
+.infix-col-6 { flex: 0 0 50%; max-width: 50%; }
+.infix-col-7 { flex: 0 0 58.333333%; max-width: 58.333333%; }
+.infix-col-8 { flex: 0 0 66.666667%; max-width: 66.666667%; }
+.infix-col-9 { flex: 0 0 75%; max-width: 75%; }
+.infix-col-10 { flex: 0 0 83.333333%; max-width: 83.333333%; }
+.infix-col-11 { flex: 0 0 91.666667%; max-width: 91.666667%; }
+.infix-col-12 { flex: 0 0 100%; max-width: 100%; }
+
+@media (max-width: 991px) {
+  .infix-col-md-12 { flex: 0 0 100%; max-width: 100%; }
+  .infix-col-md-6 { flex: 0 0 50%; max-width: 50%; }
+}
+
+@media (max-width: 767px) {
+  .infix-col-sm-12 { flex: 0 0 100%; max-width: 100%; }
+  .infix-col-sm-6 { flex: 0 0 50%; max-width: 50%; }
+}
+
+/* ============================================
+   LOADING STATES
+   ============================================ */
+.infix-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.infix-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(124, 50, 255, 0.1);
+  border-top-color: var(--infix-primary-start);
+  border-radius: 50%;
+  animation: infix-spin 0.8s linear infinite;
+}
+
+.infix-skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: infix-skeleton 1.5s infinite;
+  border-radius: var(--infix-radius-sm);
+}
+
+@keyframes infix-skeleton {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ============================================
+   ALERTS / TOASTS
+   ============================================ */
+.infix-alert {
+  padding: 15px 20px;
+  border-radius: var(--infix-radius-md);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.infix-alert-success {
+  background: rgba(76, 175, 80, 0.1);
+  border: 1px solid rgba(76, 175, 80, 0.2);
+  color: var(--infix-success-end);
+}
+
+.infix-alert-error {
+  background: rgba(244, 67, 54, 0.1);
+  border: 1px solid rgba(244, 67, 54, 0.2);
+  color: var(--infix-danger-end);
+}
+
+.infix-alert-warning {
+  background: rgba(255, 152, 0, 0.1);
+  border: 1px solid rgba(255, 152, 0, 0.2);
+  color: var(--infix-warning-end);
+}
+
+.infix-alert-info {
+  background: rgba(33, 150, 243, 0.1);
+  border: 1px solid rgba(33, 150, 243, 0.2);
+  color: var(--infix-info-end);
+}
+
+/* ============================================
+   STATUS BADGES
+   ============================================ */
+.infix-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 20px;
+}
+
+.infix-badge-success {
+  background: rgba(76, 175, 80, 0.1);
+  color: var(--infix-success-end);
+}
+
+.infix-badge-danger {
+  background: rgba(244, 67, 54, 0.1);
+  color: var(--infix-danger-end);
+}
+
+.infix-badge-warning {
+  background: rgba(255, 152, 0, 0.1);
+  color: var(--infix-warning-end);
+}
+
+.infix-badge-info {
+  background: rgba(33, 150, 243, 0.1);
+  color: var(--infix-info-end);
+}
+
+/* ============================================
+   SECTION TITLE
+   ============================================ */
+.infix-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--infix-text-primary);
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--infix-border-color);
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 991px) {
+  .infix-sidebar {
+    transform: translateX(-100%);
+  }
+  
+  .infix-sidebar.open {
+    transform: translateX(0);
+  }
+  
+  .infix-main {
+    margin-left: 0;
+  }
+  
+  .infix-main.expanded {
+    margin-left: 0;
+  }
+}
+
+/* ============================================
+   UTILITIES
+   ============================================ */
+.infix-mb-0 { margin-bottom: 0; }
+.infix-mb-1 { margin-bottom: 5px; }
+.infix-mb-2 { margin-bottom: 10px; }
+.infix-mb-3 { margin-bottom: 15px; }
+.infix-mb-4 { margin-bottom: 20px; }
+.infix-mb-5 { margin-bottom: 25px; }
+
+.infix-mt-0 { margin-top: 0; }
+.infix-mt-1 { margin-top: 5px; }
+.infix-mt-2 { margin-top: 10px; }
+.infix-mt-3 { margin-top: 15px; }
+.infix-mt-4 { margin-top: 20px; }
+.infix-mt-5 { margin-top: 25px; }
+
+.infix-p-0 { padding: 0; }
+.infix-p-1 { padding: 5px; }
+.infix-p-2 { padding: 10px; }
+.infix-p-3 { padding: 15px; }
+.infix-p-4 { padding: 20px; }
+.infix-p-5 { padding: 25px; }
+
+.infix-d-flex { display: flex; }
+.infix-justify-between { justify-content: space-between; }
+.infix-align-center { align-items: center; }
+.inflex-gap-2 { gap: 10px; }
+.inflex-gap-3 { gap: 15px; }

@@ -1,0 +1,42 @@
+# Kynex SIS Backend Dockerfile
+FROM rust:1.75-slim as builder
+
+WORKDIR /app
+
+# Install dependencies
+RUN apt-get update && apt-get install -y \
+    pkg-config \
+    libssl-dev \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy source code
+COPY backend/Cargo.toml backend/Cargo.lock ./backend/
+COPY backend/src ./backend/src
+COPY backend/migrations ./backend/migrations
+
+# Build release binary
+WORKDIR /app/backend
+RUN cargo build --release
+
+# Runtime stage
+FROM debian:bookworm-slim
+
+WORKDIR /app
+
+# Install runtime dependencies
+RUN apt-get update && apt-get install -y \
+    libssl3 \
+    libpq5 \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy binary
+COPY --from=builder /app/backend/target/release/sis-server /usr/local/bin/
+
+# Copy migrations
+COPY backend/migrations /app/migrations
+
+EXPOSE 8080
+
+CMD ["sis-server"]

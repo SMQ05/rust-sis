@@ -1,8 +1,9 @@
 "use client";
 
 import { Sidebar } from "@/components/layout/sidebar";
-import { TopBar } from "@/components/layout/topbar";
+import { Topbar } from "@/components/layout/topbar";
 import { RoleGuard } from "@/components/auth/role-guard";
+import { FeatureProvider } from "@/contexts/FeatureContext";
 
 export default function DashboardLayout({
   children,
@@ -11,15 +12,17 @@ export default function DashboardLayout({
 }) {
   return (
     <RoleGuard>
-      <div className="flex h-screen overflow-hidden">
-        <Sidebar />
-        <div className="flex flex-col flex-1 overflow-hidden">
-          <TopBar />
-          <main className="flex-1 overflow-y-auto bg-slate-50 p-6">
-            {children}
-          </main>
+      <FeatureProvider>
+        <div className="flex h-screen overflow-hidden">
+          <Sidebar />
+          <div className="flex flex-col flex-1 overflow-hidden">
+            <Topbar />
+            <main className="flex-1 overflow-y-auto bg-slate-50 p-6">
+              {children}
+            </main>
+          </div>
         </div>
-      </div>
+      </FeatureProvider>
     </RoleGuard>
   );
 }

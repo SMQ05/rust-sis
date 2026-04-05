@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { Loader2, Search, Download } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -14,58 +14,106 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Search, Download, Filter } from "lucide-react";
+import { saasOwnerApi } from "@/lib/api";
 
-const mockAuditLogs = [
-  { id: "AL-001", timestamp: "2025-02-25 17:15:32", actor: "ops@sis.com", action: "tenant.create", tenant: "Al-Hilal Academy", target: "T-249", ip: "203.0.113.42", detail: "New tenant created" },
-  { id: "AL-002", timestamp: "2025-02-25 17:10:18", actor: "ops@sis.com", action: "subscription.upgrade", tenant: "Oxford Grammar", target: "SUB-001", ip: "203.0.113.42", detail: "Starter → Professional" },
-  { id: "AL-003", timestamp: "2025-02-25 16:45:00", actor: "ops@sis.com", action: "impersonation.start", tenant: "Oxford Grammar", target: "admin@oxford.edu", ip: "203.0.113.42", detail: "Support ticket #4521" },
-  { id: "AL-004", timestamp: "2025-02-25 16:30:11", actor: "system", action: "payment.failed", tenant: "Green Valley", target: "INV-892", ip: "—", detail: "Card declined" },
-  { id: "AL-005", timestamp: "2025-02-25 15:20:44", actor: "ops@sis.com", action: "feature_flag.toggle", tenant: "—", target: "ai_scheduler", ip: "203.0.113.42", detail: "Enabled for Enterprise" },
-  { id: "AL-006", timestamp: "2025-02-25 14:05:33", actor: "ops@sis.com", action: "tenant.suspend", tenant: "Test School", target: "T-006", ip: "203.0.113.42", detail: "Non-payment (30d overdue)" },
-  { id: "AL-007", timestamp: "2025-02-25 12:00:00", actor: "system", action: "backup.complete", tenant: "—", target: "db_primary", ip: "—", detail: "Daily backup completed" },
-  { id: "AL-008", timestamp: "2025-02-25 11:30:15", actor: "support@sis.com", action: "user.password_reset", tenant: "Sunrise Academy", target: "admin@sunrise.edu", ip: "198.51.100.7", detail: "Admin requested reset" },
-];
+interface AuditLog {
+  id: string;
+  action?: string;
+  event_type?: string;
+  actor_email?: string;
+  actor_id?: string;
+  resource_type?: string;
+  resource_id?: string;
+  details?: string;
+  description?: string;
+  severity?: string;
+  ip_address?: string;
+  created_at?: string;
+  createdAt?: string;
+}
 
-const actionColors: Record<string, string> = {
-  "tenant.create": "bg-green-500/20 text-green-400",
-  "subscription.upgrade": "bg-blue-500/20 text-blue-400",
-  "impersonation.start": "bg-amber-500/20 text-amber-400",
-  "payment.failed": "bg-red-500/20 text-red-400",
-  "feature_flag.toggle": "bg-purple-500/20 text-purple-400",
-  "tenant.suspend": "bg-red-500/20 text-red-400",
-  "backup.complete": "bg-gray-500/20 text-gray-400",
-  "user.password_reset": "bg-cyan-500/20 text-cyan-400",
+const severityBadge: Record<string, string> = {
+  info: "bg-blue-500/10 text-blue-400 border-blue-500/30",
+  warning: "bg-yellow-500/10 text-yellow-400 border-yellow-500/30",
+  error: "bg-red-500/10 text-red-400 border-red-500/30",
+  critical: "bg-red-500/10 text-red-400 border-red-500/30",
+  low: "bg-gray-500/10 text-gray-400 border-gray-500/30",
+  medium: "bg-yellow-500/10 text-yellow-400 border-yellow-500/30",
+  high: "bg-orange-500/10 text-orange-400 border-orange-500/30",
 };
 
 export default function AuditLogsPage() {
+  const [logs, setLogs] = useState<AuditLog[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [actionFilter, setActionFilter] = useState("all");
+  const [severityFilter, setSeverityFilter] = useState("all");
 
-  const filtered = mockAuditLogs.filter((log) => {
+  useEffect(() => {
+    fetchLogs();
+  }, []);
+
+  const fetchLogs = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await saasOwnerApi.getAuditLogs({ perPage: 100 });
+      const items = ((data as unknown as Record<string, unknown>)?.items || (data as unknown as Record<string, unknown>)?.logs || []) as AuditLog[];
+      setLogs(items);
+    } catch (err) {
+      console.error("Failed to fetch audit logs:", err);
+      setError("Failed to load audit logs.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filtered = logs.filter((log) => {
     const matchesSearch =
-      log.actor.toLowerCase().includes(search.toLowerCase()) ||
-      log.detail.toLowerCase().includes(search.toLowerCase()) ||
-      log.tenant.toLowerCase().includes(search.toLowerCase());
-    const matchesAction = actionFilter === "all" || log.action.startsWith(actionFilter);
-    return matchesSearch && matchesAction;
+      !search ||
+      log.action?.toLowerCase().includes(search.toLowerCase()) ||
+      log.event_type?.toLowerCase().includes(search.toLowerCase()) ||
+      log.actor_email?.toLowerCase().includes(search.toLowerCase()) ||
+      log.details?.toLowerCase().includes(search.toLowerCase());
+    const matchesSeverity = severityFilter === "all" || log.severity === severityFilter;
+    return matchesSearch && matchesSeverity;
   });
+
+  const handleExport = () => {
+    const csv = [
+      ["ID", "Action", "Actor", "Severity", "Details", "Date"].join(","),
+      ...filtered.map((log) =>
+        [
+          log.id,
+          log.action || log.event_type || "",
+          log.actor_email || log.actor_id || "",
+          log.severity || "",
+          `"${(log.details || log.description || "").replace(/"/g, '""')}"`,
+          log.created_at || log.createdAt || "",
+        ].join(",")
+      ),
+    ].join("\n");
+
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `audit-logs-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-white">Audit Logs</h1>
-          <p className="text-gray-400 mt-1">Complete record of all administrative actions.</p>
+          <p className="text-gray-400 mt-1">Track all system activities and changes.</p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="border-gray-700 text-gray-300 hover:bg-gray-800">
-            <Download className="h-3 w-3 mr-1" /> Export CSV
-          </Button>
-          <Button variant="outline" size="sm" className="border-gray-700 text-gray-300 hover:bg-gray-800">
-            <Download className="h-3 w-3 mr-1" /> Export JSON
-          </Button>
-        </div>
+        <Button onClick={handleExport} className="bg-blue-600 hover:bg-blue-700 text-white">
+          <Download className="h-4 w-4 mr-2" />
+          Export CSV
+        </Button>
       </div>
 
       <Card className="border-gray-800 bg-[#0d0d14]">
@@ -77,54 +125,78 @@ export default function AuditLogsPage() {
                 placeholder="Search logs..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-9 border-gray-700 bg-gray-900 text-gray-100 placeholder:text-gray-600"
+                className="pl-10 bg-gray-800/50 border-gray-700 text-white placeholder:text-gray-500"
               />
             </div>
-            <Select
-              value={actionFilter}
-              onChange={(e) => setActionFilter(e.target.value)}
-              className="w-48 border-gray-700 bg-gray-900 text-gray-300"
+            <select
+              value={severityFilter}
+              onChange={(e) => setSeverityFilter(e.target.value)}
+              className="bg-gray-800/50 border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-300 focus:ring-blue-500 focus:border-blue-500"
             >
-              <option value="all">All Actions</option>
-              <option value="tenant">Tenant</option>
-              <option value="subscription">Subscription</option>
-              <option value="impersonation">Impersonation</option>
-              <option value="payment">Payment</option>
-              <option value="feature_flag">Feature Flags</option>
-              <option value="user">User</option>
-              <option value="backup">System</option>
-            </Select>
+              <option value="all">All Severity</option>
+              <option value="info">Info</option>
+              <option value="warning">Warning</option>
+              <option value="error">Error</option>
+              <option value="critical">Critical</option>
+            </select>
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow className="border-gray-800 hover:bg-transparent">
-                <TableHead className="text-gray-500">Timestamp</TableHead>
-                <TableHead className="text-gray-500">Actor</TableHead>
-                <TableHead className="text-gray-500">Action</TableHead>
-                <TableHead className="text-gray-500">Tenant</TableHead>
-                <TableHead className="text-gray-500">Detail</TableHead>
-                <TableHead className="text-gray-500">IP</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.map((log) => (
-                <TableRow key={log.id} className="border-gray-800 hover:bg-gray-800/30">
-                  <TableCell className="text-gray-500 text-xs font-mono whitespace-nowrap">{log.timestamp}</TableCell>
-                  <TableCell className="text-gray-300 text-sm">{log.actor}</TableCell>
-                  <TableCell>
-                    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${actionColors[log.action] || "bg-gray-500/20 text-gray-400"}`}>
-                      {log.action}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-gray-400 text-sm">{log.tenant}</TableCell>
-                  <TableCell className="text-gray-400 text-sm max-w-48 truncate">{log.detail}</TableCell>
-                  <TableCell className="text-gray-600 text-xs font-mono">{log.ip}</TableCell>
+          {loading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="h-6 w-6 animate-spin text-blue-500" />
+              <span className="ml-2 text-gray-400">Loading audit logs...</span>
+            </div>
+          ) : error ? (
+            <div className="text-center py-12">
+              <p className="text-red-400 mb-3">{error}</p>
+              <Button onClick={fetchLogs} variant="outline" className="text-white border-gray-600">Retry</Button>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow className="border-gray-800 hover:bg-transparent">
+                  <TableHead className="text-gray-500">Action</TableHead>
+                  <TableHead className="text-gray-500">Actor</TableHead>
+                  <TableHead className="text-gray-500">Resource</TableHead>
+                  <TableHead className="text-gray-500">Severity</TableHead>
+                  <TableHead className="text-gray-500">Date</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {filtered.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center py-8 text-gray-500">
+                      {search || severityFilter !== "all" ? "No logs match your filters." : "No audit logs found."}
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  filtered.map((log) => (
+                    <TableRow key={log.id} className="border-gray-800 hover:bg-gray-800/30">
+                      <TableCell>
+                        <p className="font-medium text-white">{log.action || log.event_type || "—"}</p>
+                        <p className="text-xs text-gray-500 truncate max-w-xs">{log.details || log.description || "—"}</p>
+                      </TableCell>
+                      <TableCell className="text-gray-300">
+                        {log.actor_email || log.actor_id || "System"}
+                      </TableCell>
+                      <TableCell className="text-gray-400 text-sm">
+                        {log.resource_type ? `${log.resource_type}${log.resource_id ? ` #${log.resource_id}` : ""}` : "—"}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={severityBadge[log.severity || "info"] || severityBadge.info}>
+                          {log.severity || "info"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-gray-400 text-sm whitespace-nowrap">
+                        {new Date(log.created_at || log.createdAt || "").toLocaleString()}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
     </div>

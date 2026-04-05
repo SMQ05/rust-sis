@@ -1,345 +1,470 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { useRouter } from "next/navigation";
+import { api, endpoints } from "@/lib/api/client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
-  ClipboardCheck,
   AlertTriangle,
-  MessageSquare,
-  PenLine,
-  Megaphone,
-  Users,
   BookOpen,
+  Calendar,
+  CheckCircle,
   Clock,
-  CheckCircle2,
-  XCircle,
+  FileText,
+  GraduationCap,
+  MessageSquare,
+  Users,
+  Bell,
   ArrowRight,
-  TrendingUp,
+  ClipboardList,
 } from "lucide-react";
-import {
-  PieChart,
-  Pie,
-  Cell,
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
 
-const attendanceData = [
-  { name: "Present", value: 22, color: "#059669" },
-  { name: "Absent", value: 3, color: "#dc2626" },
-  { name: "Late", value: 2, color: "#d97706" },
-  { name: "Excused", value: 1, color: "#2563eb" },
-];
+interface Class {
+  id: string;
+  name: string;
+  grade: string;
+  section: string;
+  subject: string;
+  studentCount: number;
+  schedule: string;
+  room: string;
+}
 
-const performanceData = [
-  { week: "W1", avg: 78 },
-  { week: "W2", avg: 74 },
-  { week: "W3", avg: 81 },
-  { week: "W4", avg: 79 },
-  { week: "W5", avg: 85 },
-  { week: "W6", avg: 82 },
-  { week: "W7", avg: 88 },
-  { week: "W8", avg: 86 },
-];
+interface PendingTask {
+  id: string;
+  type: "grading" | "attendance" | "homework" | "message";
+  title: string;
+  description: string;
+  deadline: string;
+  priority: "high" | "medium" | "low";
+}
 
-const gradingInbox = {
-  notGraded: [
-    { id: "1", title: "Lab Report #4", subject: "Science", count: 18, due: "Yesterday" },
-    { id: "2", title: "Worksheet Ch.7", subject: "Science", count: 24, due: "2 days ago" },
-  ],
-  inProgress: [
-    { id: "3", title: "Quiz 3", subject: "Science", count: 8, due: "3 days ago" },
-  ],
-  graded: [
-    { id: "4", title: "Midterm Exam", subject: "Science", count: 28, due: "Last week" },
-    { id: "5", title: "Lab Report #3", subject: "Science", count: 28, due: "Last week" },
-  ],
-};
+interface TodaySchedule {
+  id: string;
+  subject: string;
+  className: string;
+  startTime: string;
+  endTime: string;
+  room: string;
+  status: "completed" | "ongoing" | "upcoming";
+}
 
-const upcomingAssignments = [
-  { id: "1", title: "Lab Report #5", due: "Dec 20", type: "Lab", submitted: 5, total: 28 },
-  { id: "2", title: "Chapter 8 Quiz", due: "Dec 22", type: "Quiz", submitted: 0, total: 28 },
-  { id: "3", title: "Final Review", due: "Jan 5", type: "Homework", submitted: 0, total: 28 },
-  { id: "4", title: "Final Exam", due: "Jan 12", type: "Exam", submitted: 0, total: 28 },
-];
-
-const quickActions = [
-  { label: "Add Assignment", icon: PenLine, href: "/teacher/assignments/new", color: "bg-emerald-50 text-emerald-700" },
-  { label: "Send Announcement", icon: Megaphone, href: "/teacher/announcements/new", color: "bg-blue-50 text-blue-700" },
-  { label: "Message Parents", icon: Users, href: "/teacher/messages", color: "bg-purple-50 text-purple-700" },
-  { label: "Grade Submissions", icon: BookOpen, href: "/teacher/gradebook", color: "bg-amber-50 text-amber-700" },
-];
+interface DashboardData {
+  teacherName: string;
+  totalClasses: number;
+  totalStudents: number;
+  pendingGrading: number;
+  unreadMessages: number;
+  classes: Class[];
+  pendingTasks: PendingTask[];
+  todaySchedule: TodaySchedule[];
+  announcements: Array<{
+    id: string;
+    title: string;
+    content: string;
+    date: string;
+  }>;
+}
 
 export default function TeacherDashboardPage() {
-  const totalStudents = attendanceData.reduce((sum, d) => sum + d.value, 0);
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [data, setData] = useState<DashboardData | null>(null);
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  const fetchDashboardData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      const dashboardData = await api.get<DashboardData>(endpoints.teacher.dashboard);
+      setData(dashboardData);
+    } catch (err) {
+      console.error("Failed to fetch dashboard:", err);
+      setError("Failed to load dashboard data. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return <DashboardSkeleton />;
+  }
+
+  if (error) {
+    return (
+      <div className="p-6">
+        <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+        <Button onClick={fetchDashboardData} className="mt-4">
+          Retry
+        </Button>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="p-6">
+        <Alert>
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription>No data available</AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  const getTaskIcon = (type: string) => {
+    switch (type) {
+      case "grading":
+        return <ClipboardList className="w-5 h-5 text-amber-500" />;
+      case "attendance":
+        return <CheckCircle className="w-5 h-5 text-blue-500" />;
+      case "homework":
+        return <BookOpen className="w-5 h-5 text-purple-500" />;
+      case "message":
+        return <MessageSquare className="w-5 h-5 text-green-500" />;
+      default:
+        return <FileText className="w-5 h-5 text-slate-500" />;
+    }
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case "high":
+        return "bg-red-100 text-red-700 border-red-200";
+      case "medium":
+        return "bg-amber-100 text-amber-700 border-amber-200";
+      case "low":
+        return "bg-green-100 text-green-700 border-green-200";
+      default:
+        return "bg-slate-100 text-slate-700";
+    }
+  };
 
   return (
-    <div className="space-y-6">
-      {/* Quick Status Bar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-gray-900">My Classroom</h1>
-            <Badge className="bg-emerald-100 text-emerald-700 border-0">Live</Badge>
-          </div>
-          <p className="mt-0.5 text-sm text-gray-500">
-            Period 3 • Grade 10-A Science • Room 204
-          </p>
-        </div>
-        <Link
-          href="/teacher/class/current/attendance"
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-white font-semibold hover:bg-emerald-700 transition-colors shadow-sm"
-        >
-          <ClipboardCheck className="h-5 w-5" />
-          Take Attendance
-        </Link>
-      </div>
-
-      {/* Urgent Alerts */}
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <div className="flex flex-1 items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
-          <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0" />
-          <p className="text-sm font-medium text-amber-800">
-            3 submissions pending review
-          </p>
-          <Link href="/teacher/gradebook" className="ml-auto text-sm font-semibold text-amber-700 hover:underline whitespace-nowrap">
-            Review →
-          </Link>
-        </div>
-        <div className="flex flex-1 items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3">
-          <MessageSquare className="h-5 w-5 text-blue-600 shrink-0" />
-          <p className="text-sm font-medium text-blue-800">
-            Parent message from John&apos;s mom
-          </p>
-          <Link href="/teacher/messages" className="ml-auto text-sm font-semibold text-blue-700 hover:underline whitespace-nowrap">
-            Reply →
-          </Link>
-        </div>
-      </div>
-
-      {/* Attendance + Grading Row */}
-      <div className="grid gap-4 md:grid-cols-2">
-        {/* Today's Attendance */}
-        <Card className="border-0 shadow-sm">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base font-semibold text-gray-900">
-              Today&apos;s Attendance
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-6">
-              <div className="h-28 w-28 shrink-0">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={attendanceData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={30}
-                      outerRadius={50}
-                      dataKey="value"
-                      strokeWidth={2}
-                      stroke="#fff"
-                    >
-                      {attendanceData.map((entry) => (
-                        <Cell key={entry.name} fill={entry.color} />
-                      ))}
-                    </Pie>
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-              <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span className="text-gray-600">Present</span>
-                  <span className="ml-auto font-bold text-gray-900">22</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <XCircle className="h-4 w-4 text-red-500" />
-                  <span className="text-gray-600">Absent</span>
-                  <span className="ml-auto font-bold text-gray-900">3</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-amber-500" />
-                  <span className="text-gray-600">Late</span>
-                  <span className="ml-auto font-bold text-gray-900">2</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="h-4 w-4 rounded-full border-2 border-blue-500" />
-                  <span className="text-gray-600">Excused</span>
-                  <span className="ml-auto font-bold text-gray-900">1</span>
-                </div>
-                <div className="col-span-2 mt-1 border-t pt-1 text-xs text-gray-500">
-                  Total: {totalStudents} students
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Grading Inbox */}
-        <Card className="border-0 shadow-sm">
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base font-semibold text-gray-900">
-                Grading Inbox
-              </CardTitle>
-              <Link href="/teacher/gradebook" className="text-xs font-medium text-emerald-600 hover:underline">
-                View all
-              </Link>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-3 gap-3">
-              <div>
-                <p className="mb-2 text-xs font-semibold text-red-600 uppercase tracking-wide">Not Graded</p>
-                <div className="space-y-2">
-                  {gradingInbox.notGraded.map((item) => (
-                    <div key={item.id} className="rounded-lg border border-red-100 bg-red-50/50 p-2">
-                      <p className="text-xs font-medium text-gray-900 truncate">{item.title}</p>
-                      <p className="text-xs text-gray-500">{item.count} papers</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="mb-2 text-xs font-semibold text-amber-600 uppercase tracking-wide">In Progress</p>
-                <div className="space-y-2">
-                  {gradingInbox.inProgress.map((item) => (
-                    <div key={item.id} className="rounded-lg border border-amber-100 bg-amber-50/50 p-2">
-                      <p className="text-xs font-medium text-gray-900 truncate">{item.title}</p>
-                      <p className="text-xs text-gray-500">{item.count} left</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="mb-2 text-xs font-semibold text-emerald-600 uppercase tracking-wide">Graded</p>
-                <div className="space-y-2">
-                  {gradingInbox.graded.map((item) => (
-                    <div key={item.id} className="rounded-lg border border-emerald-100 bg-emerald-50/50 p-2">
-                      <p className="text-xs font-medium text-gray-900 truncate">{item.title}</p>
-                      <p className="text-xs text-gray-500">{item.count} done</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Upcoming Assignments */}
-      <Card className="border-0 shadow-sm">
-        <CardHeader className="pb-2">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b sticky top-0 z-30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-base font-semibold text-gray-900">
-              Upcoming Assignments
-            </CardTitle>
-            <Link href="/teacher/assignments" className="text-xs font-medium text-emerald-600 hover:underline flex items-center gap-1">
-              View all <ArrowRight className="h-3 w-3" />
-            </Link>
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900">Teacher Dashboard</h1>
+              <p className="text-sm text-slate-500">Welcome back, {data.teacherName}!</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <Button variant="ghost" size="icon" className="relative">
+                <Bell className="w-5 h-5" />
+                {data.unreadMessages > 0 && (
+                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
+                    {data.unreadMessages}
+                  </span>
+                )}
+              </Button>
+              <Button variant="outline" onClick={() => router.push("/teacher/messages")}>
+                <MessageSquare className="w-4 h-4 mr-2" />
+                Messages
+              </Button>
+            </div>
           </div>
-        </CardHeader>
-        <CardContent>
-          <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
-            {upcomingAssignments.map((a) => (
-              <div
-                key={a.id}
-                className="min-w-[180px] shrink-0 rounded-xl border border-gray-100 bg-white p-4 shadow-sm"
-              >
-                <Badge variant="outline" className="mb-2 text-xs">{a.type}</Badge>
-                <h4 className="text-sm font-semibold text-gray-900">{a.title}</h4>
-                <p className="mt-1 text-xs text-gray-500">Due: {a.due}</p>
-                <div className="mt-3 flex items-center justify-between text-xs">
-                  <span className="text-gray-500">{a.submitted}/{a.total} submitted</span>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Quick Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-200">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-blue-700 font-medium">My Classes</p>
+                  <p className="text-2xl font-bold text-blue-900">{data.totalClasses}</p>
                 </div>
-                <div className="mt-1.5 h-1.5 w-full rounded-full bg-gray-100">
-                  <div
-                    className="h-1.5 rounded-full bg-emerald-500"
-                    style={{ width: `${(a.submitted / a.total) * 100}%` }}
-                  />
-                </div>
+                <BookOpen className="w-8 h-8 text-blue-600" />
               </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+            </CardContent>
+          </Card>
 
-      {/* Performance Chart + Quick Actions */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card className="border-0 shadow-sm md:col-span-2">
-          <CardHeader className="pb-2">
-            <div className="flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-emerald-600" />
-              <CardTitle className="text-base font-semibold text-gray-900">
-                Class Performance
-              </CardTitle>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="h-52">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={performanceData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                  <XAxis dataKey="week" tick={{ fontSize: 12 }} stroke="#9ca3af" />
-                  <YAxis domain={[60, 100]} tick={{ fontSize: 12 }} stroke="#9ca3af" />
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: "8px",
-                      border: "1px solid #e5e7eb",
-                      fontSize: "12px",
-                    }}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="avg"
-                    name="Avg Score"
-                    stroke="#059669"
-                    strokeWidth={2.5}
-                    dot={{ r: 4, fill: "#059669" }}
-                    activeDot={{ r: 6 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
+          <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-green-200">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-green-700 font-medium">Total Students</p>
+                  <p className="text-2xl font-bold text-green-900">{data.totalStudents}</p>
+                </div>
+                <Users className="w-8 h-8 text-green-600" />
+              </div>
+            </CardContent>
+          </Card>
 
-        {/* Quick Actions */}
-        <Card className="border-0 shadow-sm">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base font-semibold text-gray-900">
-              Quick Actions
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 gap-2">
-              {quickActions.map((action) => (
-                <Link
-                  key={action.label}
-                  href={action.href}
-                  className={`flex flex-col items-center gap-2 rounded-xl p-4 text-center transition-colors hover:opacity-80 ${action.color}`}
-                >
-                  <action.icon className="h-5 w-5" />
-                  <span className="text-xs font-medium leading-tight">{action.label}</span>
+          <Card className="bg-gradient-to-br from-amber-50 to-orange-50 border-amber-200">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-amber-700 font-medium">Pending Grading</p>
+                  <p className="text-2xl font-bold text-amber-900">{data.pendingGrading}</p>
+                </div>
+                <ClipboardList className="w-8 h-8 text-amber-600" />
+              </div>
+              {data.pendingGrading > 0 && (
+                <p className="text-xs text-amber-600 mt-1">Needs attention</p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-purple-50 to-pink-50 border-purple-200">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-purple-700 font-medium">Messages</p>
+                  <p className="text-2xl font-bold text-purple-900">{data.unreadMessages}</p>
+                </div>
+                <MessageSquare className="w-8 h-8 text-purple-600" />
+              </div>
+              {data.unreadMessages > 0 && (
+                <p className="text-xs text-purple-600 mt-1">Unread</p>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        <Tabs defaultValue="schedule" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4 lg:w-[400px]">
+            <TabsTrigger value="schedule">Today's Schedule</TabsTrigger>
+            <TabsTrigger value="classes">My Classes</TabsTrigger>
+            <TabsTrigger value="tasks">Tasks</TabsTrigger>
+            <TabsTrigger value="announcements">Announcements</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="schedule" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Calendar className="w-5 h-5" />
+                  Today's Schedule
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {data.todaySchedule.length === 0 ? (
+                  <p className="text-slate-500 text-center py-8">No classes scheduled for today</p>
+                ) : (
+                  <div className="space-y-3">
+                    {data.todaySchedule.map((item) => (
+                      <div
+                        key={item.id}
+                        className={`flex items-center justify-between p-4 rounded-lg border ${
+                          item.status === "ongoing"
+                            ? "bg-green-50 border-green-200"
+                            : item.status === "completed"
+                            ? "bg-slate-50 border-slate-200"
+                            : "bg-white border-slate-200"
+                        }`}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className="text-center min-w-[60px]">
+                            <p className="text-sm font-semibold text-slate-900">{item.startTime}</p>
+                            <p className="text-xs text-slate-500">{item.endTime}</p>
+                          </div>
+                          <div>
+                            <p className="font-semibold text-slate-900">{item.subject}</p>
+                            <p className="text-sm text-slate-500">
+                              {item.className} • Room {item.room}
+                            </p>
+                          </div>
+                        </div>
+                        <Badge
+                          variant={item.status === "ongoing" ? "default" : "secondary"}
+                          className={
+                            item.status === "ongoing"
+                              ? "bg-green-100 text-green-800"
+                              : item.status === "completed"
+                              ? "bg-slate-100 text-slate-800"
+                              : ""
+                          }
+                        >
+                          {item.status === "ongoing" ? "In Progress" : item.status === "completed" ? "Completed" : "Upcoming"}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="classes" className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {data.classes.map((cls) => (
+                <Link key={cls.id} href={`/teacher/class/${cls.id}`}>
+                  <Card className="hover:border-blue-300 cursor-pointer transition-colors h-full">
+                    <CardContent className="p-5">
+                      <div className="flex items-start justify-between mb-3">
+                        <div>
+                          <h3 className="font-semibold text-slate-900">{cls.name}</h3>
+                          <p className="text-sm text-slate-500">{cls.grade} - {cls.section}</p>
+                        </div>
+                        <Badge variant="outline">{cls.subject}</Badge>
+                      </div>
+                      <div className="space-y-2 text-sm text-slate-600">
+                        <div className="flex items-center gap-2">
+                          <Users className="w-4 h-4" />
+                          <span>{cls.studentCount} students</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Clock className="w-4 h-4" />
+                          <span>{cls.schedule}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <BookOpen className="w-4 h-4" />
+                          <span>Room {cls.room}</span>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
                 </Link>
               ))}
             </div>
-          </CardContent>
-        </Card>
+          </TabsContent>
+
+          <TabsContent value="tasks" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center gap-2">
+                    <CheckCircle className="w-5 h-5" />
+                    Pending Tasks
+                  </CardTitle>
+                  <Badge variant="secondary">{data.pendingTasks.length} pending</Badge>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {data.pendingTasks.length === 0 ? (
+                  <div className="text-center py-8">
+                    <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-3" />
+                    <p className="text-slate-600 font-medium">All caught up!</p>
+                    <p className="text-sm text-slate-500">No pending tasks</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {data.pendingTasks.map((task) => (
+                      <div
+                        key={task.id}
+                        className="flex items-start gap-3 p-4 border rounded-lg hover:bg-slate-50 transition-colors"
+                      >
+                        <div className="mt-0.5">{getTaskIcon(task.type)}</div>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h4 className="font-semibold text-slate-900">{task.title}</h4>
+                            <Badge variant="outline" className={getPriorityColor(task.priority)}>
+                              {task.priority}
+                            </Badge>
+                          </div>
+                          <p className="text-sm text-slate-500">{task.description}</p>
+                          <p className="text-xs text-slate-400 mt-1">Due: {task.deadline}</p>
+                        </div>
+                        <Button size="sm" variant="outline">
+                          Action
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="announcements" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Bell className="w-5 h-5" />
+                  School Announcements
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {data.announcements.length === 0 ? (
+                  <p className="text-slate-500 text-center py-8">No announcements</p>
+                ) : (
+                  <div className="space-y-4">
+                    {data.announcements.map((announcement) => (
+                      <div key={announcement.id} className="p-4 bg-slate-50 rounded-lg">
+                        <h4 className="font-semibold text-slate-900">{announcement.title}</h4>
+                        <p className="text-sm text-slate-600 mt-1">{announcement.content}</p>
+                        <p className="text-xs text-slate-400 mt-2">
+                          Posted on {new Date(announcement.date).toLocaleDateString()}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+
+        {/* Quick Actions */}
+        <div className="mt-8">
+          <h2 className="text-lg font-semibold mb-4">Quick Actions</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Link href="/teacher/gradebook">
+              <Button variant="outline" className="w-full h-auto py-4 flex flex-col items-center gap-2">
+                <GraduationCap className="w-5 h-5" />
+                <span>Gradebook</span>
+              </Button>
+            </Link>
+            <Link href="/teacher/attendance">
+              <Button variant="outline" className="w-full h-auto py-4 flex flex-col items-center gap-2">
+                <CheckCircle className="w-5 h-5" />
+                <span>Attendance</span>
+              </Button>
+            </Link>
+            <Link href="/teacher/homework">
+              <Button variant="outline" className="w-full h-auto py-4 flex flex-col items-center gap-2">
+                <FileText className="w-5 h-5" />
+                <span>Homework</span>
+              </Button>
+            </Link>
+            <Link href="/teacher/schedule">
+              <Button variant="outline" className="w-full h-auto py-4 flex flex-col items-center gap-2">
+                <Calendar className="w-5 h-5" />
+                <span>Schedule</span>
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 p-6">
+      <div className="max-w-7xl mx-auto">
+        <Skeleton className="h-8 w-64 mb-2" />
+        <Skeleton className="h-4 w-48 mb-8" />
+        
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-32" />
+          ))}
+        </div>
+        
+        <Skeleton className="h-12 w-96 mb-6" />
+        <Skeleton className="h-96" />
       </div>
     </div>
   );

@@ -1,10 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useParentAuth } from "@/stores/parent-auth";
 
 export default function ParentLoginPage() {
+  return (
+    <Suspense>
+      <ParentLoginForm />
+    </Suspense>
+  );
+}
+
+function ParentLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const login = useParentAuth((s) => s.login);

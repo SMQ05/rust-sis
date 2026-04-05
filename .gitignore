@@ -48,3 +48,9 @@ Thumbs.db
 node_modules/
 .next/
 target/
+
+# Junk files
+*.bak
+*.backup
+*.pid
+*.exe

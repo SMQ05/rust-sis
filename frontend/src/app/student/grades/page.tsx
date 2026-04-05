@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { api, endpoints } from "@/lib/api/client";
 import {
   Card,
   CardContent,
@@ -9,6 +10,15 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -22,80 +32,48 @@ import {
   LineChart,
   ResponsiveContainer,
 } from "recharts";
-import { Download, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { Download, TrendingUp, TrendingDown, Minus, AlertTriangle } from "lucide-react";
 
-const subjectGrades = [
-  {
-    subject: "Mathematics",
-    grade: "A-",
-    percentage: 91,
-    color: "bg-blue-500",
-    textColor: "text-blue-700",
-    lightColor: "bg-blue-50",
-    trend: "up" as const,
-    sparkline: [78, 82, 85, 88, 91],
-  },
-  {
-    subject: "English Literature",
-    grade: "A",
-    percentage: 93,
-    color: "bg-violet-500",
-    textColor: "text-violet-700",
-    lightColor: "bg-violet-50",
-    trend: "up" as const,
-    sparkline: [85, 87, 90, 92, 93],
-  },
-  {
-    subject: "Biology",
-    grade: "B+",
-    percentage: 86,
-    color: "bg-emerald-500",
-    textColor: "text-emerald-700",
-    lightColor: "bg-emerald-50",
-    trend: "stable" as const,
-    sparkline: [84, 86, 85, 87, 86],
-  },
-  {
-    subject: "World History",
-    grade: "B+",
-    percentage: 85,
-    color: "bg-amber-500",
-    textColor: "text-amber-700",
-    lightColor: "bg-amber-50",
-    trend: "down" as const,
-    sparkline: [90, 88, 87, 86, 85],
-  },
-  {
-    subject: "Art Studio",
-    grade: "A+",
-    percentage: 97,
-    color: "bg-pink-500",
-    textColor: "text-pink-700",
-    lightColor: "bg-pink-50",
-    trend: "up" as const,
-    sparkline: [92, 93, 95, 96, 97],
-  },
-  {
-    subject: "Physical Education",
-    grade: "A",
-    percentage: 94,
-    color: "bg-orange-500",
-    textColor: "text-orange-700",
-    lightColor: "bg-orange-50",
-    trend: "stable" as const,
-    sparkline: [93, 94, 93, 94, 94],
-  },
-];
+interface SubjectGrade {
+  subject: string;
+  grade: string;
+  percentage: number;
+  color: string;
+  textColor: string;
+  lightColor: string;
+  trend: "up" | "down" | "stable";
+  sparkline: number[];
+}
 
-const recentGradedItems = [
-  { title: "Algebra Quiz #5", subject: "Mathematics", date: "Dec 15", score: "92/100", grade: "A" },
-  { title: "Vocabulary Test Ch. 8", subject: "English", date: "Dec 14", score: "88/100", grade: "B+" },
-  { title: "Lab Practical: Cells", subject: "Biology", date: "Dec 13", score: "45/50", grade: "A" },
-  { title: "Art Portfolio Review", subject: "Art Studio", date: "Dec 12", score: "97/100", grade: "A+" },
-  { title: "History Essay: WWI", subject: "World History", date: "Dec 11", score: "85/100", grade: "B+" },
-  { title: "Geometry Proof HW", subject: "Mathematics", date: "Dec 10", score: "18/20", grade: "A" },
-  { title: "Fitness Assessment", subject: "PE", date: "Dec 9", score: "47/50", grade: "A" },
-];
+interface RecentGrade {
+  id: string;
+  title: string;
+  subject: string;
+  date: string;
+  score: string;
+  grade: string;
+  totalMarks: number;
+  obtainedMarks: number;
+}
+
+interface ExamResult {
+  examId: string;
+  examName: string;
+  totalMarks: number;
+  obtainedMarks: number;
+  percentage: number;
+  grade: string;
+  rank: number;
+  publishedAt: string;
+}
+
+interface GradesData {
+  gpa: number;
+  overallPercentage: number;
+  subjectGrades: SubjectGrade[];
+  recentGrades: RecentGrade[];
+  examResults: ExamResult[];
+}
 
 function TrendIcon({ trend }: { trend: "up" | "down" | "stable" }) {
   if (trend === "up") return <TrendingUp className="h-4 w-4 text-emerald-500" />;
@@ -142,11 +120,71 @@ function MiniSparkline({
 }
 
 export default function StudentGradesPage() {
-  const gpa = 3.72;
-  const overallPct = Math.round(
-    subjectGrades.reduce((sum, s) => sum + s.percentage, 0) /
-      subjectGrades.length
-  );
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [data, setData] = useState<GradesData | null>(null);
+  const [selectedExam, setSelectedExam] = useState<string>("current");
+
+  useEffect(() => {
+    fetchGrades();
+  }, []);
+
+  const fetchGrades = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      const gradesData = await api.get<GradesData>(endpoints.student.grades);
+      setData(gradesData);
+    } catch (err) {
+      console.error("Failed to fetch grades:", err);
+      setError("Failed to load grades. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDownloadReportCard = async () => {
+    try {
+      const response = await api.get(`/student/report-card/${selectedExam}/download`);
+      // Handle file download
+      if (response && response.url) {
+        window.open(response.url, '_blank');
+      }
+    } catch (err) {
+      console.error("Failed to download report card:", err);
+      setError("Failed to download report card.");
+    }
+  };
+
+  if (loading) {
+    return <GradesSkeleton />;
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+        <Button onClick={fetchGrades}>Retry</Button>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="p-6">
+        <Alert>
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription>No grade data available</AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  const { gpa, overallPercentage, subjectGrades, recentGrades, examResults } = data;
 
   return (
     <div className="space-y-6">
@@ -159,9 +197,27 @@ export default function StudentGradesPage() {
             Your academic performance this semester
           </p>
         </div>
-        <Button className="gap-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700">
-          <Download className="h-4 w-4" /> Download Report Card
-        </Button>
+        <div className="flex items-center gap-2">
+          <Select value={selectedExam} onValueChange={setSelectedExam}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Select exam" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="current">Current Semester</SelectItem>
+              {examResults.map((exam) => (
+                <SelectItem key={exam.examId} value={exam.examId}>
+                  {exam.examName}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button 
+            className="gap-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700"
+            onClick={handleDownloadReportCard}
+          >
+            <Download className="h-4 w-4" /> Download Report Card
+          </Button>
+        </div>
       </div>
 
       {/* GPA Card */}
@@ -169,7 +225,7 @@ export default function StudentGradesPage() {
         <Card className="rounded-2xl border-0 shadow-sm">
           <CardContent className="flex flex-col items-center justify-center py-8">
             <p className="text-sm font-medium text-gray-400">Cumulative GPA</p>
-            <p className="mt-1 text-5xl font-bold text-indigo-600">{gpa}</p>
+            <p className="mt-1 text-5xl font-bold text-indigo-600">{gpa.toFixed(2)}</p>
             <p className="mt-1 text-xs text-gray-400">out of 4.00</p>
           </CardContent>
         </Card>
@@ -177,7 +233,7 @@ export default function StudentGradesPage() {
           <CardContent className="flex flex-col items-center justify-center py-8">
             <p className="text-sm font-medium text-gray-400">Overall Average</p>
             <p className="mt-1 text-5xl font-bold text-violet-600">
-              {overallPct}%
+              {overallPercentage}%
             </p>
             <p className="mt-1 text-xs text-gray-400">across all subjects</p>
           </CardContent>
@@ -192,6 +248,38 @@ export default function StudentGradesPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Exam Results Summary */}
+      {examResults.length > 0 && (
+        <Card className="rounded-2xl border-0 shadow-sm">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-lg font-semibold text-gray-900">
+              Exam Results
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {examResults.map((exam) => (
+                <div
+                  key={exam.examId}
+                  className="p-4 bg-slate-50 rounded-xl border border-slate-100"
+                >
+                  <p className="text-sm font-medium text-slate-500">{exam.examName}</p>
+                  <p className="text-2xl font-bold text-slate-900 mt-1">
+                    {exam.obtainedMarks}/{exam.totalMarks}
+                  </p>
+                  <div className="flex items-center justify-between mt-2">
+                    <Badge className="bg-indigo-50 text-indigo-700 border-0">
+                      {exam.grade}
+                    </Badge>
+                    <span className="text-sm text-slate-500">Rank #{exam.rank}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Per-Subject Breakdown */}
       <Card className="rounded-2xl border-0 shadow-sm">
@@ -208,7 +296,7 @@ export default function StudentGradesPage() {
                 <TableHead className="text-center">Grade</TableHead>
                 <TableHead className="text-center">Percentage</TableHead>
                 <TableHead className="text-center">Trend</TableHead>
-                <TableHead className="text-right">Sparkline</TableHead>
+                <TableHead className="text-right">Progress</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -268,8 +356,8 @@ export default function StudentGradesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {recentGradedItems.map((item, i) => (
-                <TableRow key={i}>
+              {recentGrades.map((item) => (
+                <TableRow key={item.id}>
                   <TableCell className="font-medium">
                     {item.title}
                   </TableCell>
@@ -277,10 +365,10 @@ export default function StudentGradesPage() {
                     {item.subject}
                   </TableCell>
                   <TableCell className="text-center text-gray-500">
-                    {item.date}
+                    {new Date(item.date).toLocaleDateString()}
                   </TableCell>
                   <TableCell className="text-center font-semibold">
-                    {item.score}
+                    {item.obtainedMarks}/{item.totalMarks}
                   </TableCell>
                   <TableCell className="text-center">
                     <Badge className="rounded-full bg-indigo-50 text-indigo-700 border-0 text-xs font-bold">
@@ -293,6 +381,29 @@ export default function StudentGradesPage() {
           </Table>
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+function GradesSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <Skeleton className="h-8 w-48 mb-2" />
+          <Skeleton className="h-4 w-64" />
+        </div>
+        <Skeleton className="h-10 w-40" />
+      </div>
+      
+      <div className="grid gap-5 sm:grid-cols-3">
+        <Skeleton className="h-40" />
+        <Skeleton className="h-40" />
+        <Skeleton className="h-40" />
+      </div>
+      
+      <Skeleton className="h-80" />
+      <Skeleton className="h-80" />
     </div>
   );
 }

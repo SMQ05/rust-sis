@@ -172,10 +172,8 @@ pub async fn send_manual_notification(
         _ => NotificationPriority::Normal,
     };
 
-    let mut redis = state.redis.clone();
     let results = notifications::send_manual(
         &state.db,
-        &mut redis,
         notifications::ManualNotificationParams {
             tenant_id,
             sender_id,

@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTeacherAuth } from "@/stores/teacher-auth";
+import { clearPortalToken } from "@/lib/api/client";
+import { FeatureProvider } from "@/contexts/FeatureContext";
 import {
   Home,
   ClipboardCheck,
@@ -21,7 +23,7 @@ import {
 
 const mobileNavItems = [
   { href: "/teacher", label: "Home", icon: Home },
-  { href: "/teacher/class/current/attendance", label: "Attendance", icon: ClipboardCheck },
+  { href: "/teacher/attendance", label: "Attendance", icon: ClipboardCheck },
   { href: "/teacher/gradebook", label: "Grades", icon: BookOpen },
   { href: "/teacher/messages", label: "Messages", icon: MessageSquare },
   { href: "/teacher/more", label: "More", icon: MoreHorizontal },
@@ -29,6 +31,7 @@ const mobileNavItems = [
 
 const desktopNavItems = [
   { href: "/teacher", label: "My Classroom", icon: Home },
+  { href: "/teacher/attendance", label: "Attendance", icon: ClipboardCheck },
   { href: "/teacher/gradebook", label: "Gradebook", icon: BookOpen },
   { href: "/teacher/messages", label: "Messages", icon: MessageSquare },
 ];
@@ -53,14 +56,18 @@ export default function TeacherLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+
+  // Don't show sidebar on login page
+  const isLoginPage = pathname?.includes("/login");
+
+  if (isLoginPage) {
+    return <>{children}</>;
+  }
+
   const router = useRouter();
   const { user, isAuthenticated, logout, activeClassId, setActiveClass } =
     useTeacherAuth();
   const [fabOpen, setFabOpen] = useState(false);
-
-  if (pathname === "/teacher/login") {
-    return <>{children}</>;
-  }
 
   if (!isAuthenticated) {
     return (
@@ -83,6 +90,7 @@ export default function TeacherLayout({
 
   const handleLogout = () => {
     logout();
+    clearPortalToken("teacher");
     router.push("/teacher/login");
   };
 
@@ -174,7 +182,7 @@ export default function TeacherLayout({
 
       {/* Main content */}
       <main className="mx-auto max-w-7xl px-4 py-6 pb-24 sm:px-6 md:pb-6">
-        {children}
+        <FeatureProvider>{children}</FeatureProvider>
       </main>
 
       {/* Floating Action Button */}

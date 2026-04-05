@@ -13,6 +13,135 @@ use validator::Validate;
 use crate::AppState;
 use crate::middleware::auth::AuthUser;
 
+/// Helper: create a parent account (user + parent record + link) for a newly admitted student.
+/// Called after admission approval (stage = "enrolled").
+/// Safe to call multiple times — checks for existing parent email before creating.
+pub async fn create_parent_account_for_student(
+    state: &AppState,
+    tenant_id: Uuid,
+    student_id: Uuid,
+    parent_name: &str,
+    parent_email: &str,
+    parent_phone: Option<&str>,
+) -> Result<(), StatusCode> {
+    // Split parent_name into first/last
+    let mut parts = parent_name.splitn(2, ' ');
+    let first_name = parts.next().unwrap_or(parent_name);
+    let last_name = parts.next().unwrap_or("");
+
+    // Get school_id from tenant
+    let school_id: Option<Uuid> = sqlx::query_scalar::<_, Uuid>(
+        "SELECT id FROM saas_schools WHERE id = $1 LIMIT 1"
+    )
+    .bind(tenant_id)
+    .fetch_optional(&state.db)
+    .await
+    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+    let school_id = match school_id {
+        Some(id) => id,
+        None => return Ok(()), // No school found, skip silently
+    };
+
+    // Check if a user with this email already exists
+    let existing_user: Option<Uuid> = sqlx::query_scalar::<_, Uuid>(
+        "SELECT id FROM users WHERE email = $1 AND tenant_id = $2 LIMIT 1"
+    )
+    .bind(parent_email)
+    .bind(tenant_id)
+    .fetch_optional(&state.db)
+    .await
+    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+    let parent_user_id = if let Some(uid) = existing_user {
+        // Parent user already exists — just ensure parent_student_links record
+        uid
+    } else {
+        // Create user account with temporary password (parent must reset)
+        let temp_password = format!("Welcome@{}", &Uuid::new_v4().to_string()[..8]);
+        let salt = argon2::password_hash::SaltString::generate(
+            &mut argon2::password_hash::rand_core::OsRng
+        );
+        let password_hash = argon2::password_hash::PasswordHasher::hash_password(
+            &argon2::Argon2::default(),
+            temp_password.as_bytes(),
+            &salt,
+        )
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+        .to_string();
+
+        let new_user_id = Uuid::new_v4();
+        sqlx::query(
+            r#"INSERT INTO users (id, tenant_id, email, password_hash, first_name, last_name, role, is_active, mfa_enabled)
+               VALUES ($1, $2, $3, $4, $5, $6, 'parent', true, false)"#,
+        )
+        .bind(new_user_id)
+        .bind(tenant_id)
+        .bind(parent_email)
+        .bind(&password_hash)
+        .bind(first_name)
+        .bind(last_name)
+        .execute(&state.db)
+        .await
+        .map_err(|e| {
+            tracing::error!("Failed to create parent user: {}", e);
+            StatusCode::INTERNAL_SERVER_ERROR
+        })?;
+
+        // Create parent record
+        let parent_id = Uuid::new_v4();
+        sqlx::query(
+            r#"INSERT INTO parents (id, user_id, school_id, first_name, last_name, email, phone, is_active)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, true)
+               ON CONFLICT DO NOTHING"#,
+        )
+        .bind(parent_id)
+        .bind(new_user_id)
+        .bind(school_id)
+        .bind(first_name)
+        .bind(last_name)
+        .bind(parent_email)
+        .bind(parent_phone.unwrap_or(""))
+        .execute(&state.db)
+        .await
+        .map_err(|e| {
+            tracing::error!("Failed to create parent record: {}", e);
+            StatusCode::INTERNAL_SERVER_ERROR
+        })?;
+
+        tracing::info!(
+            "Created parent account for {} (user_id: {})",
+            parent_email,
+            new_user_id
+        );
+        new_user_id
+    };
+
+    // Create parent_student_links record if not already present
+    sqlx::query(
+        r#"INSERT INTO parent_student_links
+           (school_id, parent_user_id, student_id, relationship, is_primary_contact, has_portal_access)
+           VALUES ($1, $2, $3, 'guardian', true, true)
+           ON CONFLICT DO NOTHING"#,
+    )
+    .bind(school_id)
+    .bind(parent_user_id)
+    .bind(student_id)
+    .execute(&state.db)
+    .await
+    .map_err(|e| {
+        tracing::error!("Failed to create parent_student_links: {}", e);
+        StatusCode::INTERNAL_SERVER_ERROR
+    })?;
+
+    tracing::info!(
+        "Linked parent user {} to student {}",
+        parent_user_id,
+        student_id
+    );
+    Ok(())
+}
+
 #[derive(Debug, Serialize, Deserialize, FromRow)]
 pub struct Application {
     pub id: Uuid,
@@ -149,6 +278,38 @@ pub async fn update_application_stage(
     .await
     .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
     .ok_or(StatusCode::NOT_FOUND)?;
+
+    // When application is enrolled/admitted, auto-create parent account if parent info exists
+    if payload.stage == "enrolled" || payload.stage == "admitted" {
+        // Look up a student record linked to this application by parent email
+        let student_id: Option<Uuid> = sqlx::query_scalar::<_, Uuid>(
+            "SELECT id FROM students WHERE guardian_email = $1 AND school_id = (SELECT id FROM saas_schools WHERE id = $2 LIMIT 1) LIMIT 1"
+        )
+        .bind(&app.parent_email)
+        .bind(tenant_id)
+        .fetch_optional(&state.db)
+        .await
+        .unwrap_or(None);
+
+        if let Some(sid) = student_id {
+            if let Err(e) = create_parent_account_for_student(
+                &state,
+                tenant_id,
+                sid,
+                &app.parent_name,
+                &app.parent_email,
+                app.parent_phone.as_deref(),
+            )
+            .await
+            {
+                tracing::warn!(
+                    "Failed to auto-create parent account for application {}: {:?}",
+                    app_id,
+                    e
+                );
+            }
+        }
+    }
 
     Ok(Json(app))
 }

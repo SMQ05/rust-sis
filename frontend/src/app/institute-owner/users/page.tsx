@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState, useEffect, useCallback } from "react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Table,
   TableHeader,
@@ -12,58 +14,170 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
-import { Check, X, Clock, Users } from "lucide-react";
+import { Check, X, Clock, Users, Search, Loader2, AlertCircle, RefreshCw } from "lucide-react";
+import { instituteOwnerApi } from "@/lib/api";
 
 interface ApprovalItem {
   id: string;
-  type: string;
-  from: string;
-  summary: string;
-  date: string;
-  status: "pending" | "approved" | "denied";
+  requestType?: string;
+  requestTypeDisplay?: string;
+  requesterName?: string;
+  requestedBy?: string;
+  targetDescription?: string;
+  status: string;
+  createdAt?: string;
+  created_at?: string;
 }
 
-const initialApprovals: ApprovalItem[] = [
-  { id: "1", type: "Leave", from: "Ms. Fatima Noor", summary: "Sick leave — 2 days", date: "2025-01-15", status: "pending" },
-  { id: "2", type: "Admission", from: "Zara Khan (Parent)", summary: "New admission Grade 6", date: "2025-01-15", status: "pending" },
-  { id: "3", type: "Expense", from: "Mr. Adeel (Admin)", summary: "Lab equipment — PKR 45,000", date: "2025-01-14", status: "pending" },
-  { id: "4", type: "Leave", from: "Mr. Hamza Ali", summary: "Personal leave — 1 day", date: "2025-01-14", status: "pending" },
-  { id: "5", type: "Transfer", from: "Ali Raza (Grade 8)", summary: "Transfer to Branch B", date: "2025-01-13", status: "pending" },
-  { id: "6", type: "Expense", from: "Ms. Sara (Sports)", summary: "Sports day supplies — PKR 12,000", date: "2025-01-13", status: "pending" },
-  { id: "7", type: "Leave", from: "Ms. Ayesha Khan", summary: "Maternity leave — 3 months", date: "2025-01-12", status: "pending" },
-  { id: "8", type: "Admission", from: "Omar Farooq", summary: "Admission approved Grade 4", date: "2025-01-10", status: "approved" },
-  { id: "9", type: "Expense", from: "Mr. Bilal", summary: "Printer repair — PKR 8,000", date: "2025-01-09", status: "approved" },
-  { id: "10", type: "Leave", from: "Mr. Usman", summary: "Casual leave denied — coverage unavailable", date: "2025-01-08", status: "denied" },
-];
-
-const staffMembers = [
-  { name: "Ms. Fatima Noor", role: "Science Teacher", department: "Science", permissions: "Teacher" },
-  { name: "Mr. Adeel Ahmed", role: "Admin Officer", department: "Admin", permissions: "Admin" },
-  { name: "Ms. Sara Malik", role: "Sports Coordinator", department: "Sports", permissions: "Teacher" },
-  { name: "Mr. Hamza Ali", role: "Math Teacher", department: "Mathematics", permissions: "Teacher" },
-  { name: "Ms. Ayesha Khan", role: "English Teacher", department: "English", permissions: "Teacher" },
-  { name: "Mr. Bilal Hussain", role: "IT Support", department: "IT", permissions: "Admin" },
-];
-
 export default function InstituteOwnerUsersPage() {
-  const [approvals, setApprovals] = useState(initialApprovals);
+  const [approvals, setApprovals] = useState<ApprovalItem[]>([]);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
 
-  const pending = approvals.filter((a) => a.status === "pending");
-  const approved = approvals.filter((a) => a.status === "approved");
-  const denied = approvals.filter((a) => a.status === "denied");
+  const fetchApprovals = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await instituteOwnerApi.getApprovals({ perPage: 100 });
+      setApprovals(response.items || []);
+    } catch (err) {
+      console.error("Failed to fetch approvals:", err);
+      setError("Failed to load approval requests.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  function updateStatus(id: string, status: "approved" | "denied") {
-    setApprovals((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
+  useEffect(() => {
+    fetchApprovals();
+  }, [fetchApprovals]);
+
+  const handleApprove = async (id: string) => {
+    try {
+      setActionLoading(id);
+      await instituteOwnerApi.approveRequest(id, { decision: "approve", note: "" });
+      setApprovals((prev) =>
+        prev.map((a) => (a.id === id ? { ...a, status: "approved" } : a))
+      );
+    } catch {
+      setError("Failed to approve request.");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleDeny = async (id: string) => {
+    try {
+      setActionLoading(id);
+      await instituteOwnerApi.rejectRequest(id, { decision: "reject", note: "" });
+      setApprovals((prev) =>
+        prev.map((a) => (a.id === id ? { ...a, status: "rejected" } : a))
+      );
+    } catch {
+      setError("Failed to reject request.");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const filtered = approvals.filter((a) => {
+    if (!search) return true;
+    const q = search.toLowerCase();
+    return (
+      (a.requesterName || a.requestedBy || "").toLowerCase().includes(q) ||
+      (a.targetDescription || "").toLowerCase().includes(q) ||
+      (a.requestTypeDisplay || a.requestType || "").toLowerCase().includes(q)
+    );
+  });
+
+  const pending = filtered.filter((a) => a.status === "pending");
+  const approved = filtered.filter((a) => a.status === "approved");
+  const denied = filtered.filter((a) => a.status === "rejected" || a.status === "denied");
+
+  const formatDate = (dateStr?: string) => {
+    if (!dateStr) return "";
+    try {
+      return new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short", day: "numeric", year: "numeric",
+      });
+    } catch {
+      return dateStr;
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    );
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-amber-900">Approvals &amp; Staff</h1>
-        <p className="text-amber-700/60 mt-1">Manage pending requests and staff permissions.</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-amber-900">Approvals &amp; Requests</h1>
+          <p className="text-amber-700/60 mt-1">Manage pending approval requests from your team.</p>
+        </div>
+        <Button variant="outline" size="sm" onClick={fetchApprovals}>
+          <RefreshCw className="w-4 h-4 mr-2" />
+          Refresh
+        </Button>
       </div>
 
-      {/* Kanban Columns */}
+      {error && (
+        <Alert variant="destructive">
+          <AlertCircle className="w-4 h-4" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+
+      {/* Search */}
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search requests…"
+          className="pl-9"
+        />
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-3 gap-4">
+        <Card className="border-amber-200 bg-amber-50/50">
+          <CardContent className="p-4 flex items-center gap-3">
+            <Clock className="w-8 h-8 text-amber-600" />
+            <div>
+              <p className="text-2xl font-bold text-amber-900">{pending.length}</p>
+              <p className="text-xs text-amber-700">Pending</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-green-200 bg-green-50/50">
+          <CardContent className="p-4 flex items-center gap-3">
+            <Check className="w-8 h-8 text-green-600" />
+            <div>
+              <p className="text-2xl font-bold text-green-900">{approved.length}</p>
+              <p className="text-xs text-green-700">Approved</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-red-200 bg-red-50/50">
+          <CardContent className="p-4 flex items-center gap-3">
+            <X className="w-8 h-8 text-red-600" />
+            <div>
+              <p className="text-2xl font-bold text-red-900">{denied.length}</p>
+              <p className="text-xs text-red-700">Denied</p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Kanban */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Pending */}
         <Card className="border-amber-300/60 bg-amber-50/50">
@@ -78,16 +192,30 @@ export default function InstituteOwnerUsersPage() {
             {pending.map((item) => (
               <div key={item.id} className="rounded-lg border border-amber-200 bg-white p-3">
                 <div className="flex items-center justify-between mb-1">
-                  <Badge className="bg-amber-100 text-amber-700 border-amber-200 text-xs">{item.type}</Badge>
-                  <span className="text-xs text-amber-500">{item.date}</span>
+                  <Badge className="bg-amber-100 text-amber-700 border-amber-200 text-xs">
+                    {item.requestTypeDisplay || item.requestType || "Request"}
+                  </Badge>
+                  <span className="text-xs text-amber-500">{formatDate(item.createdAt || item.created_at)}</span>
                 </div>
-                <p className="text-sm font-medium text-amber-900">{item.from}</p>
-                <p className="text-xs text-amber-600 mt-0.5">{item.summary}</p>
+                <p className="text-sm font-medium text-amber-900">{item.requesterName || item.requestedBy || "Unknown"}</p>
+                <p className="text-xs text-amber-600 mt-0.5">{item.targetDescription || "No description"}</p>
                 <div className="flex gap-2 mt-2">
-                  <Button size="sm" className="h-7 bg-amber-600 hover:bg-amber-700 text-white text-xs" onClick={() => updateStatus(item.id, "approved")}>
-                    <Check className="h-3 w-3 mr-1" /> Approve
+                  <Button
+                    size="sm"
+                    className="h-7 bg-amber-600 hover:bg-amber-700 text-white text-xs"
+                    disabled={actionLoading === item.id}
+                    onClick={() => handleApprove(item.id)}
+                  >
+                    {actionLoading === item.id ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Check className="h-3 w-3 mr-1" />}
+                    Approve
                   </Button>
-                  <Button size="sm" variant="outline" className="h-7 border-amber-300 text-amber-700 hover:bg-red-50 hover:text-red-600 text-xs" onClick={() => updateStatus(item.id, "denied")}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 border-amber-300 text-amber-700 hover:bg-red-50 hover:text-red-600 text-xs"
+                    disabled={actionLoading === item.id}
+                    onClick={() => handleDeny(item.id)}
+                  >
                     <X className="h-3 w-3 mr-1" /> Deny
                   </Button>
                 </div>
@@ -98,85 +226,142 @@ export default function InstituteOwnerUsersPage() {
         </Card>
 
         {/* Approved */}
-        <Card className="border-green-200/60 bg-green-50/30">
+        <Card className="border-green-300/60 bg-green-50/50">
           <CardHeader className="pb-2">
             <div className="flex items-center gap-2">
               <Check className="h-4 w-4 text-green-600" />
               <CardTitle className="text-sm font-medium text-green-800">Approved</CardTitle>
-              <Badge className="ml-auto bg-green-100 text-green-700 border-green-200">{approved.length}</Badge>
+              <Badge className="ml-auto bg-green-200 text-green-800 border-green-300">{approved.length}</Badge>
             </div>
           </CardHeader>
           <CardContent className="space-y-2">
             {approved.map((item) => (
               <div key={item.id} className="rounded-lg border border-green-200 bg-white p-3">
                 <div className="flex items-center justify-between mb-1">
-                  <Badge className="bg-green-100 text-green-700 border-green-200 text-xs">{item.type}</Badge>
-                  <span className="text-xs text-green-500">{item.date}</span>
+                  <Badge className="bg-green-100 text-green-700 border-green-200 text-xs">
+                    {item.requestTypeDisplay || item.requestType || "Request"}
+                  </Badge>
+                  <span className="text-xs text-green-500">{formatDate(item.createdAt || item.created_at)}</span>
                 </div>
-                <p className="text-sm font-medium text-green-900">{item.from}</p>
-                <p className="text-xs text-green-600 mt-0.5">{item.summary}</p>
+                <p className="text-sm font-medium text-green-900">{item.requesterName || item.requestedBy || "Unknown"}</p>
+                <p className="text-xs text-green-600 mt-0.5">{item.targetDescription || "No description"}</p>
               </div>
             ))}
+            {approved.length === 0 && <p className="text-sm text-green-500 text-center py-4">No approved requests</p>}
           </CardContent>
         </Card>
 
         {/* Denied */}
-        <Card className="border-red-200/60 bg-red-50/30">
+        <Card className="border-red-300/60 bg-red-50/50">
           <CardHeader className="pb-2">
             <div className="flex items-center gap-2">
-              <X className="h-4 w-4 text-red-500" />
+              <X className="h-4 w-4 text-red-600" />
               <CardTitle className="text-sm font-medium text-red-800">Denied</CardTitle>
-              <Badge className="ml-auto bg-red-100 text-red-700 border-red-200">{denied.length}</Badge>
+              <Badge className="ml-auto bg-red-200 text-red-800 border-red-300">{denied.length}</Badge>
             </div>
           </CardHeader>
           <CardContent className="space-y-2">
             {denied.map((item) => (
               <div key={item.id} className="rounded-lg border border-red-200 bg-white p-3">
                 <div className="flex items-center justify-between mb-1">
-                  <Badge className="bg-red-100 text-red-700 border-red-200 text-xs">{item.type}</Badge>
-                  <span className="text-xs text-red-400">{item.date}</span>
+                  <Badge className="bg-red-100 text-red-700 border-red-200 text-xs">
+                    {item.requestTypeDisplay || item.requestType || "Request"}
+                  </Badge>
+                  <span className="text-xs text-red-500">{formatDate(item.createdAt || item.created_at)}</span>
                 </div>
-                <p className="text-sm font-medium text-red-900">{item.from}</p>
-                <p className="text-xs text-red-600 mt-0.5">{item.summary}</p>
+                <p className="text-sm font-medium text-red-900">{item.requesterName || item.requestedBy || "Unknown"}</p>
+                <p className="text-xs text-red-600 mt-0.5">{item.targetDescription || "No description"}</p>
               </div>
             ))}
+            {denied.length === 0 && <p className="text-sm text-red-500 text-center py-4">No denied requests</p>}
           </CardContent>
         </Card>
       </div>
 
-      {/* Staff List */}
-      <Card className="border-amber-200/60 bg-white">
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-amber-600" />
-            <CardTitle className="text-sm font-medium text-amber-900">Staff Directory</CardTitle>
-          </div>
+      {/* Full Table View */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Users className="w-5 h-5" />
+            All Requests
+          </CardTitle>
+          <CardDescription>Complete history of all approval requests</CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow className="border-amber-100">
-                <TableHead className="text-amber-700">Name</TableHead>
-                <TableHead className="text-amber-700">Role</TableHead>
-                <TableHead className="text-amber-700">Department</TableHead>
-                <TableHead className="text-amber-700">Permissions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {staffMembers.map((s) => (
-                <TableRow key={s.name} className="border-amber-100/60">
-                  <TableCell className="font-medium text-amber-900">{s.name}</TableCell>
-                  <TableCell className="text-amber-700">{s.role}</TableCell>
-                  <TableCell className="text-amber-700">{s.department}</TableCell>
-                  <TableCell>
-                    <Badge className={s.permissions === "Admin" ? "bg-amber-100 text-amber-700 border-amber-200" : "bg-orange-100 text-orange-700 border-orange-200"}>
-                      {s.permissions}
-                    </Badge>
-                  </TableCell>
+          {filtered.length === 0 ? (
+            <div className="text-center py-8 text-slate-500">
+              <Clock className="w-12 h-12 mx-auto mb-3 opacity-30" />
+              <p className="text-sm">No requests found</p>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Requested By</TableHead>
+                  <TableHead>Description</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {filtered.map((item) => (
+                  <TableRow key={item.id}>
+                    <TableCell>
+                      <Badge variant="outline" className="text-xs">
+                        {item.requestTypeDisplay || item.requestType || "Request"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="font-medium">
+                      {item.requesterName || item.requestedBy || "Unknown"}
+                    </TableCell>
+                    <TableCell className="text-slate-600 text-sm max-w-xs truncate">
+                      {item.targetDescription || "—"}
+                    </TableCell>
+                    <TableCell className="text-slate-500 text-sm">
+                      {formatDate(item.createdAt || item.created_at)}
+                    </TableCell>
+                    <TableCell>
+                      {item.status === "pending" && (
+                        <Badge className="bg-amber-100 text-amber-700"><Clock className="w-3 h-3 mr-1" />Pending</Badge>
+                      )}
+                      {item.status === "approved" && (
+                        <Badge className="bg-green-100 text-green-700"><Check className="w-3 h-3 mr-1" />Approved</Badge>
+                      )}
+                      {(item.status === "rejected" || item.status === "denied") && (
+                        <Badge className="bg-red-100 text-red-700"><X className="w-3 h-3 mr-1" />Denied</Badge>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {item.status === "pending" && (
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-green-600 border-green-200 hover:bg-green-50"
+                            disabled={actionLoading === item.id}
+                            onClick={() => handleApprove(item.id)}
+                          >
+                            <Check className="w-3 h-3" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-red-600 border-red-200 hover:bg-red-50"
+                            disabled={actionLoading === item.id}
+                            onClick={() => handleDeny(item.id)}
+                          >
+                            <X className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
     </div>

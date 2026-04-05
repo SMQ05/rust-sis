@@ -6,36 +6,41 @@ INSERT INTO tenants (id, name, slug, domain, subscription_tier) VALUES
   ('a0000000-0000-0000-0000-000000000001', 'Lahore Grammar School', 'lgs', 'lgs.sis.app', 'professional'),
   ('a0000000-0000-0000-0000-000000000002', 'Beaconhouse School', 'bhs', 'bhs.sis.app', 'enterprise');
 
--- Insert demo users for ALL 13 roles (password: "Password123!" - generate proper Argon2 hashes in production)
+-- Insert demo users for ALL roles (password: "Password123!" for all accounts)
+-- Argon2 hash generated via: argon2_gen/generate_hash.sh
 INSERT INTO users (id, tenant_id, email, password_hash, first_name, last_name, role) VALUES
-  -- 1. Admin / Institute Owner
-  ('b0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001', 'admin@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$placeholder$placeholder', 'Admin', 'User', 'admin'),
+  -- 1. Admin
+  ('b0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001', 'admin@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$HI2yJ2ePQzGisDcefhFTGQ$UwycP+buFUKc3faCHadtjIF7zXqEe1GU4w0A7TQDufs', 'Admin', 'User', 'admin'),
   -- 2. Teacher
-  ('b0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001', 'teacher@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$placeholder$placeholder', 'Sarah', 'Khan', 'teacher'),
+  ('b0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001', 'teacher@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$HI2yJ2ePQzGisDcefhFTGQ$UwycP+buFUKc3faCHadtjIF7zXqEe1GU4w0A7TQDufs', 'Sarah', 'Khan', 'teacher'),
   -- 3. Student
-  ('b0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001', 'student@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$placeholder$placeholder', 'Ali', 'Ahmed', 'student'),
+  ('b0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001', 'student@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$HI2yJ2ePQzGisDcefhFTGQ$UwycP+buFUKc3faCHadtjIF7zXqEe1GU4w0A7TQDufs', 'Ali', 'Ahmed', 'student'),
   -- 4. Parent / Guardian
-  ('b0000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000001', 'parent@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$placeholder$placeholder', 'Fatima', 'Ahmed', 'parent'),
+  ('b0000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000001', 'parent@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$HI2yJ2ePQzGisDcefhFTGQ$UwycP+buFUKc3faCHadtjIF7zXqEe1GU4w0A7TQDufs', 'Fatima', 'Ahmed', 'parent'),
   -- 5. Registrar
-  ('b0000000-0000-0000-0000-000000000005', 'a0000000-0000-0000-0000-000000000001', 'registrar@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$placeholder$placeholder', 'Registrar', 'Staff', 'registrar'),
+  ('b0000000-0000-0000-0000-000000000005', 'a0000000-0000-0000-0000-000000000001', 'registrar@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$HI2yJ2ePQzGisDcefhFTGQ$UwycP+buFUKc3faCHadtjIF7zXqEe1GU4w0A7TQDufs', 'Registrar', 'Staff', 'registrar'),
   -- 6. Bursar
-  ('b0000000-0000-0000-0000-000000000006', 'a0000000-0000-0000-0000-000000000001', 'bursar@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$placeholder$placeholder', 'Bursar', 'Staff', 'bursar'),
+  ('b0000000-0000-0000-0000-000000000006', 'a0000000-0000-0000-0000-000000000001', 'bursar@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$HI2yJ2ePQzGisDcefhFTGQ$UwycP+buFUKc3faCHadtjIF7zXqEe1GU4w0A7TQDufs', 'Bursar', 'Staff', 'bursar'),
   -- 7. Nurse
-  ('b0000000-0000-0000-0000-000000000007', 'a0000000-0000-0000-0000-000000000001', 'nurse@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$placeholder$placeholder', 'Nurse', 'Staff', 'nurse'),
+  ('b0000000-0000-0000-0000-000000000007', 'a0000000-0000-0000-0000-000000000001', 'nurse@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$HI2yJ2ePQzGisDcefhFTGQ$UwycP+buFUKc3faCHadtjIF7zXqEe1GU4w0A7TQDufs', 'Nurse', 'Staff', 'nurse'),
   -- 8. Librarian
-  ('b0000000-0000-0000-0000-000000000008', 'a0000000-0000-0000-0000-000000000001', 'librarian@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$placeholder$placeholder', 'Librarian', 'Staff', 'librarian'),
+  ('b0000000-0000-0000-0000-000000000008', 'a0000000-0000-0000-0000-000000000001', 'librarian@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$HI2yJ2ePQzGisDcefhFTGQ$UwycP+buFUKc3faCHadtjIF7zXqEe1GU4w0A7TQDufs', 'Librarian', 'Staff', 'librarian'),
   -- 9. Counselor
-  ('b0000000-0000-0000-0000-000000000009', 'a0000000-0000-0000-0000-000000000001', 'counselor@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$placeholder$placeholder', 'Counselor', 'Staff', 'counselor'),
+  ('b0000000-0000-0000-0000-000000000009', 'a0000000-0000-0000-0000-000000000001', 'counselor@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$HI2yJ2ePQzGisDcefhFTGQ$UwycP+buFUKc3faCHadtjIF7zXqEe1GU4w0A7TQDufs', 'Counselor', 'Staff', 'counselor'),
   -- 10. Transport / Fleet Manager
-  ('b0000000-0000-0000-0000-000000000010', 'a0000000-0000-0000-0000-000000000001', 'transport@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$placeholder$placeholder', 'Transport', 'Manager', 'transport_manager'),
+  ('b0000000-0000-0000-0000-000000000010', 'a0000000-0000-0000-0000-000000000001', 'transport@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$HI2yJ2ePQzGisDcefhFTGQ$UwycP+buFUKc3faCHadtjIF7zXqEe1GU4w0A7TQDufs', 'Transport', 'Manager', 'transport_manager'),
   -- 11. HR / Staff Manager
-  ('b0000000-0000-0000-0000-000000000011', 'a0000000-0000-0000-0000-000000000001', 'hr@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$placeholder$placeholder', 'HR', 'Manager', 'hr_manager'),
+  ('b0000000-0000-0000-0000-000000000011', 'a0000000-0000-0000-0000-000000000001', 'hr@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$HI2yJ2ePQzGisDcefhFTGQ$UwycP+buFUKc3faCHadtjIF7zXqEe1GU4w0A7TQDufs', 'HR', 'Manager', 'hr_manager'),
   -- 12. Attendance Clerk
-  ('b0000000-0000-0000-0000-000000000012', 'a0000000-0000-0000-0000-000000000001', 'attendance@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$placeholder$placeholder', 'Attendance', 'Clerk', 'attendance_clerk'),
+  ('b0000000-0000-0000-0000-000000000012', 'a0000000-0000-0000-0000-000000000001', 'attendance@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$HI2yJ2ePQzGisDcefhFTGQ$UwycP+buFUKc3faCHadtjIF7zXqEe1GU4w0A7TQDufs', 'Attendance', 'Clerk', 'attendance_clerk'),
   -- 13. Cafeteria / Food Service Manager
-  ('b0000000-0000-0000-0000-000000000013', 'a0000000-0000-0000-0000-000000000001', 'cafeteria@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$placeholder$placeholder', 'Cafeteria', 'Manager', 'cafeteria_manager'),
-  -- SaaS Business Owner (super admin)
-  ('b0000000-0000-0000-0000-000000000014', 'a0000000-0000-0000-0000-000000000001', 'owner@sis.app', '$argon2id$v=19$m=19456,t=2,p=1$placeholder$placeholder', 'SaaS', 'Owner', 'super_admin');
+  ('b0000000-0000-0000-0000-000000000013', 'a0000000-0000-0000-0000-000000000001', 'cafeteria@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$HI2yJ2ePQzGisDcefhFTGQ$UwycP+buFUKc3faCHadtjIF7zXqEe1GU4w0A7TQDufs', 'Cafeteria', 'Manager', 'cafeteria_manager'),
+  -- 14. SaaS Business Owner (super admin)
+  ('b0000000-0000-0000-0000-000000000014', 'a0000000-0000-0000-0000-000000000001', 'owner@sis.app', '$argon2id$v=19$m=19456,t=2,p=1$HI2yJ2ePQzGisDcefhFTGQ$UwycP+buFUKc3faCHadtjIF7zXqEe1GU4w0A7TQDufs', 'SaaS', 'Owner', 'super_admin'),
+  -- 15. Institute Owner
+  ('b0000000-0000-0000-0000-000000000015', 'a0000000-0000-0000-0000-000000000001', 'io@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$HI2yJ2ePQzGisDcefhFTGQ$UwycP+buFUKc3faCHadtjIF7zXqEe1GU4w0A7TQDufs', 'Institute', 'Owner', 'institute_owner'),
+  -- 16. Multi-Campus Head
+  ('b0000000-0000-0000-0000-000000000016', 'a0000000-0000-0000-0000-000000000001', 'mch@lgs.edu', '$argon2id$v=19$m=19456,t=2,p=1$HI2yJ2ePQzGisDcefhFTGQ$UwycP+buFUKc3faCHadtjIF7zXqEe1GU4w0A7TQDufs', 'Multi-Campus', 'Head', 'multi_campus_head');
 
 -- Insert 100 demo students
 INSERT INTO students (id, tenant_id, user_id, student_number, first_name, last_name, date_of_birth, gender, grade_level, section) VALUES

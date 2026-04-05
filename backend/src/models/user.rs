@@ -1,4 +1,4 @@
-use chrono::NaiveDateTime;
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -15,14 +15,17 @@ pub struct User {
     pub role: String,
     pub is_active: bool,
     pub mfa_enabled: bool,
-    pub created_at: NaiveDateTime,
-    pub updated_at: NaiveDateTime,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
 }
 
 /// Roles supported by the system.
 pub const ROLES: &[&str] = &[
     "super_admin",
+    "multi_campus_head",
+    "institute_owner",
     "admin",
+    "sub_admin",
     "teacher",
     "student",
     "parent",
@@ -35,4 +38,6 @@ pub const ROLES: &[&str] = &[
     "attendance_clerk",
     "librarian",
     "cafeteria_manager",
+    "exam_admin",
+    "financial_admin",
 ];
